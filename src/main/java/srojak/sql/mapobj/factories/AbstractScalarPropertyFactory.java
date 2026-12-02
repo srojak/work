@@ -17,16 +17,16 @@
 package srojak.sql.mapobj.factories;
 
 import srojak.core.keys.ClassKey;
-import srojak.sql.MappedObjectException;
-import srojak.sql.mapobj.ColumnSource;
-import srojak.sql.mapobj.props.AbstractMappedObjectProperty;
+import srojak.sql.mapobj.MappedObjectException;
+import srojak.sql.mapobj.annots.ColumnSource;
+import srojak.sql.mapobj.properties.AbstractMappedObjectDataSourceProperty;
 
 /**
  * @author Stephen
  *
  */
 public abstract class AbstractScalarPropertyFactory 
-		extends AbstractPropertyFactory {
+		extends AbstractDataSourcePropertyFactory {
 
 	/**
 	 * @param classToMatch

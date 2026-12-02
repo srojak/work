@@ -17,22 +17,33 @@
 package srojak.sql.mapobj.factories;
 
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.ServiceLoader;
+
+import srojak.core.Single;
+import srojak.core.tools.ServiceLoaderMethods;
+import srojak.sql.mapobj.MappedPropertyFactoryService;
+import srojak.sql.mapobj.propext.MappedObjectDataSourcePropertyFactory;
+import srojak.sql.mapobj.propext.MappedRelatedObjectPropertyFactory;
 
 /**
  * @author Stephen
  *
  */
 public class MapObjPropertyFactoryStore {
-
 	
-	private static final Map<Class<?>, MappedObjectPropertyFactory> _mapFactories
-		= new HashMap<Class<?>, MappedObjectPropertyFactory>();
+	private static final Map<Class<?>, MappedObjectDataSourcePropertyFactory> _mapDataSources
+		= new HashMap<Class<?>, MappedObjectDataSourcePropertyFactory>();
+	private static final Map<Class<?>, MappedRelatedObjectPropertyFactory> _mapRelated
+		= new HashMap<Class<?>, MappedRelatedObjectPropertyFactory>();
+	
 	
 	public static void initialize() {
-		if (_mapFactories.isEmpty()) {
+		if (_mapDataSources.isEmpty()) {
 			// TODO: implement self-load
-			MappedObjectPropertyFactory[] factories = {
+			MappedObjectDataSourcePropertyFactory[] factories = {
 					new NullableBooleanPropertyFactory(),
 					new NullableIntPropertyFactory(),
 					new NullableSmallintPropertyFactory(),
@@ -40,16 +51,45 @@ public class MapObjPropertyFactoryStore {
 					new NullableLongPropertyFactory(),
 					new NullableDatePropertyFactory(),
 					new NullableDateTimePropertyFactory(),
+					new NullableDurationPropertyFactory(),
+					new NullableDateTimeOffsetPropertyFactory(),
+					new NullableUUIDPropertyFactory(),
+					new NullableXMLPropertyFactory(),
 					new NullableCollatedStringPropertyFactory(),
 			};
 			
-			for (MappedObjectPropertyFactory pf : factories) {
-				_mapFactories.put(pf.forClass().getReferencedClass(), pf);
-			}		
+			for (MappedObjectDataSourcePropertyFactory pf : factories) {
+				_mapDataSources.put(pf.forClass().getReferencedClass(), pf);
+			}
+			
+			_mapRelated.put(Single.class, new RelatedSingletonPropertyFactory());
+			_mapRelated.put(List.class, new RelatedListPropertyFactory());
 		}
 	}
 	
-	public static MappedObjectPropertyFactory get(Class<?> classFor) {
-		return _mapFactories.get(classFor);
+	public static int countDataSourceFactories() {
+		return _mapDataSources.size();
+	}
+	
+	public static MappedObjectDataSourcePropertyFactory getForDataSource(Class<?> classFor) {
+		MappedObjectDataSourcePropertyFactory factory = _mapDataSources.get(classFor);
+		if (factory != null) {
+			return factory;
+		}
+		Iterator<MappedPropertyFactoryService> iterSvc =
+				ServiceLoaderMethods.loadAndIterate(MappedPropertyFactoryService.class, i -> ServiceLoader.load(i));
+		while (iterSvc.hasNext()) {
+			MappedPropertyFactoryService service = iterSvc.next();
+			factory = service.getDataSourceFactoryForClass(classFor);
+			if (factory != null) {
+				_mapDataSources.put(factory.forClass().getReferencedClass(), factory);
+				return factory;
+			}
+		}
+		return null;
+	}
+	
+	public static MappedRelatedObjectPropertyFactory getForRelatedObject(Class<?> classFor) {
+		return _mapRelated.get(classFor);
 	}
 }

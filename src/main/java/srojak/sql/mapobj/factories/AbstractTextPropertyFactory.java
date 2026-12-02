@@ -21,15 +21,15 @@ import java.util.Objects;
 
 import srojak.collate.Collation;
 import srojak.core.keys.ClassKey;
-import srojak.sql.MappedObjectException;
-import srojak.sql.mapobj.TextColumnSource;
+import srojak.sql.mapobj.MappedObjectException;
+import srojak.sql.mapobj.annots.TextColumnSource;
 
 /**
  * @author Stephen
  *
  */
 public abstract class AbstractTextPropertyFactory 
-		extends AbstractPropertyFactory 
+		extends AbstractDataSourcePropertyFactory 
 		implements MappedTextPropertyFactory {
 	protected short _maxLength;
 	protected Collation _collation;

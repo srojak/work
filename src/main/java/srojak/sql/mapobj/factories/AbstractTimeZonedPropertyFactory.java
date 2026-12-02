@@ -20,18 +20,18 @@ import java.time.DateTimeException;
 import java.time.ZoneId;
 
 import srojak.core.keys.ClassKey;
-import srojak.sql.MappedObjectException;
 import srojak.sql.SQLCommon;
-import srojak.sql.mapobj.ColumnSource;
-import srojak.sql.mapobj.ColumnTimeZone;
+import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.MappedObjectTimeZonedProperty;
+import srojak.sql.mapobj.annots.ColumnSource;
+import srojak.sql.mapobj.annots.ColumnTimeZone;
 
 /**
  * @author Stephen
  *
  */
 public abstract class AbstractTimeZonedPropertyFactory
-		extends AbstractPropertyFactory {
+		extends AbstractDataSourcePropertyFactory {
 	private ZoneId _idZone;
 
 	/**

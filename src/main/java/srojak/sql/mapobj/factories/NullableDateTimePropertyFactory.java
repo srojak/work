@@ -18,9 +18,9 @@ package srojak.sql.mapobj.factories;
 
 import srojak.core.keys.ClassKey;
 import srojak.numerics.nullable.NullableDateTime;
-import srojak.sql.MappedObjectException;
-import srojak.sql.mapobj.MappedObjectProperty;
-import srojak.sql.mapobj.props.MappedDateTimeProperty;
+import srojak.sql.mapobj.MappedObjectException;
+import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
+import srojak.sql.mapobj.propimpls.MappedDateTimeProperty;
 
 /**
  * @author Stephen
@@ -34,9 +34,9 @@ public final class NullableDateTimePropertyFactory
 	}
 
 	@Override
-	public MappedObjectProperty create(ClassKey keyForObject) throws MappedObjectException {
+	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
 		MappedDateTimeProperty property = new MappedDateTimeProperty(_field, _nameColumn, _flags);
-		applyKeyTo(property);
+		applyCommonDataSource(property);
 		applyTimeZoneTo(property);
 		return property;
 	}

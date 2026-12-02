@@ -17,85 +17,46 @@
 package srojak.sql.mapobj;
 
 import java.sql.Connection;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Consumer;
 
-import srojak.sql.MappedObjectException;
+import srojak.core.Single;
+import srojak.sql.mapobj.collections.NamedMappedObjectFactoryList;
 
 /**
  * @author Stephen
  *
  */
-public class MappedObjectReader {
+public interface MappedObjectReader {
 	
-	private <T extends AbstractMappedObject> void readFromStatement(Statement stmt, 
-			MappedObjectFactory<T> factory, Consumer<T> consumer)
-					throws SQLException, MappedObjectException {
-		ResultSet rset = factory.executeReadQuery(stmt);
-		while (rset.next()) {
-			T instance = factory.createInstance();
-			instance.fillFromResultSet(rset);
-			consumer.accept(instance);
-		}
-	}
-	
-	private void validateConcurrency(int concurrency) {
-		// whatever the allowable values of concurrency are,
-		// we know they are positive
-		if (concurrency <= 0) {
-			throw new IllegalArgumentException("invalid concurrency");
-		}
-	}
+	<M extends MappedObjectTyped<M>> 
+		Single<M> readSingleFrom(Statement stmt, MappedObjectFactory<M> factory)
+				throws SQLException, MappedObjectException;
 
-	public <T extends AbstractMappedObject> List<T> readFrom(Statement stmt, MappedObjectFactory<T> factory) 
-			throws SQLException, MappedObjectException {
-		Objects.requireNonNull(stmt, "stmt");
-		Objects.requireNonNull(factory, "factory");
-		if (stmt.isClosed()) {
-			throw new IllegalArgumentException("stmt is closed");
-		}
-		List<T> listObjs = new LinkedList<T>();
-		readFromStatement(stmt, factory, i -> listObjs.add(i));
-		return listObjs;
-	}
-	
-	public <T extends AbstractMappedObject> List<T> readFrom(Connection connect,
-			MappedObjectFactory<T> factory, int concurrency)
-			throws SQLException, MappedObjectException {
-		Objects.requireNonNull(connect, "connect");
-		Objects.requireNonNull(factory, "factory");
-		validateConcurrency(concurrency);
-		if (connect.isClosed()) {
-			throw new IllegalArgumentException("connection is closed");
-		}
-		try (Statement stmt = connect.createStatement(ResultSet.TYPE_FORWARD_ONLY, concurrency)) {
-			List<T> listObjs = new LinkedList<T>();
-			readFromStatement(stmt, factory, i -> listObjs.add(i));
-			return listObjs;
-		} catch (SQLException exc) {
-			throw exc;
-		}
-	}
-	
-	public <T extends AbstractMappedObject> void readFrom(Connection connect,
-			MappedObjectFactory<T> factory, int concurrency, Consumer<T> consumer)
-			throws SQLException, MappedObjectException {
-		Objects.requireNonNull(connect, "connect");
-		Objects.requireNonNull(factory, "factory");
-		validateConcurrency(concurrency);
-		Objects.requireNonNull(consumer, "consumer");
-		if (connect.isClosed()) {
-			throw new IllegalArgumentException("connection is closed");
-		}
-		try (Statement stmt = connect.createStatement(ResultSet.TYPE_FORWARD_ONLY, concurrency)) {
-			readFromStatement(stmt, factory, consumer);
-		} catch (SQLException exc) {
-			throw exc;
-		}
-	}
+	<M extends MappedObjectTyped<M>> 
+		List<M> readFrom(Statement stmt, MappedObjectFactory<M> factory)
+			throws SQLException, MappedObjectException;
+
+	<M extends MappedObjectTyped<M>> 
+		List<M> readFrom(Statement stmt, MappedObjectFactory<M> factory, 
+				MappedObjectDataSource sourceData)
+			throws SQLException, MappedObjectException;
+
+	<M extends MappedObjectTyped<M>> 
+		List<M> readFrom(Connection connect, MappedObjectFactory<M> factory, 
+				int concurrency) 
+			throws SQLException, MappedObjectException;
+
+	<M extends MappedObjectTyped<M>> 
+		void readIntoListFrom(Connection connect, int concurrency,
+				NamedMappedObjectFactoryList<M> list) 
+			throws SQLException, MappedObjectException;
+
+	<M extends AbstractMappedObjectTyped<M>> 
+		void readFrom(Connection connect, MappedObjectFactory<M> factory,
+				int concurrency, Consumer<M> consumer) 
+			throws SQLException, MappedObjectException;
+
 }

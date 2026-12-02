@@ -18,15 +18,16 @@ package srojak.sql.mapobj.factories;
 
 import srojak.collate.Collation;
 import srojak.core.keys.ClassKey;
-import srojak.sql.MappedObjectException;
-import srojak.sql.mapobj.TextColumnSource;
+import srojak.sql.mapobj.MappedObjectException;
+import srojak.sql.mapobj.annots.TextColumnSource;
+import srojak.sql.mapobj.propext.MappedObjectDataSourcePropertyFactory;
 
 /**
  * @author Stephen
  *
  */
 public interface MappedTextPropertyFactory
-		extends MappedObjectPropertyFactory {
+		extends MappedObjectDataSourcePropertyFactory {
 
 	void apply(ClassKey keyForObject, TextColumnSource annotColumn) 
 			throws MappedObjectException;

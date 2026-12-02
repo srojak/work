@@ -1,0 +1,43 @@
+/**
+ * Copyright © 2026 Stephen Rojak.
+ * 
+ * This file is part of the srojak Java portfolio.
+ * 
+ * The srojak Java portfolio is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the Free Software Foundation,
+ * version 3 of the License.
+ * 
+ * The srojak Java portfolio is distributed in the hope that it will be useful, 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+ * or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License along with this portfolio.
+ * If not, see <https://www.gnu.org/licenses/>.
+ */
+package srojak.sql.mapobj.factories;
+
+import srojak.core.keys.ClassKey;
+import srojak.numerics.nullable.NullableUUID;
+import srojak.sql.mapobj.MappedObjectException;
+import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
+import srojak.sql.mapobj.propimpls.MappedUUIDProperty;
+
+/**
+ * @author Stephen
+ *
+ */
+public final class NullableUUIDPropertyFactory 
+		extends AbstractScalarPropertyFactory {
+
+	public NullableUUIDPropertyFactory() {
+		super(NullableUUID.class);
+	}
+
+	@Override
+	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
+		MappedUUIDProperty property = new MappedUUIDProperty(_field, _nameColumn, _flags);
+		applyCommonDataSource(property);
+		return property;
+	}
+
+}

@@ -17,12 +17,12 @@
 package srojak.sql.mapobj.factories;
 
 import srojak.core.keys.ClassKey;
-import srojak.sql.MappedObjectException;
 import srojak.sql.NullableCollatedString;
-import srojak.sql.mapobj.MappedObjectProperty;
-import srojak.sql.mapobj.props.AbstractMappedTextProperty;
-import srojak.sql.mapobj.props.MappedEncodedStringProperty;
-import srojak.sql.mapobj.props.MappedLatin1StringProperty;
+import srojak.sql.mapobj.MappedObjectException;
+import srojak.sql.mapobj.properties.AbstractMappedTextProperty;
+import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
+import srojak.sql.mapobj.propimpls.MappedEncodedStringProperty;
+import srojak.sql.mapobj.propimpls.MappedLatin1StringProperty;
 
 /**
  * @author Stephen
@@ -36,7 +36,7 @@ public final class NullableCollatedStringPropertyFactory
 	}
 
 	@Override
-	public MappedObjectProperty create(ClassKey keyForObject) throws MappedObjectException {
+	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
 		int sqlType = deriveSqlTypeFromFlags();
 		AbstractMappedTextProperty property = null;
 		if (_collation.isCharsetLatin1()) {
@@ -44,7 +44,7 @@ public final class NullableCollatedStringPropertyFactory
 		} else {
 			property = new MappedEncodedStringProperty(_field, _nameColumn, _flags, sqlType, _maxLength, _collation);
 		}
-		applyKeyTo(property);
+		applyCommonDataSource(property);
 		return property;
 	}
 

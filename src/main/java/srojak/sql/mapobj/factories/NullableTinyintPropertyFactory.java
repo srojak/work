@@ -18,9 +18,9 @@ package srojak.sql.mapobj.factories;
 
 import srojak.core.keys.ClassKey;
 import srojak.numerics.nullable.NullableTinyint;
-import srojak.sql.MappedObjectException;
-import srojak.sql.mapobj.MappedObjectProperty;
-import srojak.sql.mapobj.props.MappedTinyintProperty;
+import srojak.sql.mapobj.MappedObjectException;
+import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
+import srojak.sql.mapobj.propimpls.MappedTinyintProperty;
 
 /**
  * @author Stephen
@@ -34,9 +34,9 @@ public final class NullableTinyintPropertyFactory
 	}
 
 	@Override
-	public MappedObjectProperty create(ClassKey keyForObject) throws MappedObjectException {
+	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
 		MappedTinyintProperty property = new MappedTinyintProperty(_field, _nameColumn, _flags);
-		applyKeyTo(property);
+		applyCommonDataSource(property);
 		return property;
 	}
 

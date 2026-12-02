@@ -19,9 +19,8 @@ package srojak.sql.mapobj;
 import java.util.Objects;
 
 import srojak.core.keys.ClassKey;
-import srojak.sql.MappedObjectException;
-import srojak.sql.impl.MappedObjectStore;
-import srojak.sql.impl.ObjectMappingCarrier;
+import srojak.sql.mapobj.impl.MappedObjectStore;
+import srojak.sql.mapobj.impl.ObjectMappingCarrier;
 
 /**
  * @author Stephen

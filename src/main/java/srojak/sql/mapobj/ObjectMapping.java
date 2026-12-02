@@ -21,15 +21,17 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import srojak.core.keys.ClassKey;
 import srojak.core.logic.FlagsIntTest;
 import srojak.core.observe.ObservedActivity;
-import srojak.core.observe.activity.SingleActivity;
 import srojak.sql.DatabaseAction;
-import srojak.sql.MappedObjectException;
 import srojak.sql.ValueBindingException;
+import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
+import srojak.sql.mapobj.properties.MappedObjectProperty;
+import srojak.sql.mapobj.properties.MappedObjectRelatedProperty;
 import srojak.sql.valbind.JdbcValueBinding;
 
 /**
@@ -39,29 +41,34 @@ import srojak.sql.valbind.JdbcValueBinding;
 public interface ObjectMapping {
 
 	ClassKey mappedObjectClass();
+	ObservedActivity getProcessActivity();
 	FlagsIntTest getFlags();
 	Stream<ObjectMappingIssue> issues();
 	boolean isValid();
+	boolean isProofTrial();
 	boolean hasWarnings();
-	MappedObjectSource objSource();
+	boolean isKeyed();
+	MappedObjectDataSource objDataSource();
 	void process() throws MappedObjectException;
+	Stream<MappedObjectDataSourceProperty> propertiesForDataSources();
 	MappedObjectProperty getPropertyForFieldNamed(String strField);
-	MappedObjectProperty getPropertyForColumnNamed(String strColumn);
-	ResultSet query(Statement stmt) throws SQLException;
-	<M extends AbstractMappedObject> M createInstance() 
+	MappedObjectDataSourceProperty getPropertyForColumnNamed(String strColumn);
+	MappedObjectRelatedProperty getPropertyForSymbolicName(String strSymbolic);
+	Optional<MappedObjectDataSourceProperty> getIdentityProperty();
+	<M extends MappedObject> M createInstance() 
 			throws MappedObjectException;
-	<M extends AbstractMappedObject> void populateDefaults(M instance)
+	<M extends MappedObject> void populateDefaults(M instance)
 			throws MappedObjectException;
-	<M extends AbstractMappedObject> void populateFrom(ResultSet rset, M instance) 
+	<M extends MappedObject> void populateFrom(ResultSet rset, M instance) 
 			throws SQLException, MappedObjectException;
-	<M extends AbstractMappedObject> List<JdbcValueBinding> bindPropertyValues(M instance, DatabaseAction action)
+	<M extends MappedObject> List<JdbcValueBinding> bindPropertyValues(M instance, DatabaseAction action)
 			throws MappedObjectException, ValueBindingException;
-	<M extends AbstractMappedObject> List<JdbcValueBinding> bindPropertyValues(M instance, Collection<String> columnNames)
+	<M extends MappedObject> List<JdbcValueBinding> bindPropertyValues(M instance, Collection<String> columnNames)
 			throws MappedObjectException, ValueBindingException;
 	
 	static final int FLAGS_VALID = 0x1;
 	static final int FLAGS_HAS_WARNINGS = 0x2;
 	static final int FLAGS_PROCESSED = 0x4;
-	
-	static final ObservedActivity ACTIVITY_PROCESS_MAPPING = new SingleActivity("process mapping");
+	static final int FLAGS_IS_KEYED = 0x8;
+	static final int FLAGS_IS_PROOF_TRIAL = 0x10;
 }

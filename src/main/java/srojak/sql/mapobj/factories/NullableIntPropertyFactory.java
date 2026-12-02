@@ -18,9 +18,9 @@ package srojak.sql.mapobj.factories;
 
 import srojak.core.keys.ClassKey;
 import srojak.numerics.nullable.NullableInt;
-import srojak.sql.MappedObjectException;
-import srojak.sql.mapobj.MappedObjectProperty;
-import srojak.sql.mapobj.props.MappedIntProperty;
+import srojak.sql.mapobj.MappedObjectException;
+import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
+import srojak.sql.mapobj.propimpls.MappedIntProperty;
 
 /**
  * @author Stephen
@@ -34,9 +34,9 @@ public final class NullableIntPropertyFactory
 	}
 
 	@Override
-	public MappedObjectProperty create(ClassKey keyForObject) throws MappedObjectException {
+	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
 		MappedIntProperty property = new MappedIntProperty(_field, _nameColumn, _flags);
-		applyKeyTo(property);
+		applyCommonDataSource(property);
 		return property;
 	}
 

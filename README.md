@@ -7,6 +7,7 @@ The Java code is organized in these modules:
 * srojak.numerics: Classes to support numeric calculations, including intervals and nullables.
 * srojak.collate: Classes to manage string collation.
 * srojak.sql: Classes to support SQL data management.
+* srojak.sql.mapobj: Classes for mapping objects to relational data.
 * srojak.concurrent: Classes designed to support concurrent processing.
 * srojak.debug: Classes to implement debugging monitoring.
 * srojak.debug.config: Classes to read an XML configuration file to control debugging monitoring.

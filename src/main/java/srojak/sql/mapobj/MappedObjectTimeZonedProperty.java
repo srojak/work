@@ -17,12 +17,13 @@
 package srojak.sql.mapobj;
 
 import srojak.numerics.HasSettableTimeZone;
+import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 
 /**
  * @author Stephen
  *
  */
 public interface MappedObjectTimeZonedProperty
-		extends MappedObjectProperty, HasSettableTimeZone {
+		extends MappedObjectDataSourceProperty, HasSettableTimeZone {
 
 }
