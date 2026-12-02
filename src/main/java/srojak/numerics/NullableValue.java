@@ -16,6 +16,9 @@
  */
 package srojak.numerics;
 
+import srojak.core.CoreCommonStrings;
+import srojak.numerics.nullable.NullablePropertyClassCts;
+
 /**
  * @author Stephen
  *
@@ -23,13 +26,18 @@ package srojak.numerics;
  * {@code null} values propagate through calculations.
  * 
  */
-public interface NullableValue {
-	
-	public static final String STR_NULL = "null";
+public interface NullableValue
+		extends CoreCommonStrings {
 
 	/**
 	 * Is the value of the object {@code null}?
 	 * @return {@code true} if the value of the object is {@code null}.
 	 */
 	boolean isNull();
+	
+	/**
+	 * Get the defined characteristics of the class of the object.
+	 * @return An object providing the characteristics of the class of the object.
+	 */
+	NullablePropertyClassCts getCharacteristics();
 }

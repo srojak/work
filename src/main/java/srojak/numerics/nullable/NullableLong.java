@@ -29,7 +29,7 @@ import srojak.numerics.OrderedComparison;
  */
 public sealed interface NullableLong 
 		extends NullableComparable<NullableLong>
-		permits NullableLongValue {
+		permits NullableLongValue, NullableLongMutable {
 
 	/**
 	 * Get the value of the object, if it is not {@code null}.
@@ -69,36 +69,6 @@ public sealed interface NullableLong
 	 * 	@{code other} is not {@code null} and the comparison is true.
 	 */
 	NullableBoolean compareTo(OrderedComparison comparison, NullableLong other);
-	
-	/**
-	 * Increment the value of the object in place.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	NullableLong increment();
-	
-	/**
-	 * Increment the value of the object in place by a value.
-	 * @param delta The value to which to increment.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	NullableLong increment(long delta);
-	
-	/**
-	 * Decrement the value of the object in place.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	NullableLong decrement();
-	
-	/**
-	 * Decrement the value of the object in place by a value.
-	 * @param delta The value to which to increment.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	NullableLong decrement(long delta);
 	
 	/**
 	 * Add a value to the current object.
@@ -249,6 +219,18 @@ public sealed interface NullableLong
 	
 	default Comparator<NullableLong> getComparator() {
 		return new NullableGenericComparator<NullableLong>();
+	}
+	
+	/**
+	 * Return a mutable form of the current object.
+	 * @return A mutable object starting with the same properties as the current object.
+	 */
+	default NullableLongMutable mutableOf() {
+		if (isNull()) {
+			return new NullableLongMutableValue();
+		} else {
+			return new NullableLongMutableValue(value());
+		}
 	}
 	
 	/**

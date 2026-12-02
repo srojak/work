@@ -1,5 +1,6 @@
 package srojak.numerics.nullable;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 
 import srojak.core.Equatable;
@@ -24,6 +25,13 @@ public sealed interface NullableBigInt
 	 * @return the value of the object, or the parameter value.
 	 */
 	BigInteger valueOr(BigInteger valueIfNull);
+	
+	/**
+	 * Get the value of the object, if it is not {@code null}.
+	 * @return the value of the object as a {@code BigDecimal}.
+	 * @throws NullValueException if the object is {@code null}.
+	 */
+	BigDecimal decimalValue();
 	
 	/**
 	 * Is the value of the object equal to another value?

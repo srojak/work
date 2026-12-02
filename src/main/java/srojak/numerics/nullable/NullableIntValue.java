@@ -18,17 +18,22 @@ package srojak.numerics.nullable;
 
 import java.util.Objects;
 
+import srojak.core.excepts.IncommensurableValuesException;
 import srojak.core.excepts.NullValueException;
+import srojak.numerics.IntValueBearing;
+import srojak.numerics.NullableComparableValue;
 import srojak.numerics.OrderedComparison;
+import srojak.numerics.nullable.chrstcs.NullableCts;
 
 /**
  * @author Stephen
  *
  */
-public final class NullableIntValue 
-		extends NullableValueBase 
-		implements NullableInt {
-	private int _value;
+public sealed class NullableIntValue 
+		extends AbstractNullableComparableValue 
+		implements NullableInt 
+		permits NullableIntMutableValue {
+	protected int _value;
 
 	/**
 	 * Null value constructor.
@@ -45,6 +50,15 @@ public final class NullableIntValue
 	NullableIntValue(int value) {
 		super(false);
 		_value = value;
+	}
+	
+	/**
+	 * Get the defined characteristics of the class of the object.
+	 * @return An object providing the characteristics of the class of the object.
+	 */
+	@Override
+	public NullablePropertyClassCts getCharacteristics() {
+		return NullableCts.N_INT;
 	}
 
 	/**
@@ -73,6 +87,14 @@ public final class NullableIntValue
 		return _value;
 	}
 
+	@Override
+	public int valueAsInt() {
+		if (_isNull) {
+			throw new NullValueException("value is null");
+		}
+		return 0;
+	}
+
 	/**
 	 * Is the value equal to another instance of a {@code NullableInt}?
 	 * @return {@code true} if the object and other instance are not {@code null}
@@ -89,6 +111,33 @@ public final class NullableIntValue
 			return false;
 		} else {
 			return _value == obj.value();
+		}
+	}
+
+	/**
+     * Compares this object with the specified object for order.  Returns a
+     * negative integer, zero, or a positive integer as this object is less
+     * than, equal to, or greater than the specified object.
+     * 
+     * When this is called, the possibility of either operand being
+     * {@code null} has been eliminated.
+     * However, there is no assurance that {@code other} is of the same data type
+     * as this object.
+     * 
+     * @param other The other object to which to compare.
+     * @return A negative integer, zero, or a positive integer as this object
+     * 	is less than, equal to, or greater than the specified object.
+	 * @throws IncommensurableValuesException if this object is not of the same data type
+	 * 	as {@code other}. 
+	 */
+	@Override
+	protected int compareToNonNull(NullableComparableValue other) {
+		if (other instanceof IntValueBearing other2) {
+			return Integer.compare(_value, other2.valueAsInt());
+		} else if (other instanceof NullableLong other2) {
+			return Long.compare(_value, other2.value());
+		} else {
+			throw new IncommensurableValuesException(getClass(), other.getClass(), "objects cannot be compared");
 		}
 	}
 
@@ -163,66 +212,6 @@ public final class NullableIntValue
 			boolean bCompar = comparison.evaluate(Integer.compare(_value, other.value()));
 			return new NullableBooleanValue(bCompar);
 		}
-	}
-
-	/**
-	 * Increment the value of the object in place.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	@Override
-	public NullableInt increment() {
-		if (!_isNull) {
-			_value = Math.incrementExact(_value);
-		}
-		return this;
-	}
-
-	/**
-	 * Decrement the value of the object in place.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	@Override
-	public NullableInt decrement() {
-		if (!_isNull) {
-			_value = Math.decrementExact(_value);
-		}
-		return this;
-	}
-
-	/**
-	 * Increment the value of the object in place by a value.
-	 * @param delta The value to which to increment.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	@Override
-	public NullableInt increment(int delta) {
-		if (delta <= 0) {
-			throw new IllegalArgumentException("delta must be positive");
-		}
-		if (!_isNull) {
-			_value = Math.addExact(_value, delta);
-		}
-		return this;
-	}
-
-	/**
-	 * Decrement the value of the object in place by a value.
-	 * @param delta The value to which to increment.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	@Override
-	public NullableInt decrement(int delta) {
-		if (delta <= 0) {
-			throw new IllegalArgumentException("delta must be positive");
-		}
-		if (!_isNull) {
-			_value = Math.subtractExact(_value, delta);
-		}
-		return this;
 	}
 
 	/**
@@ -483,6 +472,19 @@ public final class NullableIntValue
 	}
 
 	/**
+	 * Create a {@code NullableIntMutable} object like the current object.
+	 * @return A {@code NullableIntMutable} object starting with the properties of the current object.
+	 */
+	@Override
+	public NullableIntMutable mutable() {
+		if (_isNull) {
+			return new NullableIntMutableValue();
+		} else {
+			return new NullableIntMutableValue(_value);
+		}
+	}
+
+	/**
 	 * Return a hash code for the object.
 	 * @return A hash code for the instance.
 	 * @see Integer#hashCode(int)
@@ -617,7 +619,7 @@ public final class NullableIntValue
 	 * @param strInput The string representation of the value.
 	 * 	If the string is empty or "null", it is recognized as null.
 	 * @param radix The radix to be used when parsing.
-	 * @return A {@code NullableInt} containing the parsed value.
+	 * @return A {@code NullableIntMutable} containing the parsed value.
 	 * @throws NullPointerException if {@code strInput} is itself {@code null}.
 	 * @throws NumberFormatException if the input does not contain a parseable representation
 	 * 	of a {@code NullableInt}

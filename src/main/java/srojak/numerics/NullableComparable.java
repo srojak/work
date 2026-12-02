@@ -36,7 +36,7 @@ import srojak.numerics.nullable.NullableBoolean;
  * 
  */
 public interface NullableComparable<T extends NullableComparable<T>>
-		extends NullableValue, Equatable<T>, Comparable<T> {
+		extends NullableComparableValue, Equatable<T>, Comparable<T> {
 
 	
 	/**

@@ -20,6 +20,7 @@ import java.util.Comparator;
 import java.util.Objects;
 
 import srojak.core.excepts.NullValueException;
+import srojak.numerics.IntValueBearing;
 import srojak.numerics.NullableComparable;
 import srojak.numerics.OrderedComparison;
 
@@ -28,8 +29,8 @@ import srojak.numerics.OrderedComparison;
  *
  */
 public sealed interface NullableTinyint 
-		extends NullableComparable<NullableTinyint>
-		permits NullableTinyintValue {
+		extends NullableComparable<NullableTinyint>, IntValueBearing
+		permits NullableTinyintValue, NullableTinyintMutable {
 
 	/**
 	 * Get the value of the object, if it is not {@code null}.
@@ -69,36 +70,6 @@ public sealed interface NullableTinyint
 	 * 	@{code other} is not {@code null} and the comparison is true.
 	 */
 	NullableBoolean compareTo(OrderedComparison comparison, NullableTinyint other);
-	
-	/**
-	 * Increment the value of the object in place.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	NullableTinyint increment();
-	
-	/**
-	 * Increment the value of the object in place by a value.
-	 * @param delta The value to which to increment.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	NullableTinyint increment(byte delta);
-	
-	/**
-	 * Decrement the value of the object in place.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	NullableTinyint decrement();
-	
-	/**
-	 * Decrement the value of the object in place by a value.
-	 * @param delta The value to which to increment.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	NullableTinyint decrement(byte delta);
 	
 	/**
 	 * Add a value to the current object.
@@ -235,6 +206,12 @@ public sealed interface NullableTinyint
 	 * @return A {@code NullableSmallint} having the properties of the current object.
 	 */
 	NullableSmallint toSmallint();
+	
+	/**
+	 * Create a {@code NullableTinyintMutable} object like the current object.
+	 * @return A {@code NullableTinyintMutable} object starting with the properties of the current object.
+	 */
+	NullableTinyintMutable mutable();
 	
 	/**
 	 * Get the string representation of the current object in the given radix.

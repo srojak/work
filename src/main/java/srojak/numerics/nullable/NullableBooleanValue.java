@@ -18,6 +18,8 @@ package srojak.numerics.nullable;
 
 import java.util.Objects;
 
+import srojak.numerics.nullable.chrstcs.NullableCts;
+
 /**
  * @author Stephen
  *
@@ -41,6 +43,15 @@ public final class NullableBooleanValue
 	public boolean isNull() {
 		// TODO Auto-generated method stub
 		return (_flags & FLAGS_NULL) != 0;
+	}
+	
+	/**
+	 * Get the defined characteristics of the class of the object.
+	 * @return An object providing the characteristics of the class of the object.
+	 */
+	@Override
+	public NullablePropertyClassCts getCharacteristics() {
+		return NullableCts.N_BOOLEAN;
 	}
 
 	@Override

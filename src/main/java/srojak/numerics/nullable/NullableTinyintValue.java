@@ -18,17 +18,22 @@ package srojak.numerics.nullable;
 
 import java.util.Objects;
 
+import srojak.core.excepts.IncommensurableValuesException;
 import srojak.core.excepts.NullValueException;
+import srojak.numerics.IntValueBearing;
+import srojak.numerics.NullableComparableValue;
 import srojak.numerics.OrderedComparison;
+import srojak.numerics.nullable.chrstcs.NullableCts;
 
 /**
  * @author Stephen
  *
  */
-public final class NullableTinyintValue 
-		extends NullableValueBase 
-		implements NullableTinyint {
-	private byte _value;
+public sealed class NullableTinyintValue 
+		extends AbstractNullableComparableValue 
+		implements NullableTinyint 
+		permits NullableTinyintMutableValue {
+	protected byte _value;
 
 	/**
 	 * Null value constructor.
@@ -59,7 +64,15 @@ public final class NullableTinyintValue
 		}
 		_value = v;
 	}
-
+	
+	/**
+	 * Get the defined characteristics of the class of the object.
+	 * @return An object providing the characteristics of the class of the object.
+	 */
+	@Override
+	public NullablePropertyClassCts getCharacteristics() {
+		return NullableCts.N_TINYINT;
+	}
 
 	/**
 	 * Get the value of the object, if it is not {@code null}.
@@ -87,6 +100,14 @@ public final class NullableTinyintValue
 		return _value;
 	}
 
+	@Override
+	public int valueAsInt() {
+		if (_isNull) {
+			throw new NullValueException("value is null");
+		}
+		return 0;
+	}
+
 	/**
 	 * Is the value equal to another instance of a {@code NullableTinyint}?
 	 * @return {@code true} if the object and other instance are not {@code null}
@@ -111,6 +132,33 @@ public final class NullableTinyintValue
      * negative integer, zero, or a positive integer as this object is less
      * than, equal to, or greater than the specified object.
      * 
+     * When this is called, the possibility of either operand being
+     * {@code null} has been eliminated.
+     * However, there is no assurance that {@code other} is of the same data type
+     * as this object.
+     * 
+     * @param other The other object to which to compare.
+     * @return A negative integer, zero, or a positive integer as this object
+     * 	is less than, equal to, or greater than the specified object.
+	 * @throws IncommensurableValuesException if this object is not of the same data type
+	 * 	as {@code other}. 
+	 */
+	@Override
+	protected int compareToNonNull(NullableComparableValue other) {
+		if (other instanceof IntValueBearing other2) {
+			return Integer.compare(_value, other2.valueAsInt());
+		} else if (other instanceof NullableLong other2) {
+			return Long.compare(_value, other2.value());
+		} else {
+			throw new IncommensurableValuesException(getClass(), other.getClass(), "objects cannot be compared");
+		}
+	}
+
+	/**
+     * Compares this object with the specified object for order.  Returns a
+     * negative integer, zero, or a positive integer as this object is less
+     * than, equal to, or greater than the specified object.
+     * 
      * @param o The other object to which to compare.
      * @return A negative integer, zero, or a positive integer as this object
      * 	is less than, equal to, or greater than the specified object.
@@ -124,7 +172,7 @@ public final class NullableTinyintValue
 		if (_isNull || o.isNull()) {
 			throw new NullValueException("at least one operand in comparison is null");
 		} else {
-			return Integer.compare(_value, o.value());
+			return Byte.compare(_value, o.value());
 		}
 	}
 
@@ -179,7 +227,7 @@ public final class NullableTinyintValue
 		}
 	}
 	
-	private static byte safeAdd(byte x, byte y) {
+	protected static byte safeAdd(byte x, byte y) {
 		byte r = (byte) (x + y);
         if (((x ^ y) & (x ^ r)) < 0) {
             throw new ArithmeticException("tinyint overflow");
@@ -187,7 +235,7 @@ public final class NullableTinyintValue
         return r;
 	}
 	
-	private static byte safeSubtract(short x, short y) {
+	protected static byte safeSubtract(short x, short y) {
 		byte r = (byte) (x - y);
         if (((x ^ y) & (x ^ r)) < 0) {
             throw new ArithmeticException("tinyint overflow");
@@ -202,72 +250,6 @@ public final class NullableTinyintValue
             throw new ArithmeticException("tinyint overflow");
 		}
 		return s;
-	}
-
-	/**
-	 * Increment the value of the object in place.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	@Override
-	public NullableTinyint increment() {
-		if (!_isNull) {
-			if (_value == Byte.MAX_VALUE) {
-	            throw new ArithmeticException("tinyint overflow");
-			}
-			_value++;
-		}
-		return this;
-	}
-
-	/**
-	 * Decrement the value of the object in place.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	@Override
-	public NullableTinyint decrement() {
-		if (!_isNull) {
-			if (_value == Byte.MIN_VALUE) {
-	            throw new ArithmeticException("smallint overflow");
-			}
-			_value--;
-		}
-		return this;
-	}
-
-	/**
-	 * Increment the value of the object in place by a value.
-	 * @param delta The value to which to increment.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	@Override
-	public NullableTinyint increment(byte delta) {
-		if (delta <= 0) {
-			throw new IllegalArgumentException("delta must be positive");
-		}
-		if (!_isNull) {
-			_value = safeAdd(_value, delta);
-		}
-		return this;
-	}
-
-	/**
-	 * Decrement the value of the object in place by a value.
-	 * @param delta The value to which to increment.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	@Override
-	public NullableTinyint decrement(byte delta) {
-		if (delta <= 0) {
-			throw new IllegalArgumentException("delta must be positive");
-		}
-		if (!_isNull) {
-			_value = safeSubtract(_value, delta);
-		}
-		return this;
 	}
 
 	/**
@@ -525,6 +507,19 @@ public final class NullableTinyintValue
 			return new NullableSmallintValue();
 		} else {
 			return new NullableSmallintValue((short) _value);
+		}
+	}
+
+	/**
+	 * Create a {@code NullableTinyintMutable} object like the current object.
+	 * @return A {@code NullableTinyintMutable} object starting with the properties of the current object.
+	 */
+	@Override
+	public NullableTinyintMutable mutable() {
+		if (_isNull) {
+			return new NullableTinyintMutableValue();
+		} else {
+			return new NullableTinyintMutableValue(_value);
 		}
 	}
 

@@ -20,6 +20,7 @@ import java.util.Comparator;
 import java.util.Objects;
 
 import srojak.core.excepts.NullValueException;
+import srojak.numerics.IntValueBearing;
 import srojak.numerics.NullableComparable;
 import srojak.numerics.OrderedComparison;
 
@@ -28,8 +29,8 @@ import srojak.numerics.OrderedComparison;
  *
  */
 public sealed interface NullableInt 
-		extends NullableComparable<NullableInt>
-		permits NullableIntValue {
+		extends NullableComparable<NullableInt>, IntValueBearing
+		permits NullableIntValue, NullableIntMutable {
 
 	/**
 	 * Get the value of the object, if it is not {@code null}.
@@ -69,36 +70,6 @@ public sealed interface NullableInt
 	 * 	@{code other} is not {@code null} and the comparison is true.
 	 */
 	NullableBoolean compareTo(OrderedComparison comparison, NullableInt other);
-	
-	/**
-	 * Increment the value of the object in place.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	NullableInt increment();
-	
-	/**
-	 * Increment the value of the object in place by a value.
-	 * @param delta The value to which to increment.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	NullableInt increment(int delta);
-	
-	/**
-	 * Decrement the value of the object in place.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	NullableInt decrement();
-	
-	/**
-	 * Decrement the value of the object in place by a value.
-	 * @param delta The value to which to increment.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	NullableInt decrement(int delta);
 	
 	/**
 	 * Add a value to the current object.
@@ -239,6 +210,12 @@ public sealed interface NullableInt
 	NullableTinyint toTinyint();
 	
 	/**
+	 * Create a {@code NullableIntMutable} object like the current object.
+	 * @return A {@code NullableIntMutable} object starting with the properties of the current object.
+	 */
+	NullableIntMutable mutable();
+	
+	/**
 	 * Get the string representation of the current object in the given radix.
 	 * @param radix The radix to use.
 	 * @return A string value or "null".
@@ -250,11 +227,23 @@ public sealed interface NullableInt
 	}
 	
 	/**
+	 * Return a mutable form of the current object.
+	 * @return A mutable object starting with the same properties as the current object.
+	 */
+	default NullableIntMutable mutableOf() {
+		if (isNull()) {
+			return new NullableIntMutableValue();
+		} else {
+			return new NullableIntMutableValue(value());
+		}
+	}
+	
+	/**
 	 * Return a nullable object containing a value.
 	 * @param value The value to use.
 	 * @return The {@code NullableInt} object representing the value.
 	 */
-	public static NullableInt from(int value) {
+	static NullableInt from(int value) {
 		return new NullableIntValue(value);
 	}
 	
@@ -263,7 +252,7 @@ public sealed interface NullableInt
 	 * @param value The value to use, which can be {@code null}.
 	 * @return The {@code NullableInt} object representing the value.
 	 */
-	public static NullableInt from(Integer value) {
+	static NullableInt from(Integer value) {
 		if (value == null) {
 			return new NullableIntValue();
 		} else {
@@ -275,7 +264,7 @@ public sealed interface NullableInt
 	 * Create a nullable object representing {@code null}.
 	 * @return The {@code NullableInt} object representing {@code null}.
 	 */
-	public static NullableInt fromNull() {
+	static NullableInt fromNull() {
 		return new NullableIntValue();
 	}
 	
@@ -286,7 +275,7 @@ public sealed interface NullableInt
 	 * @param rest Additional objects to consider.
 	 * @return The resulting {@code NullableInt} object.
 	 */
-	public static NullableInt max(NullableInt first, NullableInt ... rest) {
+	static NullableInt max(NullableInt first, NullableInt ... rest) {
 		Objects.requireNonNull(first, "first");
 		Objects.requireNonNull(rest, "rest");
 		return NullableIntValue.max(first, rest);
@@ -299,7 +288,7 @@ public sealed interface NullableInt
 	 * @param rest Additional objects to consider.
 	 * @return The resulting {@code NullableInt} object.
 	 */
-	public static NullableInt min(NullableInt first, NullableInt ... rest) {
+	static NullableInt min(NullableInt first, NullableInt ... rest) {
 		Objects.requireNonNull(first, "first");
 		Objects.requireNonNull(rest, "rest");
 		return NullableIntValue.min(first, rest);
@@ -316,7 +305,7 @@ public sealed interface NullableInt
 	 * 	of a {@code NullableInt}
 	 * @see Integer#parseInt(String, int)
 	 */
-	public static NullableInt parse(String strInput) {
+	static NullableInt parse(String strInput) {
 		return NullableIntValue.parse(strInput, 10);
 	}
 	
@@ -332,7 +321,7 @@ public sealed interface NullableInt
 	 * 	of a {@code NullableInt}
 	 * @see Integer#parseInt(String, int)
 	 */
-	public static NullableInt parse(String strInput, int radix) {
+	static NullableInt parse(String strInput, int radix) {
 		return NullableIntValue.parse(strInput, radix);
 	}
 }

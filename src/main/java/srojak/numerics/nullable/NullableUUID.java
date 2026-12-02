@@ -28,8 +28,9 @@ import srojak.numerics.OrderedComparison;
  * @author Stephen
  *
  */
-public interface NullableUUID 
-		extends NullableComparable<NullableUUID> {
+public sealed interface NullableUUID 
+		extends NullableComparable<NullableUUID>
+		permits NullableUUIDValue {
 
 	/**
 	 * Get the value of the object, if it is not {@code null}.

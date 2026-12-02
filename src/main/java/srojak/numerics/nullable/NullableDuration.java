@@ -17,6 +17,7 @@
 package srojak.numerics.nullable;
 
 import java.time.Duration;
+import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalUnit;
 import java.util.Comparator;
@@ -88,6 +89,15 @@ public sealed interface NullableDuration
 		if (dur == null) {
 			return new NullableDurationValue();
 		} else {
+			return new NullableDurationValue(dur);
+		}
+	}
+	
+	public static NullableDuration from(LocalTime time) {
+		if (time == null) {
+			return new NullableDurationValue();
+		} else {
+			Duration dur = Duration.between(LocalTime.MIDNIGHT, time);
 			return new NullableDurationValue(dur);
 		}
 	}

@@ -21,6 +21,7 @@ import java.util.Objects;
 
 import srojak.core.excepts.NullValueException;
 import srojak.numerics.DoublePrecisionComparer;
+import srojak.numerics.DoubleValueBearing;
 import srojak.numerics.NullableComparable;
 import srojak.numerics.OrderedComparison;
 
@@ -29,7 +30,7 @@ import srojak.numerics.OrderedComparison;
  *
  */
 public sealed interface NullableDouble 
-		extends NullableComparable<NullableDouble> 
+		extends NullableComparable<NullableDouble>, DoubleValueBearing 
 		permits NullableDoubleValue {
 	
 	/**

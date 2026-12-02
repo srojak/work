@@ -20,6 +20,7 @@ import java.util.Comparator;
 import java.util.Objects;
 
 import srojak.core.excepts.NullValueException;
+import srojak.numerics.DoubleValueBearing;
 import srojak.numerics.NullableComparable;
 import srojak.numerics.OrderedComparison;
 import srojak.numerics.SinglePrecisionComparer;
@@ -29,7 +30,7 @@ import srojak.numerics.SinglePrecisionComparer;
  *
  */
 public sealed interface NullableFloat 
-		extends NullableComparable<NullableFloat>
+		extends NullableComparable<NullableFloat>, DoubleValueBearing
 		permits NullableFloatValue {
 	
 	/**

@@ -18,17 +18,22 @@ package srojak.numerics.nullable;
 
 import java.util.Objects;
 
+import srojak.core.excepts.IncommensurableValuesException;
 import srojak.core.excepts.NullValueException;
+import srojak.numerics.IntValueBearing;
+import srojak.numerics.NullableComparableValue;
 import srojak.numerics.OrderedComparison;
+import srojak.numerics.nullable.chrstcs.NullableCts;
 
 /**
  * @author Stephen
  *
  */
-public final class NullableLongValue 
-		extends NullableValueBase 
-		implements NullableLong {
-	private long _value;
+public sealed class NullableLongValue 
+		extends AbstractNullableComparableValue 
+		implements NullableLong
+		permits NullableLongMutableValue {
+	protected long _value;
 	
 	/**
 	 * Null value constructor.
@@ -45,6 +50,15 @@ public final class NullableLongValue
 	public NullableLongValue(long value) {
 		super(false);
 		_value = value;
+	}
+	
+	/**
+	 * Get the defined characteristics of the class of the object.
+	 * @return An object providing the characteristics of the class of the object.
+	 */
+	@Override
+	public NullablePropertyClassCts getCharacteristics() {
+		return NullableCts.N_LONG;
 	}
 
 	/**
@@ -89,6 +103,33 @@ public final class NullableLongValue
 			return false;
 		} else {
 			return _value == obj.value();
+		}
+	}
+
+	/**
+     * Compares this object with the specified object for order.  Returns a
+     * negative integer, zero, or a positive integer as this object is less
+     * than, equal to, or greater than the specified object.
+     * 
+     * When this is called, the possibility of either operand being
+     * {@code null} has been eliminated.
+     * However, there is no assurance that {@code other} is of the same data type
+     * as this object.
+     * 
+     * @param other The other object to which to compare.
+     * @return A negative integer, zero, or a positive integer as this object
+     * 	is less than, equal to, or greater than the specified object.
+	 * @throws IncommensurableValuesException if this object is not of the same data type
+	 * 	as {@code other}. 
+	 */
+	@Override
+	protected int compareToNonNull(NullableComparableValue other) {
+		if (other instanceof NullableLong other2) {
+			return Long.compare(_value, other2.value());
+		} else if (other instanceof IntValueBearing other2) {
+			return Long.compare(_value, other2.valueAsInt());
+		} else {
+			throw new IncommensurableValuesException(getClass(), other.getClass(), "objects cannot be compared");
 		}
 	}
 
@@ -163,66 +204,6 @@ public final class NullableLongValue
 			boolean bCompar = comparison.evaluate(Long.compare(_value, other.value()));
 			return new NullableBooleanValue(bCompar);
 		}
-	}
-
-	/**
-	 * Increment the value of the object in place.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	@Override
-	public NullableLong increment() {
-		if (!_isNull) {
-			_value = Math.incrementExact(_value);
-		}
-		return this;
-	}
-
-	/**
-	 * Decrement the value of the object in place.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	@Override
-	public NullableLong decrement() {
-		if (!_isNull) {
-			_value = Math.decrementExact(_value);
-		}
-		return this;
-	}
-
-	/**
-	 * Increment the value of the object in place by a value.
-	 * @param delta The value to which to increment.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	@Override
-	public NullableLong increment(long delta) {
-		if (delta <= 0) {
-			throw new IllegalArgumentException("delta must be positive");
-		}
-		if (!_isNull) {
-			_value = Math.addExact(_value, delta);
-		}
-		return this;
-	}
-
-	/**
-	 * Decrement the value of the object in place by a value.
-	 * @param delta The value to which to increment.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	@Override
-	public NullableLong decrement(long delta) {
-		if (delta <= 0) {
-			throw new IllegalArgumentException("delta must be positive");
-		}
-		if (!_isNull) {
-			_value = Math.subtractExact(_value, delta);
-		}
-		return this;
 	}
 
 	/**

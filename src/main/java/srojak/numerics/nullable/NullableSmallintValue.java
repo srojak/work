@@ -18,17 +18,22 @@ package srojak.numerics.nullable;
 
 import java.util.Objects;
 
+import srojak.core.excepts.IncommensurableValuesException;
 import srojak.core.excepts.NullValueException;
+import srojak.numerics.IntValueBearing;
+import srojak.numerics.NullableComparableValue;
 import srojak.numerics.OrderedComparison;
+import srojak.numerics.nullable.chrstcs.NullableCts;
 
 /**
  * @author Stephen
  *
  */
-public final class NullableSmallintValue 
-		extends NullableValueBase 
-		implements NullableSmallint {
-	private short _value;
+public sealed class NullableSmallintValue 
+		extends AbstractNullableComparableValue 
+		implements NullableSmallint
+		permits NullableSmallintMutableValue {
+	protected short _value;
 
 	/**
 	 * Null value constructor.
@@ -59,8 +64,16 @@ public final class NullableSmallintValue
 		}
 		_value = v;
 	}
-
-
+	
+	/**
+	 * Get the defined characteristics of the class of the object.
+	 * @return An object providing the characteristics of the class of the object.
+	 */
+	@Override
+	public NullablePropertyClassCts getCharacteristics() {
+		return NullableCts.N_SMALLINT;
+	}
+	
 	/**
 	 * Get the value of the object, if it is not {@code null}.
 	 * @return the value of the object.
@@ -87,6 +100,14 @@ public final class NullableSmallintValue
 		return _value;
 	}
 
+	@Override
+	public int valueAsInt() {
+		if (_isNull) {
+			throw new NullValueException("value is null");
+		}
+		return 0;
+	}
+
 	/**
 	 * Is the value equal to another instance of a {@code NullableSmallint}?
 	 * @return {@code true} if the object and other instance are not {@code null}
@@ -111,6 +132,33 @@ public final class NullableSmallintValue
      * negative integer, zero, or a positive integer as this object is less
      * than, equal to, or greater than the specified object.
      * 
+     * When this is called, the possibility of either operand being
+     * {@code null} has been eliminated.
+     * However, there is no assurance that {@code other} is of the same data type
+     * as this object.
+     * 
+     * @param other The other object to which to compare.
+     * @return A negative integer, zero, or a positive integer as this object
+     * 	is less than, equal to, or greater than the specified object.
+	 * @throws IncommensurableValuesException if this object is not of the same data type
+	 * 	as {@code other}. 
+	 */
+	@Override
+	protected int compareToNonNull(NullableComparableValue other) {
+		if (other instanceof IntValueBearing other2) {
+			return Integer.compare(_value, other2.valueAsInt());
+		} else if (other instanceof NullableLong other2) {
+			return Long.compare(_value, other2.value());
+		} else {
+			throw new IncommensurableValuesException(getClass(), other.getClass(), "objects cannot be compared");
+		}
+	}
+
+	/**
+     * Compares this object with the specified object for order.  Returns a
+     * negative integer, zero, or a positive integer as this object is less
+     * than, equal to, or greater than the specified object.
+     * 
      * @param o The other object to which to compare.
      * @return A negative integer, zero, or a positive integer as this object
      * 	is less than, equal to, or greater than the specified object.
@@ -124,7 +172,7 @@ public final class NullableSmallintValue
 		if (_isNull || o.isNull()) {
 			throw new NullValueException("at least one operand in comparison is null");
 		} else {
-			return Integer.compare(_value, o.value());
+			return Short.compare(_value, o.value());
 		}
 	}
 
@@ -179,7 +227,7 @@ public final class NullableSmallintValue
 		}
 	}
 	
-	private static short safeAdd(short x, short y) {
+	protected static short safeAdd(short x, short y) {
 		short r = (short) (x + y);
         if (((x ^ y) & (x ^ r)) < 0) {
             throw new ArithmeticException("smallint overflow");
@@ -187,7 +235,7 @@ public final class NullableSmallintValue
         return r;
 	}
 	
-	private static short safeSubtract(short x, short y) {
+	protected static short safeSubtract(short x, short y) {
 		short r = (short) (x - y);
         if (((x ^ y) & (x ^ r)) < 0) {
             throw new ArithmeticException("smallint overflow");
@@ -202,72 +250,6 @@ public final class NullableSmallintValue
             throw new ArithmeticException("smallint overflow");
 		}
 		return s;
-	}
-
-	/**
-	 * Increment the value of the object in place.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	@Override
-	public NullableSmallint increment() {
-		if (!_isNull) {
-			if (_value == Short.MAX_VALUE) {
-	            throw new ArithmeticException("smallint overflow");
-			}
-			_value++;
-		}
-		return this;
-	}
-
-	/**
-	 * Decrement the value of the object in place.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	@Override
-	public NullableSmallint decrement() {
-		if (!_isNull) {
-			if (_value == Short.MIN_VALUE) {
-	            throw new ArithmeticException("smallint overflow");
-			}
-			_value--;
-		}
-		return this;
-	}
-
-	/**
-	 * Increment the value of the object in place by a value.
-	 * @param delta The value to which to increment.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	@Override
-	public NullableSmallint increment(short delta) {
-		if (delta <= 0) {
-			throw new IllegalArgumentException("delta must be positive");
-		}
-		if (!_isNull) {
-			_value = safeAdd(_value, delta);
-		}
-		return this;
-	}
-
-	/**
-	 * Decrement the value of the object in place by a value.
-	 * @param delta The value to which to increment.
-	 * @return A reference to the current object.
-	 * @throws ArithmeticException if the operation would overflow.
-	 */
-	@Override
-	public NullableSmallint decrement(short delta) {
-		if (delta <= 0) {
-			throw new IllegalArgumentException("delta must be positive");
-		}
-		if (!_isNull) {
-			_value = safeSubtract(_value, delta);
-		}
-		return this;
 	}
 
 	/**
@@ -526,6 +508,19 @@ public final class NullableSmallintValue
 			return new NullableTinyintValue();
 		} else {
 			return new NullableTinyintValue(_value);
+		}
+	}
+
+	/**
+	 * Create a {@code NullableSmallintMutable} object like the current object.
+	 * @return A {@code NullableSmallintMutable} object starting with the properties of the current object.
+	 */
+	@Override
+	public NullableSmallintMutable mutable() {
+		if (_isNull) {
+			return new NullableSmallintMutableValue();
+		} else {
+			return new NullableSmallintMutableValue(_value);
 		}
 	}
 

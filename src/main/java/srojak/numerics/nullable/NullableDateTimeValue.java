@@ -29,15 +29,18 @@ import java.time.temporal.TemporalQuery;
 import java.time.temporal.TemporalUnit;
 import java.util.Objects;
 
+import srojak.core.excepts.IncommensurableValuesException;
 import srojak.core.excepts.NullValueException;
+import srojak.numerics.NullableComparableValue;
 import srojak.numerics.OrderedComparison;
+import srojak.numerics.nullable.chrstcs.NullableCts;
 
 /**
  * @author Stephen
  *
  */
 public final class NullableDateTimeValue 
-		extends NullableValueBase 
+		extends AbstractNullableComparableValue 
 		implements NullableDateTime {
 	private final ZonedDateTime _value;
 	
@@ -52,6 +55,15 @@ public final class NullableDateTimeValue
 	NullableDateTimeValue() {
 		super(true);
 		_value = VALUE_NULL;
+	}
+	
+	/**
+	 * Get the defined characteristics of the class of the object.
+	 * @return An object providing the characteristics of the class of the object.
+	 */
+	@Override
+	public NullablePropertyClassCts getCharacteristics() {
+		return NullableCts.N_DATE_TIME;
 	}
 
 	@Override
@@ -80,6 +92,31 @@ public final class NullableDateTimeValue
 			return false;
 		} else {
 			return _value.equals(obj.value());
+		}
+	}
+
+	/**
+     * Compares this object with the specified object for order.  Returns a
+     * negative integer, zero, or a positive integer as this object is less
+     * than, equal to, or greater than the specified object.
+     * 
+     * When this is called, the possibility of either operand being
+     * {@code null} has been eliminated.
+     * However, there is no assurance that {@code other} is of the same data type
+     * as this object.
+     * 
+     * @param other The other object to which to compare.
+     * @return A negative integer, zero, or a positive integer as this object
+     * 	is less than, equal to, or greater than the specified object.
+	 * @throws IncommensurableValuesException if this object is not of the same data type
+	 * 	as {@code other}. 
+	 */
+	@Override
+	protected int compareToNonNull(NullableComparableValue other) {
+		if (other instanceof NullableDateTime other2) {
+			return _value.compareTo(other2.value());
+		} else {
+			throw new IncommensurableValuesException(getClass(), other.getClass(), "objects cannot be compared");
 		}
 	}
 

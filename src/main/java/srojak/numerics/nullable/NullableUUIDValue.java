@@ -19,17 +19,20 @@ package srojak.numerics.nullable;
 import java.util.Objects;
 import java.util.UUID;
 
+import srojak.core.excepts.IncommensurableValuesException;
 import srojak.core.excepts.NullValueException;
 import srojak.core.field.Lazy;
 import srojak.numerics.GuidMethods;
+import srojak.numerics.NullableComparableValue;
 import srojak.numerics.OrderedComparison;
+import srojak.numerics.nullable.chrstcs.NullableCts;
 
 /**
  * @author Stephen
  *
  */
-public class NullableUUIDValue 
-		extends NullableValueBase 
+public final class NullableUUIDValue 
+		extends AbstractNullableComparableValue 
 		implements NullableUUID {
 	private final UUID _value;
 	private final Lazy<String> _strValue;
@@ -46,6 +49,15 @@ public class NullableUUIDValue
 		_value = ZERO;
 		_strValue = new Lazy<String>(() -> STR_NULL);
 	}
+	
+	/**
+	 * Get the defined characteristics of the class of the object.
+	 * @return An object providing the characteristics of the class of the object.
+	 */
+	@Override
+	public NullablePropertyClassCts getCharacteristics() {
+		return NullableCts.N_UUID;
+	}
 
 	@Override
 	public boolean isEqual(NullableUUID obj) {
@@ -55,6 +67,31 @@ public class NullableUUIDValue
 			return false;
 		} else {
 			return _value.equals(obj.value());
+		}
+	}
+
+	/**
+     * Compares this object with the specified object for order.  Returns a
+     * negative integer, zero, or a positive integer as this object is less
+     * than, equal to, or greater than the specified object.
+     * 
+     * When this is called, the possibility of either operand being
+     * {@code null} has been eliminated.
+     * However, there is no assurance that {@code other} is of the same data type
+     * as this object.
+     * 
+     * @param other The other object to which to compare.
+     * @return A negative integer, zero, or a positive integer as this object
+     * 	is less than, equal to, or greater than the specified object.
+	 * @throws IncommensurableValuesException if this object is not of the same data type
+	 * 	as {@code other}. 
+	 */
+	@Override
+	protected int compareToNonNull(NullableComparableValue other) {
+		if (other instanceof NullableUUID other2) {
+			return _value.compareTo(other2.value());
+		} else {
+			throw new IncommensurableValuesException(getClass(), other.getClass(), "objects cannot be compared");
 		}
 	}
 
