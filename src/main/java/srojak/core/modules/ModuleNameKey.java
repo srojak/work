@@ -16,14 +16,16 @@
  */
 package srojak.core.modules;
 
-import srojak.core.keys.NameEquatableKeyBase;
+import java.util.Objects;
+
+import srojak.core.keys.AbstractNameEqKey;
 
 /**
  * @author Stephen
  *
  */
 public final class ModuleNameKey 
-		extends NameEquatableKeyBase 
+		extends AbstractNameEqKey 
 		implements ModuleName {
 
 	/**
@@ -35,7 +37,7 @@ public final class ModuleNameKey
 	/**
 	 * @param strName
 	 */
-	public ModuleNameKey(String strName) {
+	ModuleNameKey(String strName) {
 		super(strName);
 	}
 
@@ -52,5 +54,15 @@ public final class ModuleNameKey
 	@Override
 	public int compareTo(ModuleName o) {
 		return commonComparer(o);
+	}
+	
+	static String getNameFor(Module module) {
+		Objects.requireNonNull(module, "module");
+		if (module.isNamed()) {
+			return module.getName();
+		} else {
+			int key = System.identityHashCode(module);
+			return "#" + Integer.toHexString(key);
+		}
 	}
 }

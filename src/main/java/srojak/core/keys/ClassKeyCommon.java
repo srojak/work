@@ -36,6 +36,18 @@ public abstract class ClassKeyCommon {
 		return _classRef;
 	}
 	
+	public String getName() {
+		return _classRef.getName();
+	}
+	
+	public String getSimpleName() {
+		return _classRef.getSimpleName();
+	}
+	
+	public Class<?> getReferencedSuperclass() {
+		return _classRef.getSuperclass();
+	}
+	
 	public Field[] getDeclaredFields() {
 		return _classRef.getDeclaredFields();
 	}
@@ -47,6 +59,19 @@ public abstract class ClassKeyCommon {
 	public boolean isKeyFor(Class<?> classObj) {
 		Objects.requireNonNull(classObj, "classObj");
 		return _classRef.isAssignableFrom(classObj);
+	}
+	
+	public boolean isInstance(Object obj) {
+		return _classRef.isInstance(obj);
+	}
+	
+	@SuppressWarnings("unchecked")
+	public <T> T cast(Object obj) {
+		return (T) _classRef.cast(obj);
+	}
+	
+	public ClassLoader getClassLoader() {
+		return _classRef.getClassLoader();
 	}
 
 	@Override

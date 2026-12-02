@@ -17,14 +17,14 @@
 package srojak.core.result;
 
 import srojak.core.StringComparable;
-import srojak.core.keys.NameEquatableKeyBase;
+import srojak.core.keys.AbstractNameEqKey;
 
 /**
  * @author Stephen
  *
  */
 public class XResultKey 
-		extends NameEquatableKeyBase 
+		extends AbstractNameEqKey 
 		implements StringComparable, Comparable<XResultKey> {
 
 	/**

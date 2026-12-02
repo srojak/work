@@ -33,6 +33,6 @@ public interface ModuleName
 	
 	public static ModuleName fromModule(Module module) {
 		Objects.requireNonNull(module, "module");
-		return new ModuleNameKey(module.getName());
+		return new ModuleNameKey(ModuleNameKey.getNameFor(module));
 	}
 }

@@ -22,12 +22,12 @@ import java.util.Objects;
  * @author Stephen
  *
  */
-public abstract class NameEquatableKeyBase
-		extends EquatableSeriesKeyBase
+public abstract class AbstractNameEqKeyIgnCase 
+		extends EquatableSeriesKeyBase 
 		implements NameEquatableKey {
 	protected final String _name;
-	
-	public NameEquatableKeyBase(String strName) {
+
+	public AbstractNameEqKeyIgnCase(String strName) {
 		super();
 		Objects.requireNonNull(strName, "strName");
 		if (strName.isBlank()) {
@@ -44,19 +44,19 @@ public abstract class NameEquatableKeyBase
 	@Override
 	public int compareToString(String other) {
 		Objects.requireNonNull(other, "other");
-		return _name.compareTo(other);
+		return _name.compareToIgnoreCase(other);
 	}
 
 	@Override
 	public boolean isNameEqual(String strName) {
-		return _name.equals(strName);
+		return _name.equalsIgnoreCase(strName);
 	}
 	
 	protected int commonComparer(NameEquatableKey other) {
 		if (other == null) {
 			return 1;
 		} else {
-			return _name.compareTo(other.getName());
+			return _name.compareToIgnoreCase(other.getName());
 		}
 	}
 	
@@ -69,9 +69,9 @@ public abstract class NameEquatableKeyBase
 	public boolean equals(Object obj) {
 		if (obj == null)
 			return false;
-		else if (obj instanceof NameEquatableKeyBase other) {
+		else if (obj instanceof AbstractNameEqKeyIgnCase other) {
 			return getRootId() == other.getRootId()
-					&& _name.equals(other._name);
+					&& _name.equalsIgnoreCase(other._name);
 		} else
 			return false;
 	}

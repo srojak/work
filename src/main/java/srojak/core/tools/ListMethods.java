@@ -21,6 +21,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -30,49 +31,36 @@ import java.util.function.Predicate;
  */
 public class ListMethods {
 	
-	public static <T> int countWhere(List<T> list, Predicate<T> predicate) {
+	public static <T> long countWhere(List<T> list, Predicate<? super T> predicate) {
 		Objects.requireNonNull(list, "list");
 		Objects.requireNonNull(predicate, "predicate");
-		int nCount = 0;
-		for (T item : list) {
-			if (predicate.test(item)) {
-				nCount++;
-			}
-		}
-		return nCount;
+		return list.stream().filter(predicate).count();
 	}
 	
-	public static <T> T findInList(List<T> list, Predicate<T> predicate) {
+	public static <T> T findFirstInList(List<T> list, Predicate<? super T> predicate) {
 		Objects.requireNonNull(list, "list");
 		Objects.requireNonNull(predicate, "predicate");
-		for (T item : list) {
-			if (predicate.test(item)) {
-				return item;
-			}
-		}
-		return null;
+		Optional<T> opt = list.stream().filter(predicate).findFirst();
+		return opt.get();
 	}
 	
-	public static <T> boolean isTrueForAny(List<T> list, Predicate<T> predicate) {
+	public static <T> T findFirstInListOr(List<T> list, Predicate<? super T> predicate, T valueDefault) {
 		Objects.requireNonNull(list, "list");
 		Objects.requireNonNull(predicate, "predicate");
-		for (T item : list) {
-			if (predicate.test(item)) {
-				return true;
-			}
-		}
-		return false;		
+		Optional<T> opt = list.stream().filter(predicate).findFirst();
+		return opt.orElse(valueDefault);
 	}
 	
-	public static <T> boolean isTrueForAll(List<T> list, Predicate<T> predicate) {
+	public static <T> boolean isTrueForAny(List<T> list, Predicate<? super T> predicate) {
 		Objects.requireNonNull(list, "list");
 		Objects.requireNonNull(predicate, "predicate");
-		for (T item : list) {
-			if (!predicate.test(item)) {
-				return false;
-			}
-		}
-		return true;		
+		return list.stream().anyMatch(predicate);
+	}
+	
+	public static <T> boolean isTrueForAll(List<T> list, Predicate<? super T> predicate) {
+		Objects.requireNonNull(list, "list");
+		Objects.requireNonNull(predicate, "predicate");
+		return list.stream().allMatch(predicate);
 	}
 	
 	public static <T> List<T> getOrderedList(List<T> list) {

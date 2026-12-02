@@ -43,7 +43,12 @@ public class IntegerMutable
 		return _value.get();
 	}
 	
+	protected void canChange() {
+		// base class method does nothing
+	}
+	
 	public boolean setValue(int valueNew) {
+		canChange();
 		int valuePrior = _value.getAndSet(valueNew);
 		if (valuePrior != valueNew) {
 			whenValueChanged();
@@ -51,6 +56,18 @@ public class IntegerMutable
 		} else {
 			return false;
 		}
+	}
+	
+	public void increment() {
+		canChange();
+		_value.incrementAndGet();
+		whenValueChanged();
+	}
+	
+	public void decrement() {
+		canChange();
+		_value.decrementAndGet();
+		whenValueChanged();
 	}
 
 	@Override

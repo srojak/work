@@ -19,6 +19,7 @@ package srojak.core.result;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import srojak.core.CommonCollectionSize;
@@ -51,7 +52,7 @@ public class XKeyedResultList
 	}
 	
 	public XKeyedResult find(XResultKey key) {
-		return ListMethods.findInList(_list, x -> x.key().equals(key));
+		return ListMethods.findFirstInList(_list, x -> x.key().equals(key));
 	}
 	
 	public Stream<XKeyedResult> getAll() {

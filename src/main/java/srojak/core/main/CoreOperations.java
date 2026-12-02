@@ -20,13 +20,18 @@ import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import srojak.core.impl.CoreCentralStore;
+import srojak.core.impl.ModuleInitProcessor;
 import srojak.core.io.LogFileLocator;
 import srojak.core.observe.CoreObservers;
+import srojak.core.observe.HasReplaceableObservationCollector;
 import srojak.core.observe.ObsLevel;
+import srojak.core.observe.ObservationCollectorCore;
 import srojak.core.observe.ObservationWriter;
 import srojak.core.observe.ObservationWriterSource;
 import srojak.core.observe.ObservedActivity;
+import srojak.core.observe.TraceLevel;
 import srojak.core.observe.activity.SingleActivity;
+import srojak.core.observe.code.CodeValueMethods;
 import srojak.core.props.DebugProperties;
 import srojak.core.reflect.ClassReflector;
 import srojak.core.result.XResult;
@@ -37,8 +42,9 @@ import srojak.core.result.XResultOf;
  *
  */
 public class CoreOperations
-		implements CoreObservers {
+		implements CoreObservers, HasReplaceableObservationCollector {
 	private final ClassReflector _reflectApp;
+	private ObservationCollectorCore _collectObs;
 	
 	private static final CoreCentralStore _store = CoreCentralStore._instance;
 	
@@ -47,22 +53,36 @@ public class CoreOperations
 	public CoreOperations(ClassReflector reflectApp) {
 		Objects.requireNonNull(reflectApp, "reflectApp");
 		_reflectApp = reflectApp;
+		_collectObs = OBS_NULL;
 	}
 	
 	public CoreOperations(Class<?> classApp) {
 		Objects.requireNonNull(classApp, "classApp");
 		_reflectApp = new ClassReflector(classApp);
+		_collectObs = OBS_NULL;
 	}
 	
 	public CoreOperations(Object app) {
 		Objects.requireNonNull(app, "app");
 		_reflectApp = new ClassReflector(app);
+		_collectObs = OBS_NULL;
 	}
 	
 	public void initialize() {
 		_store.initialize(_reflectApp);
 	}
 	
+	@Override
+	public ObservationCollectorCore getObservationCollector() {
+		return _collectObs;
+	}
+
+	@Override
+	public void setObservationCollector(ObservationCollectorCore collector) {
+		Objects.requireNonNull(collector, "collector");
+		_collectObs = collector;
+	}
+
 	public LogFileLocator locateImplicitLogFile(String strPrefix) {
 		DebugProperties propsDebug = _store.getDebugProperties();
 		if (strPrefix == null || strPrefix.isBlank()) {
@@ -98,6 +118,17 @@ public class CoreOperations
 	public boolean tryOpenLogFile(LogFileLocator locatorLog) {
 		XResult result = openLogFile(locatorLog);
 		return result.isValid();
+	}
+	
+	public boolean initializeModules() {
+		_collectObs.traceEnter(TraceLevel.HIGH);
+		
+		ModuleInitProcessor processor = new ModuleInitProcessor();
+		processor.setObservationCollector(_collectObs);
+		boolean bResult = processor.execute();
+		
+		_collectObs.traceReturnValue(TraceLevel.HIGH, CodeValueMethods.capture(CodeValueMethods.NAME_RETURN, bResult));
+		return true;
 	}
 	
 	public boolean pauseFor(TimeUnit unit, long timeout) {

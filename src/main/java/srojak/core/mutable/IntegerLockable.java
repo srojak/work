@@ -56,9 +56,8 @@ public class IntegerLockable
 	}
 
 	@Override
-	public boolean setValue(int valueNew) {
+	protected void canChange() {
 		_lock.testLock(_className);
-		return super.setValue(valueNew);
 	}
 	
 	public static IntegerLockable parse(String str)

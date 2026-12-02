@@ -14,24 +14,21 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.core;
+package srojak.core.modules;
 
-import static java.lang.annotation.ElementType.FIELD;
-import static java.lang.annotation.ElementType.METHOD;
-import static java.lang.annotation.ElementType.TYPE;
-import static java.lang.annotation.RetentionPolicy.CLASS;
+import java.util.List;
 
-import java.lang.annotation.Retention;
-import java.lang.annotation.Target;
+import srojak.core.excepts.InitializationCheckedException;
 
-@Retention(CLASS)
-@Target({TYPE, FIELD, METHOD})
 /**
  * @author Stephen
  *
- * Allow a class, method or field to describe itself.
  */
-public @interface SelfDescription {
-	
-	String  value();
+public interface ModuleInitService {
+
+	ModuleName forModule();
+	boolean hasDependencies();
+	List<ModuleName> dependencies();
+	boolean hasRun();
+	void initialize() throws InitializationCheckedException;
 }

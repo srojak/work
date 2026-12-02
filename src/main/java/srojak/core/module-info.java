@@ -20,12 +20,14 @@
  */
 module srojak.core {
 	exports srojak.core;
+	exports srojak.core.annots;
 	exports srojak.core.cancel;
 	exports srojak.core.collections;
 	exports srojak.core.containers;
 	exports srojak.core.data;
 	exports srojak.core.events;
 	exports srojak.core.excepts;
+	exports srojak.core.factories;
 	exports srojak.core.faults;
 	exports srojak.core.field;
 	exports srojak.core.functional;
@@ -56,4 +58,5 @@ module srojak.core {
 	exports srojak.core.text;
 	exports srojak.core.time;
 	exports srojak.core.tools;
+	uses srojak.core.modules.ModuleInitService;
 }
