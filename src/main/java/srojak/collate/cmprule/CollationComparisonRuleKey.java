@@ -21,7 +21,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-import srojak.collate.AugmentedCollator;
 import srojak.collate.CollationComparisonRule;
 import srojak.core.tools.BitMethods;
 

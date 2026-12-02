@@ -16,18 +16,12 @@
  */
 package srojak.collate;
 
-import srojak.collate.lib.DecoratedCollationObj;
-import srojak.core.Keyed;
-import srojak.mantle.decorated.Decorated;
-
 /**
  * @author Stephen
  *
  */
-public interface DecoratedCollation 
-		extends Decorated<Collation>, Keyed<CollationDefinition> {
+public interface CollationWithAttribs {
 
-	static DecoratedCollation copyFrom(Collation source) {
-		return new DecoratedCollationObj(source);
-	}
+	Collation collation();
+	int delta();
 }

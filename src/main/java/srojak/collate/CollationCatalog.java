@@ -16,120 +16,27 @@
  */
 package srojak.collate;
 
-import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
+import java.util.List;
 import java.util.Set;
 
-import srojak.collate.cmprule.CollationComparisonRuleKey;
-import srojak.collate.lib.BinaryCollation;
-import srojak.collate.lib.CodePointCollation;
-import srojak.collate.lib.CommonCollation;
-import srojak.collate.lib.SqlCodePageCollation;
-import srojak.core.excepts.DuplicateKeyException;
+import srojak.collate.impl.CollationCatalogStore;
 
 /**
  * @author Stephen
  *
  */
-public class CollationCatalog {
-	private static final Map<CollationDefinition, Collation> _map
-		= new HashMap<CollationDefinition, Collation>();
+public interface CollationCatalog {
+
+	Collation get(CollationDefinition definition);
+
+	List<Collation> takeSnapshot();
+
+	void define(Collation collation);
+
+	Set<CollationDefinition> copyKeys();
 	
-	public static synchronized Collation get(CollationDefinition definition) {
-		Objects.requireNonNull(definition, "definition");
-		return _map.get(definition);
+	static CollationCatalog instance() {
+		return new CollationCatalogStore();
 	}
-	
-	public static synchronized void define(Collation collation) {
-		Objects.requireNonNull(collation, "collation");
-		if (_map.putIfAbsent(collation.key(), collation) != null) {
-			throw new DuplicateKeyException(collation.key(), "collation already defined");
-		}
-	}
-	
-	public static synchronized Set<CollationDefinition> copyKeys() {
-		return new HashSet<CollationDefinition>(_map.keySet());
-	}
-	
-	public static void loadInitial() {
-		// only do this once
-		if (_map.isEmpty()) {
-			CollationDefinition definition = CollationDefinition.compose(Locale.ENGLISH,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.BIN);
-			_map.put(definition, new BinaryCollation(definition));
-			
-			definition = CollationDefinition.compose(Locale.ENGLISH,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.CDPT);
-			_map.put(definition, new CodePointCollation(definition));
-			
-			definition = CollationDefinition.compose(Locale.ENGLISH,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.CI_AI);
-			_map.put(definition, new CommonCollation(definition));
-			
-			definition = CollationDefinition.compose(Locale.ENGLISH,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.CI_AS);
-			_map.put(definition, new CommonCollation(definition));
-			
-			definition = CollationDefinition.compose(Locale.ENGLISH,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.CS_AS);
-			_map.put(definition, new CommonCollation(definition));
-			
-			Locale lclES = Locale.forLanguageTag("es");
-			definition = CollationDefinition.compose(lclES,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.BIN);
-			_map.put(definition, new BinaryCollation(definition));
-			
-			definition = CollationDefinition.compose(lclES,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.CDPT);
-			_map.put(definition, new CodePointCollation(definition));
-			
-			definition = CollationDefinition.compose(lclES,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.CI_AI);
-			_map.put(definition, new CommonCollation(definition));
-			
-			definition = CollationDefinition.compose(lclES,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.CI_AS);
-			_map.put(definition, new CommonCollation(definition));
-			
-			definition = CollationDefinition.compose(lclES,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.CS_AS);
-			_map.put(definition, new CommonCollation(definition));
-			
-			definition = CollationDefinition.compose(Locale.FRENCH,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.BIN);
-			_map.put(definition, new BinaryCollation(definition));
-			
-			definition = CollationDefinition.compose(Locale.FRENCH,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.CDPT);
-			_map.put(definition, new CodePointCollation(definition));
-			
-			definition = CollationDefinition.compose(Locale.FRENCH,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.CI_AI);
-			_map.put(definition, new CommonCollation(definition));
-			
-			definition = CollationDefinition.compose(Locale.FRENCH,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.CI_AS);
-			_map.put(definition, new CommonCollation(definition));
-			
-			definition = CollationDefinition.compose(Locale.FRENCH,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.CS_AS);
-			_map.put(definition, new CommonCollation(definition));
-				
-			definition = CollationDefinition.compose(Locale.ENGLISH,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.SQL_CPG_CI_AI);
-			_map.put(definition, new SqlCodePageCollation(definition));
-			
-			definition = CollationDefinition.compose(Locale.ENGLISH,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.SQL_CPG_CI_AS);
-			_map.put(definition, new SqlCodePageCollation(definition));
-			
-			definition = CollationDefinition.compose(Locale.ENGLISH,
-					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.SQL_CPG_CS_AS);
-			_map.put(definition, new SqlCodePageCollation(definition));
-		}
-	}
+
 }

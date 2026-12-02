@@ -14,35 +14,24 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.collate.lib;
+package srojak.collate;
 
-import srojak.collate.Collation;
-import srojak.collate.CollationDefinition;
-import srojak.collate.DecoratedCollation;
-import srojak.mantle.decorated.DecoratedObject;
+import java.nio.charset.Charset;
+import java.util.Collection;
+import java.util.Locale;
+import java.util.stream.Stream;
+
+import srojak.core.mutable.IntegerMutable;
 
 /**
  * @author Stephen
  *
  */
-public class DecoratedCollationObj
-		extends DecoratedObject<Collation>
-		implements DecoratedCollation {
+public interface CollationDefinitionService {
 
-	/**
-	 * @param value
-	 */
-	public DecoratedCollationObj(Collation value) {
-		super(value);
-	}
-
-	@Override
-	public CollationDefinition key() {
-		return _value.key();
-	}
-
-	@Override
-	public boolean isKeyEqual(CollationDefinition key) {
-		return _value.isKeyEqual(key);
-	}
+	Stream<Collation> allDefinedCollations();
+	boolean define(Collation collation);
+	Collation getCollationFor(CollationDefinition defnCollation);
+	Collation getCollationFor(Locale locale, Charset charset, 
+			CollationComparisonRule ruleComparison); 
 }
