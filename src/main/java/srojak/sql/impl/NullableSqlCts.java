@@ -16,17 +16,19 @@
  */
 package srojak.sql.impl;
 
+import srojak.numerics.nullable.NullablePropertyClassCts;
+
 /**
  * @author Stephen
  *
  */
-public class UnknownMappedObject {
+public class NullableSqlCts {
 
-	/**
-	 * 
-	 */
-	public UnknownMappedObject() {
-		
-	}
+	public static final NullablePropertyClassCts N_COLLATED_STRING
+		= new NullableCollatedStringCts();
+	public static final NullablePropertyClassCts N_XML
+		= new NullableXMLCts();
+	public static final NullablePropertyClassCts STORED_PROC_RETURN
+		= new StoredProcReturnValueCts();
 
 }

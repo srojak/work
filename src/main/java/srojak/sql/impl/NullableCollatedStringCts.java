@@ -16,33 +16,48 @@
  */
 package srojak.sql.impl;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-
-import srojak.core.keys.ClassKey;
-import srojak.sql.mapobj.ObjectMapping;
+import srojak.numerics.nullable.AbstractNullableCts;
+import srojak.sql.NullableCollatedString;
 
 /**
  * @author Stephen
  *
  */
-public class MappedObjectStore {
+public class NullableCollatedStringCts 
+		extends AbstractNullableCts {
 
-	private static final Map<ClassKey, ObjectMapping> _mapObjects
-			= new HashMap<ClassKey, ObjectMapping>();
-	
-	public static boolean isKnown(ClassKey key) {
-		return _mapObjects.containsKey(key);
+	public NullableCollatedStringCts() {
+		super(NullableCollatedString.class);
 	}
-	
-	public static ObjectMapping getObjectMappingFor(ClassKey key) {
-		return _mapObjects.get(key);
+
+	@Override
+	public Class<?> valueClass() {
+		return String.class;
 	}
-	
-	public static void register(ClassKey key, ObjectMapping mapping) {
-		Objects.requireNonNull(key, "key");
-		Objects.requireNonNull(mapping, "mapping");
-		_mapObjects.put(key, mapping);
+
+	@Override
+	public boolean isNullable() {
+		return true;
 	}
+
+	@Override
+	public boolean isComparable() {
+		return true;
+	}
+
+	@Override
+	public boolean canStoreInRDB() {
+		return true;
+	}
+
+	@Override
+	public boolean containsPrimitiveValue() {
+		return false;
+	}
+
+	@Override
+	public String getNonNullDefaultText() {
+		return "a";
+	}
+
 }

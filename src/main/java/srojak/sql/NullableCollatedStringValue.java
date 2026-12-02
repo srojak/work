@@ -23,17 +23,21 @@ import java.util.regex.Pattern;
 
 import srojak.collate.Collation;
 import srojak.collate.CollationRegexOptions;
+import srojak.core.excepts.IncommensurableValuesException;
 import srojak.core.excepts.NullValueException;
+import srojak.numerics.NullableComparableValue;
 import srojak.numerics.OrderedComparison;
+import srojak.numerics.nullable.AbstractNullableComparableValue;
 import srojak.numerics.nullable.NullableBoolean;
-import srojak.numerics.nullable.NullableValueBase;
+import srojak.numerics.nullable.NullablePropertyClassCts;
+import srojak.sql.impl.NullableSqlCts;
 
 /**
  * @author Stephen
  *
  */
 public final class NullableCollatedStringValue
-		extends NullableValueBase
+		extends AbstractNullableComparableValue
 		implements NullableCollatedString {
 	private final Collation _collation;
 	private final String _str;
@@ -68,6 +72,15 @@ public final class NullableCollatedStringValue
 		_collation = collation;
 		_str = new String(bytes, offset, length, _collation.getCharset());
 	}
+	
+	/**
+	 * Get the defined characteristics of the class of the object.
+	 * @return An object providing the characteristics of the class of the object.
+	 */
+	@Override
+	public NullablePropertyClassCts getCharacteristics() {
+		return NullableSqlCts.N_COLLATED_STRING;
+	}
 
 	@Override
 	public Collation getCollation() {
@@ -85,6 +98,31 @@ public final class NullableCollatedStringValue
 			throw new NullValueException("at least one operand in comparison is null");
 		} else {
 			return isContentEqual(obj.value());
+		}
+	}
+
+	/**
+     * Compares this object with the specified object for order.  Returns a
+     * negative integer, zero, or a positive integer as this object is less
+     * than, equal to, or greater than the specified object.
+     * 
+     * When this is called, the possibility of either operand being
+     * {@code null} has been eliminated.
+     * However, there is no assurance that {@code other} is of the same data type
+     * as this object.
+     * 
+     * @param other The other object to which to compare.
+     * @return A negative integer, zero, or a positive integer as this object
+     * 	is less than, equal to, or greater than the specified object.
+	 * @throws IncommensurableValuesException if this object is not of the same data type
+	 * 	as {@code other}. 
+	 */
+	@Override
+	protected int compareToNonNull(NullableComparableValue other) {
+		if (other instanceof NullableCollatedString other2) {
+			return _collation.compare(_str, other2.value());
+		} else {
+			throw new IncommensurableValuesException(getClass(), other.getClass(), "objects cannot be compared");
 		}
 	}
 

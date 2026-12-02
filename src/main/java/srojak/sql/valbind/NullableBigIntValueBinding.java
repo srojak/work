@@ -14,8 +14,37 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
+package srojak.sql.valbind;
+
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Types;
+
+import srojak.numerics.nullable.NullableBigInt;
+
 /**
  * @author Stephen
  *
  */
-package srojak.sql.connect;
+public class NullableBigIntValueBinding 
+		extends AbstractJdbcValueBinding {
+
+	/**
+	 * @param strName
+	 * @param value
+	 */
+	public NullableBigIntValueBinding(String strName, Object value) {
+		super(strName, value);
+	}
+
+	@Override
+	protected void assignTo(PreparedStatement stmt, int ordinal) throws SQLException {
+		NullableBigInt nble = getValueAs();
+		if (nble.isNull()) {
+			stmt.setNull(ordinal, Types.NUMERIC);
+		} else {
+			stmt.setBigDecimal(ordinal, nble.decimalValue());
+		}
+	}
+
+}

@@ -17,52 +17,52 @@
 package srojak.sql;
 
 import srojak.core.keys.ClassKey;
-import srojak.sql.impl.UnknownMappedObject;
+import srojak.sql.impl.UnknownDataObject;
 
 /**
  * @author Stephen
  *
  */
-public class MappedObjectException 
+public class DataObjectException 
 		extends Exception {
 	private final ClassKey _classObj;
-	
-	/**
-	 * 
-	 */
-	private static final long serialVersionUID = -96125451123791545L;
 
 	/**
 	 * 
 	 */
-	public MappedObjectException(ClassKey classObj) {
+	private static final long serialVersionUID = -6756154931233892588L;
+
+	/**
+	 * 
+	 */
+	public DataObjectException(ClassKey classObj) {
 		super();
-		_classObj = classObj != null ? classObj : new ClassKey(UnknownMappedObject.class);
+		_classObj = classObj != null ? classObj : new ClassKey(UnknownDataObject.class);
 	}
 
 	/**
 	 * @param message
 	 */
-	public MappedObjectException(ClassKey classObj, String message) {
+	public DataObjectException(ClassKey classObj, String message) {
 		super(message);
-		_classObj = classObj != null ? classObj : new ClassKey(UnknownMappedObject.class);
+		_classObj = classObj != null ? classObj : new ClassKey(UnknownDataObject.class);
 	}
 
 	/**
 	 * @param cause
 	 */
-	public MappedObjectException(ClassKey classObj, Throwable cause) {
+	public DataObjectException(ClassKey classObj, Throwable cause) {
 		super(cause);
-		_classObj = classObj != null ? classObj : new ClassKey(UnknownMappedObject.class);
+		_classObj = classObj != null ? classObj : new ClassKey(UnknownDataObject.class);
 	}
 
 	/**
 	 * @param message
 	 * @param cause
 	 */
-	public MappedObjectException(ClassKey classObj, String message, Throwable cause) {
+	public DataObjectException(ClassKey classObj, String message, Throwable cause) {
 		super(message, cause);
-		_classObj = classObj != null ? classObj : new ClassKey(UnknownMappedObject.class);
+		_classObj = classObj != null ? classObj : new ClassKey(UnknownDataObject.class);
 	}
 
 	/**
@@ -71,14 +71,13 @@ public class MappedObjectException
 	 * @param enableSuppression
 	 * @param writableStackTrace
 	 */
-	public MappedObjectException(ClassKey classObj,String message, Throwable cause, boolean enableSuppression,
-			boolean writableStackTrace) {
+	public DataObjectException(ClassKey classObj, String message, Throwable cause, 
+			boolean enableSuppression, boolean writableStackTrace) {
 		super(message, cause, enableSuppression, writableStackTrace);
-		_classObj = classObj != null ? classObj : new ClassKey(UnknownMappedObject.class);
+		_classObj = classObj != null ? classObj : new ClassKey(UnknownDataObject.class);
 	}
 	
 	public ClassKey getObjectClass() {
 		return _classObj;
 	}
-
 }

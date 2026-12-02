@@ -18,7 +18,9 @@ package srojak.sql;
 
 import srojak.core.excepts.NullValueException;
 import srojak.numerics.nullable.NullableInt;
+import srojak.numerics.nullable.NullablePropertyClassCts;
 import srojak.numerics.nullable.NullableValueBase;
+import srojak.sql.impl.NullableSqlCts;
 
 /**
  * @author Stephen
@@ -44,6 +46,15 @@ public class StoredProcReturnValueBox
 	StoredProcReturnValueBox(int value) {
 		super(false);
 		_value = value;
+	}
+	
+	/**
+	 * Get the defined characteristics of the class of the object.
+	 * @return An object providing the characteristics of the class of the object.
+	 */
+	@Override
+	public NullablePropertyClassCts getCharacteristics() {
+		return NullableSqlCts.STORED_PROC_RETURN;
 	}
 
 	/**

@@ -22,11 +22,11 @@ import java.util.List;
 import java.util.Objects;
 
 import srojak.core.observe.ObservationCollectorCore;
+import srojak.sql.BindableDataObject;
+import srojak.sql.DataObjectException;
 import srojak.sql.DatabaseAction;
 import srojak.sql.DatabaseObject;
-import srojak.sql.MappedObjectException;
 import srojak.sql.ValueBindingException;
-import srojak.sql.mapobj.AbstractMappedObject;
 import srojak.sql.valbind.JdbcValueBinding;
 
 /**
@@ -48,8 +48,8 @@ public class PrepInsertStmtWorkSession
 		_dbobj = dbObject;
 	}
 	
-	public <M extends AbstractMappedObject> void bindTo(M source) 
-			throws ValueBindingException, MappedObjectException {
+	public <D extends BindableDataObject> void bindTo(D source) 
+			throws ValueBindingException, DataObjectException {
 		Objects.requireNonNull(source, "source");
 		List<JdbcValueBinding> listBindings = source.bindPropertyValues(DatabaseAction.INSERT);
 		for (JdbcValueBinding binding : listBindings) {

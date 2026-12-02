@@ -19,12 +19,9 @@ package srojak.sql;
 import java.time.ZoneId;
 import java.util.Objects;
 
-import srojak.collate.CollationCatalog;
 import srojak.core.faults.ExceptionFormatter;
 import srojak.core.faults.FaultMethods;
-import srojak.sql.collate.SQLCollationCatalog;
 import srojak.sql.impl.SqlExceptionFormatter;
-import srojak.sql.mapobj.factories.MapObjPropertyFactoryStore;
 
 /**
  * @author Stephen
@@ -40,14 +37,8 @@ public class SQLCommon {
 	 */
 	public static void makeReady() {
 		
-		ExceptionFormatter formatter = new SqlExceptionFormatter();
-		FaultMethods.useFormatter(formatter);
+		throw new UnsupportedOperationException("use the initializers");
 		
-		CollationCatalog.loadInitial();
-		
-		SQLCollationCatalog.initialize();
-		
-		MapObjPropertyFactoryStore.initialize();
 	}
 	
 	/**

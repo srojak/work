@@ -14,55 +14,62 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.sql.impl;
+package srojak.sql;
 
 import java.util.Objects;
 
-import srojak.core.data.DataErrorSeverity;
-import srojak.core.keys.ClassKey;
-import srojak.sql.mapobj.ObjectMappingIssue;
+import srojak.core.excepts.NullValueException;
+import srojak.numerics.nullable.NullablePropertyClassCts;
+import srojak.numerics.nullable.NullableValueBase;
+import srojak.sql.impl.NullableSqlCts;
 
 /**
  * @author Stephen
  *
  */
-public class ObjectMappingIssueBox 
-		implements ObjectMappingIssue {
-	private final ClassKey _classMapped;
-	private final DataErrorSeverity _severity;
+public final class NullableXMLValue 
+		extends NullableValueBase 
+		implements NullableXML {
 	private final String _text;
 	
-	public ObjectMappingIssueBox(ClassKey keyClass, DataErrorSeverity severity, String strText) {
-		Objects.requireNonNull(keyClass, "keyClass");
-		Objects.requireNonNull(severity, "severity");
+	NullableXMLValue(String strText) {
+		super(false);
 		Objects.requireNonNull(strText, "strText");
-		_classMapped = keyClass;
-		_severity = severity;
 		_text = strText;
 	}
 
-	@Override
-	public ClassKey classOfMappedObject() {
-		return _classMapped;
+	NullableXMLValue() {
+		super(true);
+		_text = "";
 	}
 
 	@Override
-	public DataErrorSeverity severity() {
-		return _severity;
+	public NullablePropertyClassCts getCharacteristics() {
+		return NullableSqlCts.N_XML;
+	}
+
+	@Override
+	public boolean isEqual(NullableXML obj) {
+		if (obj == null) {
+			return false;
+		} else if (_isNull || obj.isNull()) {
+			return false;
+		} else {
+			return _text.equals(obj.text());
+		}
 	}
 
 	@Override
 	public String text() {
+		if (_isNull) {
+			throw new NullValueException("value is null");
+		}
 		return _text;
 	}
 
 	@Override
-	public String toString() {
-		StringBuilder sb = new StringBuilder();
-		sb.append("severity=");
-		sb.append(_severity);
-		sb.append(": ");
-		sb.append(_text);
-		return sb.toString();
+	public boolean isEmpty() {
+		return _text.isEmpty();
 	}
+
 }

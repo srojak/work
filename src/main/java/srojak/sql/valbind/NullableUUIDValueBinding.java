@@ -14,45 +14,38 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.sql.collate;
+package srojak.sql.valbind;
 
-import srojak.core.keys.NameEquatableKeyBase;
-import srojak.sql.SQLCollation;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Types;
+
+import srojak.numerics.nullable.NullableUUID;
 
 /**
  * @author Stephen
  *
  */
-public final class SQLCollationName 
-		extends NameEquatableKeyBase 
-		implements SQLCollation {
-
-	/**
-	 * 
-	 */
-	private static final long serialClassUID = -276336690694748715L;
-	private static final String nameRoot = SQLCollation.class.getSimpleName();
+public class NullableUUIDValueBinding 
+		extends AbstractJdbcValueBinding {
 
 	/**
 	 * @param strName
+	 * @param value
 	 */
-	public SQLCollationName(String strName) {
-		super(strName);
+	public NullableUUIDValueBinding(String strName, Object value) {
+		super(strName, value);
 	}
 
 	@Override
-	public int compareTo(SQLCollation o) {
-		return commonComparer(o);
-	}
-
-	@Override
-	protected long getRootId() {
-		return serialClassUID;
-	}
-
-	@Override
-	protected String getRootName() {
-		return nameRoot;
+	protected void assignTo(PreparedStatement stmt, int ordinal) throws SQLException {
+		NullableUUID nble = getValueAs();
+		if (nble.isNull()) {
+			stmt.setNull(ordinal, Types.OTHER);
+		} else {
+			byte[] bytes = nble.toGuidBytes();
+			stmt.setBytes(ordinal, bytes);
+		}
 	}
 
 }

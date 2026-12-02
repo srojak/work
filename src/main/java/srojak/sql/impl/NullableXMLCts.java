@@ -14,20 +14,50 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.sql;
+package srojak.sql.impl;
 
-import srojak.core.keys.NameEquatableKey;
-import srojak.sql.collate.SQLCollationName;
+import srojak.numerics.nullable.AbstractNullableCts;
+import srojak.sql.NullableXML;
 
 /**
  * @author Stephen
  *
  */
-public sealed interface SQLCollation 
-		extends NameEquatableKey, Comparable<SQLCollation>
-		permits SQLCollationName {
+public final class NullableXMLCts
+		extends AbstractNullableCts {
 
-	public static SQLCollation name(String strName) {
-		return new SQLCollationName(strName);
+	public NullableXMLCts() {
+		super(NullableXML.class);
 	}
+
+	@Override
+	public Class<?> valueClass() {
+		return String.class;
+	}
+
+	@Override
+	public boolean isNullable() {
+		return true;
+	}
+
+	@Override
+	public boolean isComparable() {
+		return false;
+	}
+
+	@Override
+	public boolean canStoreInRDB() {
+		return true;
+	}
+
+	@Override
+	public boolean containsPrimitiveValue() {
+		return false;
+	}
+
+	@Override
+	public String getNonNullDefaultText() {
+		return "' '";
+	}
+
 }
