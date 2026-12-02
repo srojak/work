@@ -16,7 +16,7 @@
  */
 package srojak.sqlserver;
 
-import srojak.core.SelfDescription;
+import srojak.core.annots.SelfDescription;
 
 /**
  * @author Stephen

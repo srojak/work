@@ -16,16 +16,18 @@
  */
 package srojak.sqlserver.syscat;
 
+import srojak.numerics.nullable.NullableGenericFactory;
+import srojak.numerics.nullable.NullableGenericObject;
 import srojak.numerics.nullable.NullableInt;
-import srojak.sql.MappedObjectException;
 import srojak.sql.NullableCollatedString;
-import srojak.sql.mapobj.AbstractMappedObject;
-import srojak.sql.mapobj.ColumnSource;
-import srojak.sql.mapobj.KeyColumn;
+import srojak.sql.mapobj.AbstractMappedObjectTyped;
+import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.ObjectMapping;
-import srojak.sql.mapobj.SingleTableSource;
-import srojak.sql.mapobj.TextColumnSource;
-import srojak.sql.mapobj.UseSQLCollation;
+import srojak.sql.mapobj.annots.ColumnSource;
+import srojak.sql.mapobj.annots.KeyColumn;
+import srojak.sql.mapobj.annots.SingleTableSource;
+import srojak.sql.mapobj.annots.TextColumnSource;
+import srojak.sql.mapobj.annots.UseNamedCollation;
 
 /**
  * @author Stephen
@@ -34,14 +36,14 @@ import srojak.sql.mapobj.UseSQLCollation;
 @SingleTableSource(name = "schemas", schema = "sys", canInsert = false,
 					canUpdate = false, canDelete = false)
 public class SysSchema 
-		extends AbstractMappedObject {
+		extends AbstractMappedObjectTyped<SysSchema> {
 	
 	@ColumnSource(name = "schema_id")
 	@KeyColumn(ordinal = 1)
 	private NullableInt _idSchema;
 	
 	@TextColumnSource(name = "name", isUnicode = true, maxLength = 128)
-	@UseSQLCollation("SQL_Latin1_General_CP1_CI_AS")
+	@UseNamedCollation("SQL_Latin1_General_CP1_CI_AS")
 	private NullableCollatedString _ncstrName;
 
 	@ColumnSource(name = "principal_id")
@@ -85,5 +87,20 @@ public class SysSchema
 
 	public void setPrincipalID(NullableInt _idPrincipal) {
 		this._idPrincipal = _idPrincipal;
+	}
+	
+	public static class NullableFactory
+		extends NullableGenericFactory<SysSchema> {
+
+		public NullableFactory() {
+			super(SysSchema.class, v -> {
+				if (v == null) {
+					return new NullableGenericObject<SysSchema>();
+				} else {
+					return new NullableGenericObject<SysSchema>(v);
+				}
+			});
+		}
+		
 	}
 }

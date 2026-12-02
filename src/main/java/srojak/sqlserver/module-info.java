@@ -1,3 +1,5 @@
+import srojak.collate.names.CollationLongNameLookupService;
+
 /**
  * Copyright © 2026 Stephen Rojak.
  * 
@@ -23,10 +25,19 @@ module srojak.sqlserver {
 	requires transitive srojak.core;
 	requires transitive srojak.numerics;
 	requires transitive srojak.mantle;
-	requires transitive srojak.collate;
 	requires transitive srojak.sql;
-	requires com.microsoft.sqlserver.jdbc;
+	requires transitive srojak.sql.mapobj;
+	requires transitive com.microsoft.sqlserver.jdbc;
 	exports srojak.sqlserver;
+	exports srojak.sqlserver.collate;
+	exports srojak.sqlserver.connect;
+	exports srojak.sqlserver.data;
 	exports srojak.sqlserver.syscat;
-	opens srojak.sqlserver.syscat to srojak.sql;
+	opens srojak.sqlserver.syscat to srojak.sql.mapobj;
+	provides srojak.core.modules.ModuleInitService
+		with srojak.sqlserver.impl.SqlSvrInitServiceProvider;
+	provides srojak.sql.mapobj.MappedPropertyFactoryService
+		with srojak.sqlserver.impl.SqlSvrMapProptyFactorySvcProvider;
+	provides srojak.collate.names.CollationLongNameLookupService
+		with srojak.sqlserver.collate.SqlSvrCollationLookupServiceProvider;
 }

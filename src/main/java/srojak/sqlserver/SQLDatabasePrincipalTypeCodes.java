@@ -16,7 +16,7 @@
  */
 package srojak.sqlserver;
 
-import srojak.core.SymbolicName;
+import srojak.core.annots.SymbolicName;
 
 /**
  * @author Stephen
