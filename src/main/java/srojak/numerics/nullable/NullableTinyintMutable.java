@@ -16,6 +16,10 @@
  */
 package srojak.numerics.nullable;
 
+import java.text.NumberFormat;
+import java.text.ParsePosition;
+import java.util.Objects;
+
 /**
  * @author Stephen
  *
@@ -113,5 +117,28 @@ public sealed interface NullableTinyintMutable
 	 */
 	public static NullableTinyintMutable parse(String strInput, int radix) {
 		return NullableTinyintMutableValue.parse(strInput, radix);
+	}
+	
+	/**
+	 * Parse a {@code String} containing a representation of a {@code NullableTinyintMutable} in a specific format.
+	 * @param strInput The string representation of the value.
+	 * 	If the string is empty or "null", it is recognized as null.
+	 * @param format The {@code NumberFormat} to use when parsing.
+	 * @param posParse The parse position.
+	 * @return A {@code NullableTinyintMutable} containing the parsed value.
+	 * @throws NullPointerException if {@code strInput} is itself {@code null}.
+	 * @throws NumberFormatException if the input does not contain a parseable representation
+	 * 	of a {@code NullableTinyintMutable} using {@code format}.
+	 * @see NumberFormat#parse(String, ParsePosition)
+	 */
+	static NullableTinyintMutable parse(String strInput, NumberFormat format, ParsePosition posParse) {
+		Objects.requireNonNull(format, "format");
+		Objects.requireNonNull(posParse, "posParse");
+		if (NullableParseMethods.isParseInputNull(strInput)) {
+			return new NullableTinyintMutableValue();
+		} else {
+			Number value = NullableParseMethods.parseNumber(byte.class, strInput, format, posParse);
+			return new NullableTinyintMutableValue(value.byteValue());
+		}
 	}
 }

@@ -18,7 +18,11 @@ package srojak.numerics.nullable;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.text.DecimalFormat;
+import java.text.NumberFormat;
+import java.text.ParsePosition;
 import java.util.Comparator;
+import java.util.Objects;
 
 import srojak.core.Equatable;
 import srojak.core.excepts.NullValueException;
@@ -212,11 +216,47 @@ public interface NullableDecimal
 		return new NullableGenericComparator<NullableDecimal>();
 	}
 	
+	/**
+	 * Convert a {@code BigDecimal} value to a nullable object.
+	 * @param value The value to use.
+	 * @param context The {@code MathContext} describing the rules for the value.
+	 * @return The {@code NullableDecimal} object representing the value.
+	 */
 	static NullableDecimal from(BigDecimal value, MathContext context) {
 		return new NullableDecimalValue(value, context);
 	}
 	
+	/**
+	 * Create a nullable object representing {@code null}.
+	 * @return The {@code NullableDecimal} object representing {@code null}.
+	 */
 	static NullableDecimal fromNull() {
 		return new NullableDecimalValue();
+	}
+	
+	/**
+	 * Parse a {@code String} containing a representation of a {@code NullableDecimal} in a specific format.
+	 * @param strInput The string representation of the value.
+	 * 	If the string is empty or "null", it is recognized as null.
+	 * @param context The {@code MathContext} describing the rules for the value.
+	 * @param format The {@code DecimalFormat} to use when parsing.
+	 * @param posParse The parse position.
+	 * @return A {@code NullableDecimal} containing the parsed value.
+	 * @throws NullPointerException if {@code strInput} is itself {@code null}.
+	 * @throws NumberFormatException if the input does not contain a parseable representation
+	 * 	of a {@code NullableDecimal} using {@code format}.
+	 * @see DecimalFormat#parse(String, ParsePosition)
+	 */
+	static NullableDecimal parse(String strInput, MathContext context,
+				DecimalFormat format, ParsePosition posParse) {
+		Objects.requireNonNull(context, "context");
+		Objects.requireNonNull(format, "format");
+		Objects.requireNonNull(posParse, "posParse");
+		if (NullableParseMethods.isParseInputNull(strInput)) {
+			return new NullableDecimalValue();
+		} else {
+			BigDecimal value = NullableParseMethods.parseDecimal(strInput, format, posParse);
+			return new NullableDecimalValue(value, context);
+		}
 	}
 }

@@ -2,6 +2,10 @@ package srojak.numerics.nullable;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.MathContext;
+import java.text.DecimalFormat;
+import java.text.ParsePosition;
+import java.util.Objects;
 
 import srojak.core.Equatable;
 import srojak.core.excepts.NullValueException;
@@ -206,5 +210,28 @@ public sealed interface NullableBigInt
 	
 	static NullableBigInt parse(String strInput, int radix) {
 		return parse(strInput, radix); 
+	}
+	
+	/**
+	 * Parse a {@code String} containing a representation of a {@code NullableBigInt} in a specific format.
+	 * @param strInput The string representation of the value.
+	 * 	If the string is empty or "null", it is recognized as null.
+	 * @param format The {@code DecimalFormat} to use when parsing.
+	 * @param posParse The parse position.
+	 * @return A {@code NullableBigInt} containing the parsed value.
+	 * @throws NullPointerException if {@code strInput} is itself {@code null}.
+	 * @throws NumberFormatException if the input does not contain a parseable representation
+	 * 	of a {@code NullableBigInt} using {@code format}.
+	 * @see DecimalFormat#parse(String, ParsePosition)
+	 */
+	static NullableBigInt parse(String strInput, DecimalFormat format, ParsePosition posParse) {
+		Objects.requireNonNull(format, "format");
+		Objects.requireNonNull(posParse, "posParse");
+		if (NullableParseMethods.isParseInputNull(strInput)) {
+			return new NullableBigIntValue();
+		} else {
+			BigDecimal value = NullableParseMethods.parseDecimal(strInput, format, posParse);
+			return new NullableBigIntValue(value.toBigIntegerExact());
+		}
 	}
 }

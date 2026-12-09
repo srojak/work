@@ -17,46 +17,25 @@
 /**
  * @author Stephen
  *
+ * Restriction:
+ * This module may not depend upon srojak.afw or srojak.debug.
  */
-module srojak.core {
-	exports srojak.core;
-	exports srojak.core.annots;
-	exports srojak.core.cancel;
-	exports srojak.core.collections;
-	exports srojak.core.containers;
-	exports srojak.core.data;
-	exports srojak.core.events;
-	exports srojak.core.excepts;
-	exports srojak.core.factories;
-	exports srojak.core.faults;
-	exports srojak.core.field;
-	exports srojak.core.functional;
-	exports srojak.core.impl to srojak.kernel;
-	exports srojak.core.io;
-	exports srojak.core.keys;
-	exports srojak.core.logic;
-	exports srojak.core.main;
-	exports srojak.core.modules;
-	exports srojak.core.mutable;
-	exports srojak.core.observe;
-	exports srojak.core.observe.activity;
-	exports srojak.core.observe.adapters;
-	exports srojak.core.observe.code;
-	exports srojak.core.observe.code.values;
-	exports srojak.core.observe.functional;
-	exports srojak.core.observe.impl to srojak.kernel, srojak.debug;
-	exports srojak.core.observe.sources;
-	exports srojak.core.observe.text;
-	exports srojak.core.observe.writers;
-	exports srojak.core.props;
-	exports srojak.core.reflect;
-	exports srojak.core.reflect.lib to srojak.kernel, srojak.kernel.modules;
-	exports srojak.core.result;
-	exports srojak.core.safety;
-	exports srojak.core.sequence;
-	exports srojak.core.specialized;
-	exports srojak.core.text;
-	exports srojak.core.time;
-	exports srojak.core.tools;
-	uses srojak.core.modules.ModuleInitService;
+module srojak.numerics {
+	requires transitive srojak.core;
+	exports srojak.numerics;
+	exports srojak.numerics.compass;
+	exports srojak.numerics.extmath;
+	exports srojak.numerics.function;
+	exports srojak.numerics.intervals;
+	exports srojak.numerics.nullable;
+	exports srojak.numerics.nullable.chrstcs to srojak.sql;
+	exports srojak.numerics.nullable.keys;
+	exports srojak.numerics.nullable.text;
+	exports srojak.numerics.sequence;
+	exports srojak.numerics.vertices;
+	exports srojak.numerics.vstore;
+	exports srojak.numerics.vstore.collections;
+	exports srojak.numerics.vstore.facades;
+	exports srojak.numerics.vstore.primitives;
+	exports srojak.numerics.weighted;
 }

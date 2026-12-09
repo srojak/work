@@ -16,7 +16,10 @@
  */
 package srojak.numerics.nullable;
 
+import java.text.NumberFormat;
+import java.text.ParsePosition;
 import java.util.Comparator;
+import java.util.Objects;
 
 /**
  * @author Stephen
@@ -116,5 +119,28 @@ public sealed interface NullableSmallintMutable
 	 */
 	public static NullableSmallintMutable parse(String strInput, int radix) {
 		return NullableSmallintMutableValue.parse(strInput, radix);
+	}
+	
+	/**
+	 * Parse a {@code String} containing a representation of a {@code NullableSmallintMutable} in a specific format.
+	 * @param strInput The string representation of the value.
+	 * 	If the string is empty or "null", it is recognized as null.
+	 * @param format The {@code NumberFormat} to use when parsing.
+	 * @param posParse The parse position.
+	 * @return A {@code NullableSmallintMutable} containing the parsed value.
+	 * @throws NullPointerException if {@code strInput} is itself {@code null}.
+	 * @throws NumberFormatException if the input does not contain a parseable representation
+	 * 	of a {@code NullableSmallintMutable} using {@code format}.
+	 * @see NumberFormat#parse(String, ParsePosition)
+	 */
+	static NullableSmallintMutable parse(String strInput, NumberFormat format, ParsePosition posParse) {
+		Objects.requireNonNull(format, "format");
+		Objects.requireNonNull(posParse, "posParse");
+		if (NullableParseMethods.isParseInputNull(strInput)) {
+			return new NullableSmallintMutableValue();
+		} else {
+			Number value = NullableParseMethods.parseNumber(short.class, strInput, format, posParse);
+			return new NullableSmallintMutableValue(value.shortValue());
+		}
 	}
 }

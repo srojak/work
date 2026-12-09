@@ -16,6 +16,8 @@
  */
 package srojak.numerics.nullable;
 
+import java.text.NumberFormat;
+import java.text.ParsePosition;
 import java.util.Objects;
 
 import srojak.numerics.nullable.chrstcs.NullableCts;
@@ -144,6 +146,30 @@ public final class NullableIntMutableValue
 			return new NullableIntMutableValue();
 		} else {
 			return new NullableIntMutableValue(Integer.parseInt(strInput, radix));
+		}
+	}
+	
+	/**
+	 * Parse a {@code String} containing a representation of a {@code NullableIntMutable}
+	 *  in a specific format.
+	 * @param strInput The string representation of the value.
+	 * 	If the string is empty or "null", it is recognized as null.
+	 * @param format The {@code NumberFormat} to use when parsing.
+	 * @param posParse The parse position.
+	 * @return A {@code NullableIntMutable} containing the parsed value.
+	 * @throws NullPointerException if {@code strInput} is itself {@code null}.
+	 * @throws NumberFormatException if the input does not contain a parseable representation
+	 * 	of a {@code NullableIntMutable} using {@code format}.
+	 * @see NumberFormat#parse(String, ParsePosition)
+	 */
+	static NullableIntMutable parse(String strInput, NumberFormat format, ParsePosition posParse) {
+		Objects.requireNonNull(format, "format");
+		Objects.requireNonNull(posParse, "posParse");
+		if (NullableParseMethods.isParseInputNull(strInput)) {
+			return new NullableIntMutableValue();
+		} else {
+			Number value = NullableParseMethods.parseNumber(int.class, strInput, format, posParse);
+			return new NullableIntMutableValue(value.intValue());
 		}
 	}
 }

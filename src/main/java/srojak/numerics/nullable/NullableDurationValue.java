@@ -58,8 +58,13 @@ public final class NullableDurationValue
 
 	@Override
 	public boolean isEqual(NullableDuration obj) {
-		// TODO Auto-generated method stub
-		return false;
+		if (obj == null) {
+			return false;
+		} else if (_isNull || obj.isNull()) {
+			return false;
+		} else {
+			return _value.equals(obj.value());
+		}
 	}
 
 	/**

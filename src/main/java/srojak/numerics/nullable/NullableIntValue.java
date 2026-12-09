@@ -92,7 +92,7 @@ public sealed class NullableIntValue
 		if (_isNull) {
 			throw new NullValueException("value is null");
 		}
-		return 0;
+		return _value;
 	}
 
 	/**

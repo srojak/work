@@ -16,8 +16,13 @@
  */
 package srojak.numerics.nullable;
 
+import java.text.NumberFormat;
+import java.text.ParsePosition;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalUnit;
 import java.util.Comparator;
@@ -109,5 +114,28 @@ public sealed interface NullableDuration
 	
 	public static NullableDuration fromNull() {
 		return new NullableDurationValue();
+	}
+	
+	/**
+	 * Parse a text string using a formatter.
+	 * @param strInput The string representation of the value.
+	 * 	If the string is empty or "null", it is recognized as null.
+	 * @param formatter The formatter to use for parsing.
+	 * @return A {@code NullableDuration} containing the parsed value.
+	 * @throws NullPointerException if {@code strInput} is itself {@code null}.
+     * @throws DateTimeParseException if the input does not contain a parseable representation
+	 * 	of a {@code LocalTime} or "null"
+	 * @see LocalDate#parse(CharSequence, DateTimeFormatter)
+	 * @see DateTimeFormatter#parse(CharSequence, java.text.ParsePosition)
+	 */
+	static NullableDuration parse(String strInput, DateTimeFormatter formatter) {
+		Objects.requireNonNull(strInput, "strInput");
+		Objects.requireNonNull(formatter, "formatter");
+		if (NullableParseMethods.isParseInputNull(strInput)) {
+			return new NullableDurationValue();
+		} else {
+			LocalTime ltime = formatter.parse(strInput, LocalTime::from);
+			return new NullableDurationValue(Duration.between(LocalTime.MIDNIGHT, ltime));
+		}		
 	}
 }

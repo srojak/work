@@ -16,6 +16,10 @@
  */
 package srojak.numerics.nullable;
 
+import java.text.NumberFormat;
+import java.text.ParsePosition;
+import java.util.Objects;
+
 /**
  * @author Stephen
  *
@@ -114,5 +118,28 @@ public sealed interface NullableLongMutable
 	 */
 	public static NullableLongMutable parse(String strInput, int radix) {
 		return NullableLongMutableValue.parse(strInput, radix);
+	}
+	
+	/**
+	 * Parse a {@code String} containing a representation of a {@code NullableLongMutable} in a specific format.
+	 * @param strInput The string representation of the value.
+	 * 	If the string is empty or "null", it is recognized as null.
+	 * @param format The {@code NumberFormat} to use when parsing.
+	 * @param posParse The parse position.
+	 * @return A {@code NullableLongMutable} containing the parsed value.
+	 * @throws NullPointerException if {@code strInput} is itself {@code null}.
+	 * @throws NumberFormatException if the input does not contain a parseable representation
+	 * 	of a {@code NullableLongMutable} using {@code format}.
+	 * @see NumberFormat#parse(String, ParsePosition)
+	 */
+	static NullableLongMutable parse(String strInput, NumberFormat format, ParsePosition posParse) {
+		Objects.requireNonNull(format, "format");
+		Objects.requireNonNull(posParse, "posParse");
+		if (NullableParseMethods.isParseInputNull(strInput)) {
+			return new NullableLongMutableValue();
+		} else {
+			Number value = NullableParseMethods.parseNumber(long.class, strInput, format, posParse);
+			return new NullableLongMutableValue(value.longValue());
+		}
 	}
 }
