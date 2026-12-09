@@ -27,6 +27,7 @@ import srojak.sql.NullableCollatedString;
 import srojak.sql.mapobj.AbstractMappedObject;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.ObjectMapping;
+import srojak.sql.mapobj.annots.ColumnCalculation;
 import srojak.sql.mapobj.annots.ColumnSource;
 import srojak.sql.mapobj.annots.ColumnTimeZone;
 import srojak.sql.mapobj.annots.KeyColumn;
@@ -37,6 +38,7 @@ import srojak.sql.mapobj.annots.UseNamedCollation;
 import srojak.sql.names.DatabaseObjectSimpleName;
 import srojak.sql.names.SchemaObjectName;
 import srojak.sqlserver.SchemaNamed;
+import srojak.sqlserver.syscat.SysView.ColumnNames;
 
 /**
  * @author Stephen
@@ -75,6 +77,14 @@ public class SysObjectCommon
 	
 	@ColumnSource(name = ColumnNames.is_ms_shipped)
 	private NullableBoolean _nbIsMSShipped;
+
+	@ColumnSource(name = ColumnNames.is_indexed)
+	@ColumnCalculation("OBJECTPROPERTY(object_id, 'IsIndexed')")
+	private NullableBoolean IsIndexed;
+
+	@ColumnSource(name = ColumnNames.is_indexable)
+	@ColumnCalculation("OBJECTPROPERTY(object_id, 'IsIndexable')")
+	private NullableBoolean IsIndexable;	
 	
 	@RelatedMappedObject(name = SymbolicNames.Schema,
 			objectClass = SysSchema.class)
@@ -192,6 +202,8 @@ public class SysObjectCommon
 		public static final String is_ms_shipped = "is_ms_shipped";
 		public static final String is_published = "is_published";
 		public static final String is_schema_published = "is_schema_published";	
+		public static final String is_indexed = "is_indexed";		
+		public static final String is_indexable = "is_indexable";		
 	}
 		
 	public static class SymbolicNames {

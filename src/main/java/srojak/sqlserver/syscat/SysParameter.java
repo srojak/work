@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.sqlserver.connect;
+package srojak.sqlserver.syscat;
 
 import srojak.numerics.nullable.NullableBoolean;
 import srojak.numerics.nullable.NullableInt;
@@ -25,17 +25,15 @@ import srojak.sql.mapobj.annots.ColumnSource;
 import srojak.sql.mapobj.annots.KeyColumn;
 import srojak.sql.mapobj.annots.SingleTableSource;
 import srojak.sqlserver.data.SqlVariant;
-import srojak.sqlserver.syscat.SysColParamCommon;
 
 /**
  * @author Stephen
  *
  */
-@SingleTableSource(name = "parameters", schema = "sys", canInsert = false,
-					canUpdate = false, canDelete = false)
-public class SysParameters 
+@SingleTableSource(name = "parameters", schema = "sys")
+public class SysParameter 
 		extends SysColParamCommon 
-		implements MappedObjectTyped<SysParameters> {
+		implements MappedObjectTyped<SysParameter> {
 	
 	@ColumnSource(name = ColumnNames.parameter_id)
 	@KeyColumn(ordinal = 2)
@@ -59,7 +57,7 @@ public class SysParameters
 	/**
 	 * 
 	 */
-	public SysParameters() {
+	public SysParameter() {
 		super();
 	}
 
@@ -67,12 +65,12 @@ public class SysParameters
 	 * @param mapping
 	 * @throws MappedObjectException
 	 */
-	public SysParameters(ObjectMapping mapping) throws MappedObjectException {
+	public SysParameter(ObjectMapping mapping) throws MappedObjectException {
 		super(mapping);
 	}
 
 	@Override
-	public boolean isEqual(SysParameters obj) {
+	public boolean isEqual(SysParameter obj) {
 		// TODO Auto-generated method stub
 		return false;
 	}

@@ -17,6 +17,7 @@
 package srojak.sqlserver.data;
 
 import srojak.core.keys.ClassKey;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.propext.PublicDataSourcePropertyFactory;
@@ -34,7 +35,8 @@ public final class MappedSqlGeographyPropertyFactory
 
 	@Override
 	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
-		MappedSqlGeographyProperty property = new MappedSqlGeographyProperty(_field, _nameColumn, _flags);
+		SelectColumn columnSelect = formSelectColumn();
+		MappedSqlGeographyProperty property = new MappedSqlGeographyProperty(_field, _nameColumn, columnSelect, _flags);
 		applyCommonDataSource(property);
 		return property;
 	}

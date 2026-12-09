@@ -23,6 +23,8 @@ import java.sql.SQLException;
 import srojak.core.logic.FlagsIntTest;
 import srojak.numerics.NullableValue;
 import srojak.sql.ValueBindingException;
+import srojak.sql.elements.FullyQualifiedColumnName;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
 import srojak.sql.mapobj.properties.AbstractMappedObjectDataSourceProperty;
 import srojak.sql.valbind.JdbcValueBinding;
@@ -39,15 +41,16 @@ public final class MappedSqlVariantProperty
 	 * @param strColumnName
 	 * @param flagsSource
 	 */
-	public MappedSqlVariantProperty(Field field, String strColumnName, FlagsIntTest flagsSource) {
-		super(field, strColumnName, flagsSource, microsoft.sql.Types.SQL_VARIANT);
+	public MappedSqlVariantProperty(Field field, String strColumnRefName,
+			SelectColumn columnSelect, FlagsIntTest flagsSource) {
+		super(field, strColumnRefName, columnSelect, flagsSource, microsoft.sql.Types.SQL_VARIANT);
 	}
 
 	@Override
 	public JdbcValueBinding bind(MappedObject instance) throws ValueBindingException {
 		SqlVariant variant = getFieldValueAs(instance, SqlVariant.class);
 		checkNullState(variant);
-		return new SqlVariantValueBinding(_nameColumn, variant);
+		return new SqlVariantValueBinding(_refColumn, variant);
 	}
 
 	@Override
@@ -57,7 +60,7 @@ public final class MappedSqlVariantProperty
 
 	@Override
 	protected NullableValue readFrom(ResultSet rset) throws SQLException {
-		return SqlVariantValue.fromResultSet(rset, _nameColumn);
+		return SqlVariantValue.fromResultSet(rset, _refColumn);
 	}
 
 }

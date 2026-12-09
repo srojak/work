@@ -26,6 +26,8 @@ import com.microsoft.sqlserver.jdbc.SQLServerResultSet;
 import srojak.core.logic.FlagsIntTest;
 import srojak.numerics.NullableValue;
 import srojak.sql.ValueBindingException;
+import srojak.sql.elements.FullyQualifiedColumnName;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
 import srojak.sql.mapobj.properties.AbstractMappedObjectDataSourceProperty;
 import srojak.sql.valbind.JdbcValueBinding;
@@ -42,15 +44,16 @@ public final class MappedSqlGeographyProperty
 	 * @param strColumnName
 	 * @param flagsSource
 	 */
-	public MappedSqlGeographyProperty(Field field, String strColumnName, FlagsIntTest flagsSource) {
-		super(field, strColumnName, flagsSource, microsoft.sql.Types.GEOGRAPHY);
+	public MappedSqlGeographyProperty(Field field, String strColumnRefName,
+			SelectColumn columnSelect, FlagsIntTest flagsSource) {
+		super(field, strColumnRefName, columnSelect, flagsSource, microsoft.sql.Types.GEOGRAPHY);
 	}
 
 	@Override
 	public JdbcValueBinding bind(MappedObject instance) throws ValueBindingException {
 		SqlGeography geo = getFieldValueAs(instance, SqlGeography.class);
 		checkNullState(geo);
-		return new SqlGeographyValueBinding(_nameColumn, geo);
+		return new SqlGeographyValueBinding(_refColumn, geo);
 	}
 
 	@Override
@@ -61,7 +64,7 @@ public final class MappedSqlGeographyProperty
 	@Override
 	protected NullableValue readFrom(ResultSet rset) throws SQLException {
 		SQLServerResultSet srset = (SQLServerResultSet) rset;
-		Geography geo = srset.getGeography(_nameColumn);
+		Geography geo = srset.getGeography(_refColumn);
 		if (srset.wasNull()) {
 			return new SqlGeographyValue();
 		} else {

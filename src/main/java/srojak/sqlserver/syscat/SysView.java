@@ -32,41 +32,32 @@ import srojak.sql.mapobj.annots.SingleTableSource;
  * @author Stephen
  *
  */
-@SingleTableSource(name = "views", schema = "sys", canInsert = false,
-					canUpdate = false, canDelete = false)
+@SingleTableSource(name = "views", schema = "sys")
 public class SysView 
 		extends SysObjectCommon
 		implements MappedObjectTyped<SysView> {
 
 	@ColumnSource(name = ColumnNames.is_replicated)
-	private NullableBoolean IsReplicated;
+	private NullableBoolean _nbIsReplicated;
 
 	@ColumnSource(name = ColumnNames.has_replication_filter)
-	private NullableBoolean HasReplicationFilter;
+	private NullableBoolean _nbHasReplicationFilter;
 
 	@ColumnSource(name = ColumnNames.has_opaque_metadata)
-	private NullableBoolean HasOpaqueMetadata;
+	private NullableBoolean _nbHasOpaqueMetadata;
 
 	@ColumnSource(name = ColumnNames.has_unchecked_assembly_data)
-	private NullableBoolean HasUncheckedAssemblyData;
+	private NullableBoolean _nbHasUncheckedAssemblyData;
 
 	@ColumnSource(name = ColumnNames.with_check_option)
-	private NullableBoolean WithCheckOption;
+	private NullableBoolean _nbWithCheckOption;
 
 	@ColumnSource(name = ColumnNames.is_date_correlation_view)
-	private NullableBoolean IsDateCorrelationView;
+	private NullableBoolean _nbIsDateCorrelationView;
 
 	@ColumnSource(name = ColumnNames.is_schema_bound)
 	@ColumnCalculation("OBJECTPROPERTY(object_id, 'IsSchemaBound')")
-	private NullableBoolean IsSchemaBound;
-
-	@ColumnSource(name = ColumnNames.is_indexed)
-	@ColumnCalculation("OBJECTPROPERTY(object_id, 'IsIndexed')")
-	private NullableBoolean IsIndexed;
-
-	@ColumnSource(name = ColumnNames.is_indexable)
-	@ColumnCalculation("OBJECTPROPERTY(object_id, 'IsIndexable')")
-	private NullableBoolean IsIndexable;	
+	private NullableBoolean _nbIsSchemaBound;
 	
 	/**
 	 * 
@@ -89,6 +80,62 @@ public class SysView
 		return testEquality(obj);
 	}
 
+	public NullableBoolean getIsReplicated() {
+		return _nbIsReplicated;
+	}
+
+	public void setIsReplicated(NullableBoolean isReplicated) {
+		_nbIsReplicated = isReplicated;
+	}
+
+	public NullableBoolean getHasReplicationFilter() {
+		return _nbHasReplicationFilter;
+	}
+
+	public void setHasReplicationFilter(NullableBoolean hasReplicationFilter) {
+		_nbHasReplicationFilter = hasReplicationFilter;
+	}
+
+	public NullableBoolean getHasOpaqueMetadata() {
+		return _nbHasOpaqueMetadata;
+	}
+
+	public void setHasOpaqueMetadata(NullableBoolean hasOpaqueMetadata) {
+		_nbHasOpaqueMetadata = hasOpaqueMetadata;
+	}
+
+	public NullableBoolean getHasUncheckedAssemblyData() {
+		return _nbHasUncheckedAssemblyData;
+	}
+
+	public void setHasUncheckedAssemblyData(NullableBoolean hasUncheckedAssemblyData) {
+		_nbHasUncheckedAssemblyData = hasUncheckedAssemblyData;
+	}
+
+	public NullableBoolean getWithCheckOption() {
+		return _nbWithCheckOption;
+	}
+
+	public void setWithCheckOption(NullableBoolean withCheckOption) {
+		_nbWithCheckOption = withCheckOption;
+	}
+
+	public NullableBoolean getIsDateCorrelationView() {
+		return _nbIsDateCorrelationView;
+	}
+
+	public void setIsDateCorrelationView(NullableBoolean isDateCorrelationView) {
+		_nbIsDateCorrelationView = isDateCorrelationView;
+	}
+
+	public NullableBoolean getIsSchemaBound() {
+		return _nbIsSchemaBound;
+	}
+
+	public void setIsSchemaBound(NullableBoolean isSchemaBound) {
+		_nbIsSchemaBound = isSchemaBound;
+	}
+
 	public static class ColumnNames {
 		public static final String is_replicated = "is_replicated";
 		public static final String has_replication_filter = "has_replication_filter";
@@ -97,7 +144,5 @@ public class SysView
 		public static final String with_check_option = "with_check_option";
 		public static final String is_date_correlation_view = "is_date_correlation_view";		
 		public static final String is_schema_bound = "is_schema_bound";		
-		public static final String is_indexed = "is_indexed";		
-		public static final String is_indexable = "is_indexable";		
 	}
 }

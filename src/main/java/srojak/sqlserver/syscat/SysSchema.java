@@ -33,8 +33,7 @@ import srojak.sql.mapobj.annots.UseNamedCollation;
  * @author Stephen
  *
  */
-@SingleTableSource(name = "schemas", schema = "sys", canInsert = false,
-					canUpdate = false, canDelete = false)
+@SingleTableSource(name = "schemas", schema = "sys")
 public class SysSchema 
 		extends AbstractMappedObjectTyped<SysSchema> {
 	

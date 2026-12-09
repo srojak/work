@@ -17,6 +17,7 @@
 package srojak.sqlserver.data;
 
 import srojak.core.keys.ClassKey;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.propext.PublicDataSourcePropertyFactory;
@@ -38,7 +39,8 @@ public final class MappedSqlVariantPropertyFactory
 	@Override
 	public MappedObjectDataSourceProperty create(ClassKey keyForObject) 
 			throws MappedObjectException {
-		MappedSqlVariantProperty property = new MappedSqlVariantProperty(_field, _nameColumn, _flags);
+		SelectColumn columnSelect = formSelectColumn();
+		MappedSqlVariantProperty property = new MappedSqlVariantProperty(_field, _nameColumn, columnSelect, _flags);
 		applyCommonDataSource(property);
 		return property;
 	}

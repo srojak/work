@@ -27,8 +27,7 @@ import srojak.sql.mapobj.annots.SingleTableSource;
  * @author Stephen
  *
  */
-@SingleTableSource(name = "objects", schema = "sys", canInsert = false,
-					canUpdate = false, canDelete = false,
+@SingleTableSource(name = "objects", schema = "sys",
 					restriction = "NOT type IN ( 'S' )")
 public class SysObject 
 		extends SysObjectCommon

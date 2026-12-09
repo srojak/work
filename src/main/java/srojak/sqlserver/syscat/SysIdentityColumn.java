@@ -30,8 +30,7 @@ import srojak.sqlserver.data.SqlVariant;
  * @author Stephen
  *
  */
-@SingleTableSource(name = "identity_columns", schema = "sys", canInsert = false,
-					canUpdate = false, canDelete = false)
+@SingleTableSource(name = "identity_columns", schema = "sys")
 public class SysIdentityColumn
 		extends SysColumnCommon 
 		implements MappedObjectTyped<SysIdentityColumn> {

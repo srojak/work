@@ -35,8 +35,7 @@ import srojak.sql.mapobj.annots.UseNamedCollation;
  * @author Stephen
  *
  */
-@SingleTableSource(name = "indexes", schema = "sys", canInsert = false,
-					canUpdate = false, canDelete = false)
+@SingleTableSource(name = "indexes", schema = "sys")
 public class SysIndex 
 		extends AbstractMappedObjectTyped<SysIndex> {
 	

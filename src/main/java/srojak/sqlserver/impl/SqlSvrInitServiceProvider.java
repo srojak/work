@@ -16,9 +16,14 @@
  */
 package srojak.sqlserver.impl;
 
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+
 import srojak.core.excepts.InitializationCheckedException;
 import srojak.core.modules.AbstractModuleInitServiceProvider;
 import srojak.core.modules.ModuleName;
+import srojak.sql.SQLCommon;
 import srojak.sqlserver.collate.CollationNameStore;
 
 /**
@@ -41,6 +46,32 @@ public class SqlSvrInitServiceProvider
 		CollationNameStore store = new CollationNameStore();
 		store.initialLoad();
 
+		SQLCommon.importReservedWordSet(createReservedWordSet());
 	}
 
+	private Set<String> createReservedWordSet() {
+		Set<String> setWords
+				= new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
+		// T-SQL reserved words beyond SQL-92
+		
+		setWords.addAll(List.of(
+			"BACKUP", "BREAK", "BROWSE", "BULK", "CHECKPOINT", "CLUSTERED", "COMPUTE", "CONTAINS", "CONTAINSTABLE", 
+			"DATABASE", "DBCC", "DENY", "DISK", "DISTRIBUTED", "DUMP"));
+		
+		setWords.addAll(List.of(
+			"ERRLVL", "EXIT", "FILE", "FILLFACTOR", "FREETEXT", "FREETEXTTABLE", "FUNCTION", "HOLDLOCK", "IDENTITYCOL", 
+			"IDENTITY_INSERT", "IF", "KILL", "LINENO", "LOAD", "MERGE"));
+		
+		setWords.addAll(List.of(
+			"NOCHECK", "NONCLUSTERED", "OFF", "OFFSETS", "OPENDATASOURCE", "OPENQUERY", "OPENROWSET", "OPENXML", "OVER", 
+			"PERCENT", "PIVOT", "PLAN", "PRINT", "PROC", "RAISERROR", "READTEXT", "RECONFIGURE", "REPLICATION", 
+			"RESTORE", "RETURN", "REVERT", "ROWCOUNT", "ROWGUIDCOL", "RULE"));
+		
+		setWords.addAll(List.of(
+			"SAVE", "SECURITYAUDIT", "SEMANTICKEYPHRASETABLE", "SEMANTICSIMILARITYDETAILSTABLE", "SEMANTICSIMILARITYTABLE", 
+			"SETUSER", "SHUTDOWN", "STATISTICS", "TABLESAMPLE", "TEXTSIZE", "TOP", "TRAN", "TRIGGER", "TRUNCATE", 
+			"TRY_CONVERT", "TSEQUAL", "UNPIVOT", "UPDATETEXT", "USE", "WAITFOR", "WHILE", "WITHIN GROUP", "WRITETEXT"));	
+		
+		return setWords;
+	}
 }

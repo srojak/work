@@ -40,8 +40,7 @@ import srojak.sqlserver.SchemaNamed;
  * @author Stephen
  *
  */
-@SingleTableSource(name = "types", schema = "sys", canInsert = false,
-					canUpdate = false, canDelete = false)
+@SingleTableSource(name = "types", schema = "sys")
 public class SysType 
 		extends AbstractMappedObjectTyped<SysType>
 		implements SchemaNamed {

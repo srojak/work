@@ -27,8 +27,7 @@ import srojak.sql.mapobj.annots.SingleTableSource;
  * @author Stephen
  *
  */
-@SingleTableSource(name = "columns", schema = "sys", canInsert = false,
-					canUpdate = false, canDelete = false)
+@SingleTableSource(name = "columns", schema = "sys")
 public class SysColumn 
 		extends SysColumnCommon 
 		implements MappedObjectTyped<SysColumn> {
