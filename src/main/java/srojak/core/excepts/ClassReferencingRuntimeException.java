@@ -86,7 +86,7 @@ public abstract class ClassReferencingRuntimeException
 		/**
 		 * @param classException
 		 */
-		protected CommonExceptionFormatter(Class<?> classException) {
+		public CommonExceptionFormatter(Class<?> classException) {
 			super(classException);
 		}
 

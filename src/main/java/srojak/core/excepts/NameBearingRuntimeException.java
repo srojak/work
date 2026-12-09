@@ -17,6 +17,8 @@
 package srojak.core.excepts;
 
 import srojak.core.Named;
+import srojak.core.containers.ClassAndContentCarrier;
+import srojak.core.faults.ExceptionFormatterBase;
 
 /**
  * @author Stephen
@@ -86,5 +88,23 @@ public abstract class NameBearingRuntimeException
 	@Override
 	public String getName() {
 		return _name;
+	}
+	
+	protected static class CommonExceptionFormatter
+			extends ExceptionFormatterBase {
+
+		/**
+		 * @param classException
+		 */
+		public CommonExceptionFormatter(Class<?> classException) {
+			super(classException);
+		}
+
+		@Override
+		public void format(Exception exc, ClassAndContentCarrier carrier) {
+			NameBearingRuntimeException e = (NameBearingRuntimeException) exc;
+			carrier.addContent("name: " + e.getName());
+			useStandardMessageFormat(e, carrier);
+		}		
 	}
 }
