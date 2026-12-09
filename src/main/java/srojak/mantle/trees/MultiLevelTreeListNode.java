@@ -18,6 +18,7 @@ package srojak.mantle.trees;
 
 import java.util.Iterator;
 import java.util.LinkedList;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import srojak.core.containers.KeyValueContainer;
@@ -65,10 +66,13 @@ public class MultiLevelTreeListNode<E>
 
 	@Override
 	public MultiLevelTreeNode<E> getOrAddNode(MultiPartKeyPart keyPart) {
-		ListEntry<E> container = ListMethods.findInList(_listChildren, e -> e.isKeyEqual(keyPart));
-		if (container == null) {
+		Optional<ListEntry<E>> optContainer = _listChildren.stream().filter(e -> e.isKeyEqual(keyPart)).findFirst();
+		ListEntry<E> container = null;
+		if (optContainer.isEmpty()) {
 			container = new ListEntry<E>(keyPart, new MultiLevelTreeListNode<E>());
-			_listChildren.add(container);
+			_listChildren.add(container);		
+		} else {
+			container = optContainer.get();
 		}
 		return container.value();
 	}

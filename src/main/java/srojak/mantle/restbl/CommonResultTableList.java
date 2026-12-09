@@ -17,8 +17,7 @@
 package srojak.mantle.restbl;
 
 import java.util.LinkedList;
-
-import srojak.core.tools.ListMethods;
+import java.util.Optional;
 
 /**
  * @author Stephen
@@ -33,7 +32,8 @@ public class CommonResultTableList
 	}
 	
 	public ResultTableCommon getTable(String strName) {
-		return ListMethods.findInList(this, t -> t.getName().equals(strName));
+		Optional<ResultTableCommon> opt = stream().filter(t -> t.getName().equals(strName)).findFirst();
+		return opt.orElse(null);
 	}
 	
 	public <T> ResultTable<T> getTableAs(String strName) {

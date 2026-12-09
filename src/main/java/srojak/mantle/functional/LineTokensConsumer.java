@@ -16,7 +16,8 @@
  */
 package srojak.mantle.functional;
 
-import java.util.List;
+import srojak.core.collections.OrderedList;
+import srojak.mantle.io.FileReaderSession;
 
 /**
  * @author Stephen
@@ -25,5 +26,5 @@ import java.util.List;
 @FunctionalInterface
 public interface LineTokensConsumer {
 
-	void accept(int nLine, List<String> listTokens);
+	void accept(FileReaderSession session, OrderedList<String> listTokens);
 }

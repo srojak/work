@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 
-import srojak.core.SymbolicName;
+import srojak.core.annots.SymbolicName;
 import srojak.core.observe.CoreObservers;
 import srojak.core.observe.ObsLevel;
 import srojak.core.observe.ObservedActivity;

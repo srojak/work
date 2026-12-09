@@ -20,54 +20,63 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Objects;
+import java.nio.charset.Charset;
+import java.util.Locale;
 
 import srojak.core.functional.IOSupplier;
 import srojak.core.observe.ObservedActivity;
 import srojak.core.result.XResult;
 import srojak.core.result.XResultStatusCarrier;
-import srojak.core.specialized.IntegerCounter;
-import srojak.mantle.functional.LineTokensConsumer;
-import srojak.mantle.text.TextLineTokenizer;
 
 /**
  * @author Stephen
  *
  */
-public class FileLineReader {
-	private final TextLineTokenizer _scanner;
-	
-	public FileLineReader() {
-		_scanner = new TextLineTokenizer();
+public abstract class FileLineReaderCore {
+	private FileLineReaderSessionSite _session;
+
+	public FileLineReaderCore() {
+		_session = null;
 	}
 	
-	public XResult readFrom(IOSupplier<InputStream> supplierStream, LineTokensConsumer consumerTokens) {
-		Objects.requireNonNull(supplierStream, "supplierStream");
-		Objects.requireNonNull(consumerTokens, "consumerTokens");
-		XResultStatusCarrier result = new XResultStatusCarrier(ObservedActivity.READ_FROM_FILE);
-		IntegerCounter counterLines = new IntegerCounter();
+	protected boolean isLineComment(String strLine) {
+		return false;
+	}
+	
+	protected void start(FileReaderSession session) {
+		// base class method does nothing
+	}
+	
+	protected abstract void processLine(FileReaderSession session, 
+			boolean isFirst, String strLine);
+	
+	protected void completed() {
+		// base class method does nothing
+	}
+	
+	protected XResult readAndProcessLines(ObservedActivity activity, 
+			IOSupplier<InputStream> supplierStream, Locale lcl, Charset charset) {
+		XResultStatusCarrier result = new XResultStatusCarrier(activity);
+		boolean bFoundFirstLine = false;
 		try (InputStream streamIn = supplierStream.get()) {
-			InputStreamReader readerStream = new InputStreamReader(streamIn);
+			InputStreamReader readerStream = new InputStreamReader(streamIn, charset);
 			BufferedReader reader = new BufferedReader(readerStream);
+			_session = new FileLineReaderSessionSite(lcl, charset);
+			start(_session);
 			while (true) {
 				String strLine = reader.readLine();
 				if (strLine == null) {
 					break;
 				}
-				counterLines.increment();
+				_session.nextLine();
 				if (strLine.length() == 0) {
 					continue;
 				}
-				if (strLine.charAt(0) == '#') {
-					// it's a comment line
+				if (isLineComment(strLine)) {
 					continue;
 				}
-				List<String> listTokens = new LinkedList<String>();
-				if (_scanner.processLine(strLine, listTokens)) {
-					consumerTokens.accept(counterLines.value(), listTokens);
-				}
+				processLine(_session, !bFoundFirstLine, strLine);
+				bFoundFirstLine = true;
 			}
 			result.setValid();
 		} catch (IOException exc) {
@@ -75,6 +84,8 @@ public class FileLineReader {
 				result.caughtException(exc);
 			}
 		}
+		_session = null;
+		completed();
 		return result;
 	}
 }
