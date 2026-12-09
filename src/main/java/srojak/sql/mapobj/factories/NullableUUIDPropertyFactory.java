@@ -18,6 +18,7 @@ package srojak.sql.mapobj.factories;
 
 import srojak.core.keys.ClassKey;
 import srojak.numerics.nullable.NullableUUID;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.propimpls.MappedUUIDProperty;
@@ -27,7 +28,7 @@ import srojak.sql.mapobj.propimpls.MappedUUIDProperty;
  *
  */
 public final class NullableUUIDPropertyFactory 
-		extends AbstractScalarPropertyFactory {
+		extends AbstractDSScalarPropertyFactory {
 
 	public NullableUUIDPropertyFactory() {
 		super(NullableUUID.class);
@@ -35,7 +36,8 @@ public final class NullableUUIDPropertyFactory
 
 	@Override
 	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
-		MappedUUIDProperty property = new MappedUUIDProperty(_field, _nameColumn, _flags);
+		SelectColumn columnSelect = formSelectColumn();
+		MappedUUIDProperty property = new MappedUUIDProperty(_field, _nameColumn, columnSelect, _flags);
 		applyCommonDataSource(property);
 		return property;
 	}

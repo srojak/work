@@ -18,6 +18,7 @@ package srojak.sql.mapobj.factories;
 
 import srojak.core.keys.ClassKey;
 import srojak.numerics.nullable.NullableSmallint;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.propimpls.MappedSmallintProperty;
@@ -27,7 +28,7 @@ import srojak.sql.mapobj.propimpls.MappedSmallintProperty;
  *
  */
 public final class NullableSmallintPropertyFactory 
-		extends AbstractScalarPropertyFactory {
+		extends AbstractDSScalarPropertyFactory {
 
 	public NullableSmallintPropertyFactory() {
 		super(NullableSmallint.class);
@@ -35,7 +36,8 @@ public final class NullableSmallintPropertyFactory
 
 	@Override
 	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
-		MappedSmallintProperty property = new MappedSmallintProperty(_field, _nameColumn, _flags);
+		SelectColumn columnSelect = formSelectColumn();
+		MappedSmallintProperty property = new MappedSmallintProperty(_field, _nameColumn, columnSelect, _flags);
 		applyCommonDataSource(property);
 		return property;
 	}

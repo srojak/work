@@ -18,17 +18,25 @@
  * @author Stephen
  *
  */
-module srojak.sql {
+module srojak.sql.mapobj {
 	requires transitive java.sql;
 	requires transitive srojak.core;
 	requires transitive srojak.numerics;
 	requires transitive srojak.mantle;
 	requires transitive srojak.collate;
-	exports srojak.sql;
-	exports srojak.sql.collate;
-	exports srojak.sql.names;
-	exports srojak.sql.pstmt;
-	exports srojak.sql.valbind;
+	requires transitive srojak.debug;
+	requires transitive srojak.sql;
+	uses srojak.collate.CollationDefinitionService;
+	uses srojak.sql.mapobj.MappedPropertyFactoryService;
+	exports srojak.sql.mapobj;
+	exports srojak.sql.mapobj.annots;
+	exports srojak.sql.mapobj.collections;
+	exports srojak.sql.mapobj.jdbc;
+	exports srojak.sql.mapobj.parse;
+	exports srojak.sql.mapobj.properties;
+	exports srojak.sql.mapobj.propext;
+	exports srojak.sql.mapobj.sources;
 	provides srojak.core.modules.ModuleInitService
-		with srojak.sql.impl.SqlInitServiceProvider;
+		with srojak.sql.mapobj.impl.MapObjInitServiceProvider;
+	
 }

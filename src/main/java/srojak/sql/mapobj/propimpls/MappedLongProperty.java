@@ -25,7 +25,10 @@ import srojak.core.logic.FlagsIntTest;
 import srojak.numerics.NullableComparable;
 import srojak.numerics.NullableValue;
 import srojak.numerics.nullable.NullableLong;
+import srojak.numerics.nullable.text.NullableLongTextReader;
+import srojak.numerics.nullable.text.NullableTextReaderCommon;
 import srojak.sql.ValueBindingException;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
 import srojak.sql.mapobj.PropertyReceivesIdentityValue;
 import srojak.sql.mapobj.properties.AbstractMappedComparableProperty;
@@ -45,8 +48,9 @@ public final class MappedLongProperty
 	 * @param strColumnName
 	 * @param flagsSource
 	 */
-	public MappedLongProperty(Field field, String strColumnName, FlagsIntTest flagsSource) {
-		super(field, strColumnName, flagsSource, Types.BIGINT);
+	public MappedLongProperty(Field field, String strColumnRefName,
+			SelectColumn columnSelect, FlagsIntTest flagsSource) {
+		super(field, strColumnRefName, columnSelect, flagsSource, Types.BIGINT);
 	}
 
 	@Override
@@ -54,7 +58,7 @@ public final class MappedLongProperty
 			throws ValueBindingException {
 		NullableLong nble = getFieldValueAs(instance, NullableLong.class);
 		checkNullState(nble);
-		return new NullableLongValueBinding(_nameColumn, nble);
+		return new NullableLongValueBinding(_refColumn, nble);
 	}
 
 	@Override
@@ -64,7 +68,7 @@ public final class MappedLongProperty
 
 	@Override
 	protected NullableValue readFrom(ResultSet rset) throws SQLException {
-		long lnValue = rset.getLong(_nameColumn);
+		long lnValue = rset.getLong(_refColumn);
 		if (rset.wasNull()) {
 			return NullableLong.fromNull();
 		} else {
@@ -77,6 +81,11 @@ public final class MappedLongProperty
 			throws SQLException {
 		NullableLong nble = NullableLong.from(rset.getLong(1));
 		setFieldValue(instance, nble);
+	}
+
+	@Override
+	protected NullableTextReaderCommon createTextReader() {
+		return new NullableLongTextReader();
 	}
 
 }

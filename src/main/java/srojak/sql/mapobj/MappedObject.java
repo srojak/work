@@ -35,6 +35,8 @@ public interface MappedObject
 	boolean isDirty();
 	boolean isSourcedFromDatabase();
 	boolean shouldDelete();
+	void markReadFromText();
+	void markForDeletion();
 	void fillFromResultSet(ResultSet rset) throws SQLException, MappedObjectException;
 	void assignValue(String strSymbolicName, Object objValue);
 	void assign(String strSymbolicName, Optional<?> optValue);

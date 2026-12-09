@@ -19,19 +19,19 @@ package srojak.sql.mapobj.factories;
 import srojak.core.keys.ClassKey;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.annots.ColumnSource;
-import srojak.sql.mapobj.properties.AbstractMappedObjectDataSourceProperty;
+import srojak.sql.names.SQLNamePart;
 
 /**
  * @author Stephen
  *
  */
-public abstract class AbstractScalarPropertyFactory 
+public abstract class AbstractDSScalarPropertyFactory 
 		extends AbstractDataSourcePropertyFactory {
 
 	/**
 	 * @param classToMatch
 	 */
-	public AbstractScalarPropertyFactory(Class<?> classToMatch) {
+	public AbstractDSScalarPropertyFactory(Class<?> classToMatch) {
 		super(classToMatch);
 	}
 
@@ -49,6 +49,15 @@ public abstract class AbstractScalarPropertyFactory
 		}
 		if (annotColumn.isIdentity()) {
 			_flags.set(FLAGS_IDENTITY);
+		}
+		if (annotColumn.noInsert()) {
+			_flags.set(FLAGS_NO_INSERT);
+		}
+		if (!annotColumn.source().isBlank()) {
+			_aliasSource = annotColumn.source();
+		}
+		if (!annotColumn.alias().isBlank()) {
+			_aliasColumn = new SQLNamePart(annotColumn.alias());
 		}
 	}
 }

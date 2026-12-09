@@ -23,6 +23,7 @@ import srojak.collate.Collation;
 import srojak.core.keys.ClassKey;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.annots.TextColumnSource;
+import srojak.sql.names.SQLNamePart;
 
 /**
  * @author Stephen
@@ -74,6 +75,15 @@ public abstract class AbstractTextPropertyFactory
 		}
 		if (annotColumn.isUnicode()) {
 			_flags.set(FLAGS_UNICODE);
+		}
+		if (annotColumn.noInsert()) {
+			_flags.set(FLAGS_NO_INSERT);
+		}
+		if (!annotColumn.source().isBlank()) {
+			_aliasSource = annotColumn.source();
+		}
+		if (!annotColumn.alias().isBlank()) {
+			_aliasColumn = new SQLNamePart(annotColumn.alias());
 		}
 	}
 

@@ -23,8 +23,11 @@ import java.util.Objects;
 import srojak.collate.Collation;
 import srojak.core.logic.FlagsIntTest;
 import srojak.numerics.NullableValue;
+import srojak.numerics.nullable.text.NamedNullableTextReader;
 import srojak.sql.NullableCollatedString;
 import srojak.sql.NullableCollatedStringComparator;
+import srojak.sql.convert.CommonCollatedStringReader;
+import srojak.sql.elements.SelectColumn;
 
 /**
  * @author Stephen
@@ -33,22 +36,15 @@ import srojak.sql.NullableCollatedStringComparator;
 public abstract class AbstractMappedTextProperty 
 		extends AbstractMappedObjectDataSourceProperty
 		implements MappedObjectTextProperty {
-	protected final short _maxLength;
+	protected short _maxLength;
 	protected final Collation _collation;
 
-	/**
-	 * @param field
-	 * @param strColumnName
-	 * @param flagsSource
-	 * @param sqlType
-	 * @param maxLength
-	 * @param collation
-	 */
-	public AbstractMappedTextProperty(Field field, String strColumnName, FlagsIntTest flagsSource, 
-			int sqlType, short maxLength, Collation collation) {
-		super(field, strColumnName, flagsSource, sqlType);
+	public AbstractMappedTextProperty(Field field, String strColumnRefName,
+			SelectColumn columnSelect, FlagsIntTest flagsSource, 
+			int sqlType, Collation collation) {
+		super(field, strColumnRefName, columnSelect, flagsSource, sqlType);
 		Objects.requireNonNull(collation, "collation");
-		_maxLength = maxLength;
+		_maxLength = -1;
 		_collation = collation;
 	}
 
@@ -71,6 +67,10 @@ public abstract class AbstractMappedTextProperty
 	public short maxLength() {
 		return _maxLength;
 	}
+	
+	public void setMaxLength(short length) {
+		_maxLength = length;
+	}
 
 	@Override
 	public Collation collation() {
@@ -85,5 +85,16 @@ public abstract class AbstractMappedTextProperty
 	@Override
 	public Comparator<?> getComparator() {
 		return new NullableCollatedStringComparator(_collation);
+	}
+
+	@Override
+	public boolean canCreateTextReader() {
+		return true;
+	}
+
+	@Override
+	public NamedNullableTextReader createNamedTextReader() {
+		return NamedNullableTextReader.create(_refColumn,
+				new CommonCollatedStringReader(_collation));
 	}
 }

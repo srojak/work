@@ -22,6 +22,7 @@ import java.util.Comparator;
 
 import srojak.core.logic.FlagsIntTest;
 import srojak.sql.ValueBindingException;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
 import srojak.sql.valbind.JdbcValueBinding;
 
@@ -35,12 +36,13 @@ public interface MappedObjectDataSourceProperty
 	Comparator<?> getComparator();
 	String columnName();
 	boolean columnNameEquals(String strName);
+	SelectColumn getSelectColumn();
 	FlagsIntTest getFlags();
 	int keyOrdinal();
 	boolean isNullable();
 	boolean isReadOnly();
 	boolean isIdentity();
-	boolean hasCalulation();
+	boolean doNotInsert();
 	String getSqlText();
 	int sqlType();
 	void readIntoProperty(MappedObject instance, ResultSet rset)

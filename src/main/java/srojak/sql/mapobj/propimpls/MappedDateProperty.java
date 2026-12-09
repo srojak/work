@@ -21,14 +21,19 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 import srojak.core.logic.FlagsIntTest;
 import srojak.numerics.NullableComparable;
 import srojak.numerics.NullableValue;
 import srojak.numerics.nullable.NullableDate;
+import srojak.numerics.nullable.text.NullableDateTextReader;
+import srojak.numerics.nullable.text.NullableIsoDateTextReader;
+import srojak.numerics.nullable.text.NullableTextReaderCommon;
 import srojak.sql.ValueBindingException;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
-import srojak.sql.mapobj.properties.AbstractMappedComparableProperty;
+import srojak.sql.mapobj.properties.AbstractMappedTemporalProperty;
 import srojak.sql.valbind.JdbcValueBinding;
 import srojak.sql.valbind.NullableDateValueBinding;
 
@@ -37,15 +42,16 @@ import srojak.sql.valbind.NullableDateValueBinding;
  *
  */
 public class MappedDateProperty 
-		extends AbstractMappedComparableProperty {
+		extends AbstractMappedTemporalProperty {
 
 	/**
 	 * @param field
 	 * @param strColumnName
 	 * @param flagsSource
 	 */
-	public MappedDateProperty(Field field, String strColumnName, FlagsIntTest flagsSource) {
-		super(field, strColumnName, flagsSource, Types.DATE);
+	public MappedDateProperty(Field field, String strColumnRefName,
+			SelectColumn columnSelect, FlagsIntTest flagsSource) {
+		super(field, strColumnRefName, columnSelect, flagsSource, Types.DATE);
 	}
 
 	@Override
@@ -56,7 +62,7 @@ public class MappedDateProperty
 	@Override
 	protected NullableValue readFrom(ResultSet rset) 
 			throws SQLException {
-		LocalDate dtValue = rset.getObject(_nameColumn, LocalDate.class);
+		LocalDate dtValue = rset.getObject(_refColumn, LocalDate.class);
 		if (rset.wasNull()) {
 			return NullableDate.fromNull();
 		} else {
@@ -69,6 +75,16 @@ public class MappedDateProperty
 			throws ValueBindingException {
 		NullableDate nble = getFieldValueAs(instance, NullableDate.class);
 		checkNullState(nble);
-		return new NullableDateValueBinding(_nameColumn, nble);
+		return new NullableDateValueBinding(_refColumn, nble);
+	}
+
+	@Override
+	protected NullableTextReaderCommon createTextReader() {
+		final DateTimeFormatter fmt = formatter();
+		if (fmt == null) {
+			return new NullableIsoDateTextReader();
+		} else {
+			return new NullableDateTextReader((lcl, cs) -> fmt.localizedBy(lcl));
+		}
 	}
 }

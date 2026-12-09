@@ -33,7 +33,4 @@ public @interface SingleTableSource {
 	String name();
 	String schema() default "dbo";
 	String restriction() default "";
-	boolean canInsert() default true;
-	boolean canUpdate() default true;
-	boolean canDelete() default true;
 }

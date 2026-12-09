@@ -18,6 +18,7 @@ package srojak.sql.mapobj.factories;
 
 import srojak.core.keys.ClassKey;
 import srojak.numerics.nullable.NullableTinyint;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.propimpls.MappedTinyintProperty;
@@ -27,7 +28,7 @@ import srojak.sql.mapobj.propimpls.MappedTinyintProperty;
  *
  */
 public final class NullableTinyintPropertyFactory
-		extends AbstractScalarPropertyFactory {
+		extends AbstractDSScalarPropertyFactory {
 
 	public NullableTinyintPropertyFactory() {
 		super(NullableTinyint.class);
@@ -35,7 +36,8 @@ public final class NullableTinyintPropertyFactory
 
 	@Override
 	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
-		MappedTinyintProperty property = new MappedTinyintProperty(_field, _nameColumn, _flags);
+		SelectColumn columnSelect = formSelectColumn();
+		MappedTinyintProperty property = new MappedTinyintProperty(_field, _nameColumn, columnSelect, _flags);
 		applyCommonDataSource(property);
 		return property;
 	}

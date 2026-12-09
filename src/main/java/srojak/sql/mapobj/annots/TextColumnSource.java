@@ -31,11 +31,14 @@ import java.lang.annotation.Target;
 public @interface TextColumnSource {
 
 	String name();
+	String source() default "";
 	boolean isNullable() default false;
 	boolean isReadOnly() default false;
 	boolean isUnicode() default false;
 	boolean isFixedLength() default false;
 	boolean isLarge() default false;
 	boolean trimAfterRead() default true;
-	short maxLength();
+	boolean noInsert() default false;
+	short maxLength() default -1;
+	String alias() default "";
 }

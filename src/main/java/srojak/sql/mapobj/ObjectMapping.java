@@ -18,20 +18,26 @@ package srojak.sql.mapobj;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import srojak.core.collections.OrderedList;
 import srojak.core.keys.ClassKey;
 import srojak.core.logic.FlagsIntTest;
 import srojak.core.observe.ObservedActivity;
+import srojak.mantle.collections.NamedTokenMap;
 import srojak.sql.DatabaseAction;
 import srojak.sql.ValueBindingException;
+import srojak.sql.mapobj.parse.MappedObjectParseDescriptor;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.properties.MappedObjectProperty;
 import srojak.sql.mapobj.properties.MappedObjectRelatedProperty;
+import srojak.sql.mapobj.sources.MappedObjectDataSource;
+import srojak.sql.mapobj.sources.ObjectDatabaseSource;
+import srojak.sql.mapobj.sources.MappedObjectQueryDataSource;
+import srojak.sql.mapobj.sources.MappedObjectSingleTableSource;
 import srojak.sql.valbind.JdbcValueBinding;
 
 /**
@@ -55,16 +61,21 @@ public interface ObjectMapping {
 	MappedObjectDataSourceProperty getPropertyForColumnNamed(String strColumn);
 	MappedObjectRelatedProperty getPropertyForSymbolicName(String strSymbolic);
 	Optional<MappedObjectDataSourceProperty> getIdentityProperty();
-	<M extends MappedObject> M createInstance() 
-			throws MappedObjectException;
-	<M extends MappedObject> void populateDefaults(M instance)
-			throws MappedObjectException;
+	ObjectDatabaseSource getDatabaseSource();
+	ObjectDatabaseSource getDatabaseSourceUsing(MappedObjectSingleTableSource sourceData);
+	ObjectDatabaseSource getDatabaseSourceUsing(MappedObjectQueryDataSource sourceData);
+	<M extends MappedObject> M createInstance();
+	<M extends MappedObject> void populateDefaults(M instance);
 	<M extends MappedObject> void populateFrom(ResultSet rset, M instance) 
-			throws SQLException, MappedObjectException;
+			throws SQLException;
+	<M extends MappedObject> void populateFrom(MappedObjectParseDescriptor parsers, M instance,
+			OrderedList<String> listTokens);
+	<M extends MappedObject> void populateFrom(MappedObjectParseDescriptor parsers, M instance,
+			NamedTokenMap mapTokens);
 	<M extends MappedObject> List<JdbcValueBinding> bindPropertyValues(M instance, DatabaseAction action)
-			throws MappedObjectException, ValueBindingException;
+			throws ValueBindingException;
 	<M extends MappedObject> List<JdbcValueBinding> bindPropertyValues(M instance, Collection<String> columnNames)
-			throws MappedObjectException, ValueBindingException;
+			throws ValueBindingException;
 	
 	static final int FLAGS_VALID = 0x1;
 	static final int FLAGS_HAS_WARNINGS = 0x2;

@@ -18,6 +18,7 @@ package srojak.sql.mapobj.factories;
 
 import srojak.core.keys.ClassKey;
 import srojak.sql.NullableXML;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.propimpls.MappedXMLProperty;
@@ -27,7 +28,7 @@ import srojak.sql.mapobj.propimpls.MappedXMLProperty;
  *
  */
 public class NullableXMLPropertyFactory 
-		extends AbstractScalarPropertyFactory {
+		extends AbstractDSScalarPropertyFactory {
 
 	public NullableXMLPropertyFactory() {
 		super(NullableXML.class);
@@ -35,7 +36,8 @@ public class NullableXMLPropertyFactory
 
 	@Override
 	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
-		MappedXMLProperty property = new MappedXMLProperty(_field, _nameColumn, _flags);
+		SelectColumn columnSelect = formSelectColumn();
+		MappedXMLProperty property = new MappedXMLProperty(_field, _nameColumn, columnSelect, _flags);
 		applyCommonDataSource(property);
 		return property;
 	}

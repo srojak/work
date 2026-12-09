@@ -19,7 +19,6 @@ package srojak.sql.mapobj.factories;
 import java.lang.reflect.Field;
 import java.util.Objects;
 
-import srojak.core.keys.ClassKey;
 import srojak.sql.mapobj.propext.MappedObjectPropertyFactory;
 
 /**

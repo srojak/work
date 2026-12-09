@@ -28,11 +28,12 @@ import srojak.sql.mapobj.MappedObjectTyped;
  * @author Stephen
  *
  */
-public interface NamedMappedObjectListSet extends CommonCollectionSize {
+public interface NamedMappedObjectListSet 
+		extends CommonCollectionSize {
 
 	boolean containsNamedList(CollectionName name);
 	NamedCollectionEntity get(CollectionName name);
-	<M extends MappedObjectTyped<M>> NamedMappedObjectFactoryList<M> getAs(CollectionName name);
-	<M extends MappedObjectTyped<M>> boolean put(NamedMappedObjectFactoryList<M> list, boolean bCanReplace);
+	<M extends MappedObjectTyped<M>> NamedObjectList<M> getAs(CollectionName name);
+	<M extends MappedObjectTyped<M>> boolean put(NamedObjectList<M> list, boolean bCanReplace);
 	Stream<NamedCollectionEntity> allLists();
 }

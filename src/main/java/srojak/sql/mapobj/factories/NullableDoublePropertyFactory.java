@@ -14,37 +14,32 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.sql.mapobj;
+package srojak.sql.mapobj.factories;
 
-import java.util.stream.Stream;
-
-import srojak.core.logic.FlagsIntTest;
+import srojak.core.keys.ClassKey;
+import srojak.numerics.nullable.NullableDouble;
+import srojak.sql.elements.SelectColumn;
+import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
+import srojak.sql.mapobj.propimpls.MappedDoubleProperty;
 
 /**
  * @author Stephen
  *
  */
-public interface MappedObjectDataSource {
+public class NullableDoublePropertyFactory 
+		extends AbstractDSScalarPropertyFactory {
 
-	FlagsIntTest flags();
-	boolean isSingleTable();
-	boolean canInsert();
-	boolean canUpdate();
-	boolean canDelete();
-	boolean isValid(); 
-	void markValid();
-	String[] columnNames(ObjectMapping mapping);
-	// This is also transitional
-	String queryColumns(ObjectMapping mapping);
-	String stmtInsert(ObjectMapping mapping);
-	String stmtRead(ObjectMapping mapping);
-	String stmtUpdate(ObjectMapping mapping);
-	String stmtDelete(ObjectMapping mapping);
-	
-	static final int FLAGS_VALID = 0x1;
-	static final int FLAGS_CAN_INSERT = 0x2;
-	static final int FLAGS_CAN_UPDATE = 0x4;
-	static final int FLAGS_CAN_DELETE = 0x8;
-	static final int FLAGS_SINGLE = 0x10;
+	public NullableDoublePropertyFactory() {
+		super(NullableDouble.class);
+	}
+
+	@Override
+	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
+		SelectColumn columnSelect = formSelectColumn();
+		MappedDoubleProperty property = new MappedDoubleProperty(_field, _nameColumn, columnSelect, _flags);
+		applyCommonDataSource(property);
+		return property;
+	}
+
 }

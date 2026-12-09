@@ -25,7 +25,10 @@ import srojak.core.logic.FlagsIntTest;
 import srojak.numerics.NullableComparable;
 import srojak.numerics.NullableValue;
 import srojak.numerics.nullable.NullableInt;
+import srojak.numerics.nullable.text.NullableIntTextReader;
+import srojak.numerics.nullable.text.NullableTextReaderCommon;
 import srojak.sql.ValueBindingException;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
 import srojak.sql.mapobj.PropertyReceivesIdentityValue;
 import srojak.sql.mapobj.properties.AbstractMappedComparableProperty;
@@ -40,8 +43,9 @@ public final class MappedIntProperty
 		extends AbstractMappedComparableProperty
 		implements PropertyReceivesIdentityValue {
 
-	public MappedIntProperty(Field field, String strColumnName, FlagsIntTest flagsSource) {
-		super(field, strColumnName, flagsSource, Types.INTEGER);
+	public MappedIntProperty(Field field, String strColumnRefName,
+			SelectColumn columnSelect, FlagsIntTest flagsSource) {
+		super(field, strColumnRefName, columnSelect, flagsSource, Types.INTEGER);
 	}
 
 	@Override
@@ -52,7 +56,7 @@ public final class MappedIntProperty
 	@Override
 	protected NullableValue readFrom(ResultSet rset)
 			throws SQLException {
-		int value = rset.getInt(_nameColumn);
+		int value = rset.getInt(_refColumn);
 		if (rset.wasNull()) {
 			return NullableInt.fromNull();
 		} else {
@@ -65,7 +69,7 @@ public final class MappedIntProperty
 			throws ValueBindingException {
 		NullableInt nble = getFieldValueAs(instance, NullableInt.class);
 		checkNullState(nble);
-		return new NullableIntValueBinding(_nameColumn, nble);
+		return new NullableIntValueBinding(_refColumn, nble);
 	}
 
 	@Override
@@ -73,5 +77,10 @@ public final class MappedIntProperty
 			throws SQLException {
 		NullableInt nble = NullableInt.from(rset.getInt(1));
 		setFieldValue(instance, nble);
+	}
+
+	@Override
+	protected NullableTextReaderCommon createTextReader() {
+		return new NullableIntTextReader();
 	}
 }

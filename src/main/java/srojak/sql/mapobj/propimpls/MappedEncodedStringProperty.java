@@ -26,6 +26,7 @@ import srojak.core.logic.FlagsIntTest;
 import srojak.numerics.NullableValue;
 import srojak.sql.NullableCollatedString;
 import srojak.sql.ValueBindingException;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
 import srojak.sql.mapobj.properties.AbstractMappedTextProperty;
 import srojak.sql.valbind.JdbcValueBinding;
@@ -46,16 +47,17 @@ public class MappedEncodedStringProperty
 	 * @param maxLength
 	 * @param collation
 	 */
-	public MappedEncodedStringProperty(Field field, String strColumnName, FlagsIntTest flagsSource, int sqlType,
-			short maxLength, Collation collation) {
-		super(field, strColumnName, flagsSource, sqlType, maxLength, collation);
+	public MappedEncodedStringProperty(Field field, String strColumnRefName,
+			SelectColumn columnSelect, FlagsIntTest flagsSource, int sqlType,
+			Collation collation) {
+		super(field, strColumnRefName, columnSelect, flagsSource, sqlType, collation);
 	}
 
 	@Override
 	protected NullableValue readFrom(ResultSet rset) 
 			throws SQLException {
 		Charset cset = _collation.getCharset();
-		byte[] bytes = rset.getBytes(_nameColumn);
+		byte[] bytes = rset.getBytes(_refColumn);
 		if (rset.wasNull()) {
 			return NullableCollatedString.fromNull(_collation);
 		} else {
@@ -72,6 +74,6 @@ public class MappedEncodedStringProperty
 			throws ValueBindingException {
 		NullableCollatedString nble = getFieldValueAs(instance, NullableCollatedString.class);
 		checkNullState(nble);
-		return new NullableCollatedEncodedStringBinding(_nameColumn, _sqlType, nble, _maxLength);
+		return new NullableCollatedEncodedStringBinding(_refColumn, _sqlType, nble, _maxLength);
 	}
 }

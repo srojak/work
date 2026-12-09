@@ -18,6 +18,7 @@ package srojak.sql.mapobj.factories;
 
 import srojak.core.keys.ClassKey;
 import srojak.numerics.nullable.NullableLong;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.propimpls.MappedLongProperty;
@@ -27,7 +28,7 @@ import srojak.sql.mapobj.propimpls.MappedLongProperty;
  *
  */
 public final class NullableLongPropertyFactory
-		extends AbstractScalarPropertyFactory {
+		extends AbstractDSScalarPropertyFactory {
 
 	public NullableLongPropertyFactory() {
 		super(NullableLong.class);
@@ -35,7 +36,8 @@ public final class NullableLongPropertyFactory
 
 	@Override
 	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
-		MappedLongProperty property = new MappedLongProperty(_field, _nameColumn, _flags);
+		SelectColumn columnSelect = formSelectColumn();
+		MappedLongProperty property = new MappedLongProperty(_field, _nameColumn, columnSelect, _flags);
 		applyCommonDataSource(property);
 		return property;
 	}

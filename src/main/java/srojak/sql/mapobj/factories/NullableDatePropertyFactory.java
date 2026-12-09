@@ -18,6 +18,7 @@ package srojak.sql.mapobj.factories;
 
 import srojak.core.keys.ClassKey;
 import srojak.numerics.nullable.NullableDate;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.propimpls.MappedDateProperty;
@@ -27,7 +28,7 @@ import srojak.sql.mapobj.propimpls.MappedDateProperty;
  *
  */
 public final class NullableDatePropertyFactory 
-		extends AbstractScalarPropertyFactory {
+		extends AbstractDSTemporalPropertyFactory {
 
 	public NullableDatePropertyFactory() {
 		super(NullableDate.class);
@@ -35,7 +36,8 @@ public final class NullableDatePropertyFactory
 
 	@Override
 	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
-		MappedDateProperty property = new MappedDateProperty(_field, _nameColumn, _flags);
+		SelectColumn columnSelect = formSelectColumn();
+		MappedDateProperty property = new MappedDateProperty(_field, _nameColumn, columnSelect, _flags);
 		applyCommonDataSource(property);
 		return property;
 	}

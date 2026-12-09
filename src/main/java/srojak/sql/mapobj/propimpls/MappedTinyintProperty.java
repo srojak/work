@@ -25,7 +25,10 @@ import srojak.core.logic.FlagsIntTest;
 import srojak.numerics.NullableComparable;
 import srojak.numerics.NullableValue;
 import srojak.numerics.nullable.NullableTinyint;
+import srojak.numerics.nullable.text.NullableTextReaderCommon;
+import srojak.numerics.nullable.text.NullableTinyintTextReader;
 import srojak.sql.ValueBindingException;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
 import srojak.sql.mapobj.PropertyReceivesIdentityValue;
 import srojak.sql.mapobj.properties.AbstractMappedComparableProperty;
@@ -45,8 +48,9 @@ public final class MappedTinyintProperty
 	 * @param strColumnName
 	 * @param flagsSource
 	 */
-	public MappedTinyintProperty(Field field, String strColumnName, FlagsIntTest flagsSource) {
-		super(field, strColumnName, flagsSource, Types.TINYINT);
+	public MappedTinyintProperty(Field field, String strColumnRefName,
+			SelectColumn columnSelect, FlagsIntTest flagsSource) {
+		super(field, strColumnRefName, columnSelect, flagsSource, Types.TINYINT);
 	}
 
 	@Override
@@ -56,7 +60,7 @@ public final class MappedTinyintProperty
 
 	@Override
 	protected NullableValue readFrom(ResultSet rset) throws SQLException {
-		byte nValue = rset.getByte(_nameColumn);
+		byte nValue = rset.getByte(_refColumn);
 		if (rset.wasNull()) {
 			return NullableTinyint.fromNull();
 		} else {
@@ -69,7 +73,7 @@ public final class MappedTinyintProperty
 			throws ValueBindingException {
 		NullableTinyint nble = getFieldValueAs(instance, NullableTinyint.class);
 		checkNullState(nble);
-		return new NullableTinyintValueBinding(_nameColumn, nble);
+		return new NullableTinyintValueBinding(_refColumn, nble);
 	}
 
 	@Override
@@ -77,6 +81,11 @@ public final class MappedTinyintProperty
 			throws SQLException {
 		NullableTinyint nble = NullableTinyint.from(rset.getByte(1));
 		setFieldValue(instance, nble);
+	}
+
+	@Override
+	protected NullableTextReaderCommon createTextReader() {
+		return new NullableTinyintTextReader();
 	}
 
 }

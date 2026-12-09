@@ -17,20 +17,27 @@
 package srojak.sql.mapobj.factories;
 
 import java.util.Objects;
+import java.util.Optional;
 
 import srojak.core.keys.ClassKey;
 import srojak.core.logic.FlagsInt;
 import srojak.core.logic.FlagsIntTest;
 import srojak.core.logic.FlagsShort;
 import srojak.core.logic.FlagsShortTest;
+import srojak.sql.elements.FullyQualifiedColumnName;
+import srojak.sql.elements.SelectColumn;
+import srojak.sql.elements.SourceColumnExpr;
+import srojak.sql.elements.SourceColumnName;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.annots.ColumnCalculation;
 import srojak.sql.mapobj.annots.ColumnSource;
 import srojak.sql.mapobj.annots.ColumnTimeZone;
 import srojak.sql.mapobj.annots.KeyColumn;
+import srojak.sql.mapobj.annots.ParseFormat;
 import srojak.sql.mapobj.properties.AbstractMappedObjectDataSourceProperty;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.propext.MappedObjectDataSourcePropertyFactory;
+import srojak.sql.names.SQLNamePart;
 
 /**
  * @author Stephen
@@ -43,7 +50,9 @@ public abstract class AbstractDataSourcePropertyFactory
 	private final FlagsShort _flagsDefine;
 	protected final FlagsInt _flags;
 	protected String _nameColumn;
+	protected String _aliasSource;
 	protected String _calc;
+	protected SQLNamePart _aliasColumn;
 	private int _keyOrdinal;
 	
 	protected AbstractDataSourcePropertyFactory(Class<?> classToMatch) {
@@ -54,6 +63,8 @@ public abstract class AbstractDataSourcePropertyFactory
 		_flagsDefine = new FlagsShort();
 		_flags = new FlagsInt();
 		_nameColumn = null;
+		_aliasSource = null;
+		_aliasColumn = null;
 		_calc = null;
 	}
 
@@ -105,9 +116,6 @@ public abstract class AbstractDataSourcePropertyFactory
 		if (_flags.test(FLAGS_IS_IN_KEY)) {
 			property.setKey(_keyOrdinal);
 		}
-		if (_calc != null) {
-			property.setCalculationText(_calc);
-		}
 	}
 
 	@Override
@@ -133,6 +141,37 @@ public abstract class AbstractDataSourcePropertyFactory
 		StringBuilder sb = new StringBuilder("@ColumnTimeZone is not applicable to column of type ");
 		sb.append(forClass().toShortString());
 		throw new MappedObjectException(keyForObject, sb.toString());
+	}
+	
+	@Override
+	public void apply(ClassKey keyForObject, ParseFormat annotFormat) throws MappedObjectException {
+		StringBuilder sb = new StringBuilder("@ParseFormat is not applicable to column of type ");
+		sb.append(forClass().toShortString());
+		throw new MappedObjectException(keyForObject, sb.toString());
+	}
+
+	protected SelectColumn formSelectColumn()
+			throws MappedObjectException {
+		// the factory is responsible for assembling the fully qualified column name
+		FullyQualifiedColumnName fqColumn = null;
+		SQLNamePart nmAlias = _aliasColumn;
+		if (_calc == null) {
+			SQLNamePart nmColumn = new SQLNamePart(_nameColumn);
+			if (_aliasSource == null) {
+				fqColumn = new SourceColumnName(nmColumn);
+			} else {
+				fqColumn = new SourceColumnName(nmColumn, _aliasSource);
+			}
+		} else {
+			fqColumn = new SourceColumnExpr(_calc);
+			// the referenced column name becomes the alias
+			nmAlias = new SQLNamePart(_nameColumn);
+		}
+		if (nmAlias == null) {
+			return new SelectColumn(fqColumn);
+		} else {
+			return new SelectColumn(fqColumn, nmAlias);
+		}
 	}
 
 	@Override

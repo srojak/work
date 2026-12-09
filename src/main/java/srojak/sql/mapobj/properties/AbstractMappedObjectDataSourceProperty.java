@@ -26,7 +26,7 @@ import srojak.core.logic.FlagsInt;
 import srojak.core.logic.FlagsIntTest;
 import srojak.numerics.NullableValue;
 import srojak.sql.ValueBindingException;
-import srojak.sql.mapobj.AbstractMappedObject;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.InvalidMappedObjectException;
 import srojak.sql.mapobj.MappedObject;
 import srojak.sql.mapobj.MappedObjectProofing;
@@ -39,21 +39,26 @@ public abstract class AbstractMappedObjectDataSourceProperty
 		extends AbstractMappedObjectProperty
 		implements MappedObjectDataSourceProperty {
 	protected final FlagsInt _flags;
-	protected final String _nameColumn;
+	protected final String _refColumn;
 	protected final int _sqlType;
+	protected final SelectColumn _columnSelect;
 	protected int _keyOrdinal;
-	protected String _calc;
 	
-	protected AbstractMappedObjectDataSourceProperty(Field field, String strColumnName, FlagsIntTest flagsSource, int sqlType) {
+	protected AbstractMappedObjectDataSourceProperty(Field field, String strColumnRefName,
+			SelectColumn columnSelect, FlagsIntTest flagsSource, int sqlType) {
 		super(field);
-		Objects.requireNonNull(strColumnName, "strColumnName");
+		Objects.requireNonNull(strColumnRefName, "strColumnRefName");
+		if (strColumnRefName.isBlank()) {
+			throw new IllegalArgumentException("strColumnRefName is blank");
+		}
+		Objects.requireNonNull(columnSelect, "columnSelect");
 		Objects.requireNonNull(flagsSource, "flagsSource");
 		_flags = new FlagsInt();
 		_flags.copyFrom(flagsSource);
-		_nameColumn = strColumnName;
+		_refColumn = strColumnRefName;
+		_columnSelect = columnSelect;
 		_sqlType = sqlType;
 		_keyOrdinal = 0;
-		_calc = null;
 	}
 	
 	@Override
@@ -65,20 +70,20 @@ public abstract class AbstractMappedObjectDataSourceProperty
 		_flags.set(FLAGS_IS_IN_KEY);
 		_keyOrdinal = ordinal;
 	}
-	
-	public void setCalculationText(String strCalc) {
-		Objects.requireNonNull(strCalc, "strCalc");
-		_calc = strCalc;
-	}
 
 	@Override
 	public String columnName() {
-		return _nameColumn;
+		return _refColumn;
 	}
 
 	@Override
 	public boolean columnNameEquals(String strName) {
-		return _nameColumn.equalsIgnoreCase(strName);
+		return _refColumn.equalsIgnoreCase(strName);
+	}
+
+	@Override
+	public SelectColumn getSelectColumn() {
+		return _columnSelect;
 	}
 
 	@Override
@@ -112,18 +117,13 @@ public abstract class AbstractMappedObjectDataSourceProperty
 	}
 
 	@Override
-	public boolean hasCalulation() {
-		return _calc != null;
+	public boolean doNotInsert() {
+		return _flags.test(FLAGS_NO_INSERT);
 	}
 
 	@Override
 	public String getSqlText() {
-		// TODO: handle spaces in the column name
-		if (_calc == null) {
-			return _nameColumn;
-		} else {
-			return _calc + " AS " + _nameColumn;
-		}
+		return _columnSelect.getQueryText();
 	}
 
 	@Override
@@ -169,9 +169,12 @@ public abstract class AbstractMappedObjectDataSourceProperty
 	}
 	
 	protected void checkNullState(NullableValue nble) {
+		if (nble == null) {
+			throw new NullPointerException(fieldName() + " property is reference-null");
+		}
 		if (!isNullable()) {
 			if (nble.isNull()) {
-				throw new ValueBindingException(fieldName(), "value is null for non-null column");
+				throw new ValueBindingException(fieldName(), "value is null for non-null column " + _refColumn);
 			}
 		}
 	}

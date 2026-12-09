@@ -20,23 +20,38 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Comparator;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import srojak.collate.Collation;
+import srojak.core.collections.OrderedList;
 import srojak.core.excepts.InitializationRuntimeException;
+import srojak.core.excepts.InvalidOperationException;
 import srojak.core.field.SetOnce;
 import srojak.core.keys.ClassKey;
-import srojak.core.observe.CoreObservers;
 import srojak.core.observe.ObservedActivity;
 import srojak.core.observe.activity.VerbObjectActivity;
+import srojak.core.tools.ArrayMethods;
+import srojak.mantle.collections.NamedTokenMap;
 import srojak.numerics.NullableComparable;
+import srojak.numerics.nullable.text.NamedNullableTextReader;
 import srojak.sql.DatabaseAction;
-import srojak.sql.SQLCommon;
 import srojak.sql.mapobj.factories.MapObjPropertyFactoryStore;
+import srojak.sql.mapobj.impl.MappedObjectCombinedSourcePair;
+import srojak.sql.mapobj.impl.MappedObjectParseList;
 import srojak.sql.mapobj.impl.MappedObjectStore;
 import srojak.sql.mapobj.impl.ObjectMappingCarrier;
+import srojak.sql.mapobj.parse.MappedObjectParseDescriptor;
+import srojak.sql.mapobj.parse.ParseOptions;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.properties.MappedObjectTextProperty;
+import srojak.sql.mapobj.sources.MappedObjectCombinedSource;
+import srojak.sql.mapobj.sources.MappedObjectDataSource;
+import srojak.sql.mapobj.sources.MappedObjectQueryDataSource;
+import srojak.sql.mapobj.sources.MappedObjectSingleTableSource;
+import srojak.sql.mapobj.sources.ObjectDatabaseSource;
 
 /**
  * @author Stephen
@@ -48,12 +63,14 @@ public final class MappedObjectFactorySite<M extends MappedObjectTyped<M>>
 	private final ObservedActivity _activityCreate;
 	private final SetOnce<ObjectMapping> _mapObj;
 
-	public MappedObjectFactorySite(Class<M> classObj) {
+	MappedObjectFactorySite(Class<M> classObj) {
 		Objects.requireNonNull(classObj, "classObj");
+		if (!MapObjPropertyFactoryStore.isReady()) {
+			throw new InitializationRuntimeException(MapObjPropertyFactoryStore.class, "is not ready for use");
+		}
 		_keyClass = new ClassKey(classObj, false);
 		_activityCreate = new VerbObjectActivity("create mapped object", _keyClass.toShortString());
 		_mapObj = new SetOnce<ObjectMapping>(SetOnce.DEFAULT);
-		MapObjPropertyFactoryStore.initialize();
 	}
 	
 	@Override
@@ -93,6 +110,11 @@ public final class MappedObjectFactorySite<M extends MappedObjectTyped<M>>
 	}
 	
 	@Override
+	public ObjectMapping getMappingForObject() {
+		return _mapObj.get();
+	}
+
+	@Override
 	public Collation getCollationForColumn(String strColumn) {
 		Objects.requireNonNull(strColumn, "strColumn");
 		verifyState();
@@ -117,32 +139,27 @@ public final class MappedObjectFactorySite<M extends MappedObjectTyped<M>>
 	}
 	
 	@Override
-	public ResultSet executeReadQuery(Statement stmt) 
-			throws SQLException {
-		Objects.requireNonNull(stmt, "stmt");
+	public ObjectDatabaseSource getDatabaseSource() {
 		verifyState();
-		ObjectMapping mapping = _mapObj.get();
-		// TODO: this is the place to make changes
-		MappedObjectDataSource source = mapping.objDataSource();
-		String strQueryText = source.stmtRead(mapping);
-		if (MappedObjectProofing.logGeneratedSQL()) {
-			CoreObservers.OBS_LOG.recordNoLocation(MappedObjectProofing.logGeneratedSQLAtLevel(), "query: " + strQueryText);
-		}
-		return stmt.executeQuery(strQueryText);
+		return  _mapObj.get().getDatabaseSource();
 	}
-	
+
 	@Override
-	public ResultSet executeReadQuery(Statement stmt, MappedObjectDataSource sourceData)
-			throws SQLException {
-		Objects.requireNonNull(stmt, "stmt");
-		Objects.requireNonNull(sourceData, "sourceData");
+	public MappedObjectCombinedSource<M> getCombinedSource() {
 		verifyState();
-		ObjectMapping mapping = _mapObj.get();
-		String strQueryText = sourceData.stmtRead(mapping);
-		if (MappedObjectProofing.logGeneratedSQL()) {
-			CoreObservers.OBS_LOG.recordNoLocation(MappedObjectProofing.logGeneratedSQLAtLevel(), "query: " + strQueryText);
-		}
-		return stmt.executeQuery(strQueryText);
+		return new MappedObjectCombinedSourcePair<M>(this, _mapObj.get().getDatabaseSource());
+	}
+
+	@Override
+	public MappedObjectCombinedSource<M> getCombinedSourceUsing(MappedObjectSingleTableSource sourceData) {
+		verifyState();
+		return new MappedObjectCombinedSourcePair<M>(this, _mapObj.get().getDatabaseSourceUsing(sourceData));
+	}
+
+	@Override
+	public MappedObjectCombinedSource<M> getCombinedSourceUsing(MappedObjectQueryDataSource sourceData) {
+		verifyState();
+		return new MappedObjectCombinedSourcePair<M>(this, _mapObj.get().getDatabaseSourceUsing(sourceData));
 	}
 	
 	@Override
@@ -162,6 +179,68 @@ public final class MappedObjectFactorySite<M extends MappedObjectTyped<M>>
 		M obj = mapping.createInstance();
 		mapping.populateFrom(rset, obj);
 		obj.afterDatabaseAction(DatabaseAction.QUERY);
+		return obj;
+	}
+	
+	@Override
+	public MappedObjectParseDescriptor createParser(List<NamedNullableTextReader> listOverrides,
+			ParseOptions... options) {
+		Objects.requireNonNull(listOverrides, "listOverrides");
+		Objects.requireNonNull(options, "options");
+		verifyState();
+		ObjectMapping mapping = _mapObj.get();
+		List<NamedNullableTextReader> listWork = new LinkedList<NamedNullableTextReader>();
+		mapping.propertiesForDataSources().forEach(p -> {
+			Optional<NamedNullableTextReader> optOverride
+				= listOverrides.stream().filter(e -> e.isNameEqual(p.columnName())).findFirst();
+			if (optOverride.isPresent()) {
+				listWork.add(optOverride.get());
+			} else {
+				boolean bSkip = false;
+				if (p.isIdentity()) {
+					if (ArrayMethods.isTrueForAny(options, e -> e.equals(ParseOptions.INCLUDE_IDENTITY))) {
+						bSkip = true;
+					}
+				} else if (p.isReadOnly()) {
+					if (ArrayMethods.isTrueForAny(options, e -> e.equals(ParseOptions.INCLUDE_READONLY))) {
+						bSkip = true;
+					}
+				}
+				if (!p.canCreateTextReader()) {
+					// don't know how to parse that
+					bSkip = true;
+				}
+				if (!bSkip) {
+					listWork.add(p.createNamedTextReader());
+				}
+			}			
+		});
+		if (listWork.isEmpty()) {
+			throw new InvalidOperationException("createParser", "no eligible columns");
+		}
+		return new MappedObjectParseList(mapping.mappedObjectClass(), true, listWork);
+	}
+
+	@Override
+	public M createInstanceAndPopulateFrom(MappedObjectParseDescriptor parsers, 
+			OrderedList<String> listTokens) {
+		Objects.requireNonNull(parsers, "parsers");
+		Objects.requireNonNull(listTokens, "listTokens");
+		verifyState();
+		ObjectMapping mapping = _mapObj.get();
+		M obj = mapping.createInstance();
+		mapping.populateFrom(parsers, obj, listTokens);
+		return obj;
+	}
+
+	@Override
+	public M createInstanceAndPopulateFrom(MappedObjectParseDescriptor parsers, NamedTokenMap mapTokens) {
+		Objects.requireNonNull(parsers, "parsers");
+		Objects.requireNonNull(mapTokens, "mapTokens");
+		verifyState();
+		ObjectMapping mapping = _mapObj.get();
+		M obj = mapping.createInstance();
+		mapping.populateFrom(parsers, obj, mapTokens);
 		return obj;
 	}
 }

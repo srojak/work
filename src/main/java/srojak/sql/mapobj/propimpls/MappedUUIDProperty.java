@@ -25,7 +25,10 @@ import srojak.core.logic.FlagsIntTest;
 import srojak.numerics.NullableComparable;
 import srojak.numerics.NullableValue;
 import srojak.numerics.nullable.NullableUUID;
+import srojak.numerics.nullable.text.NullableTextReaderCommon;
+import srojak.numerics.nullable.text.NullableUUIDTextReader;
 import srojak.sql.ValueBindingException;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
 import srojak.sql.mapobj.properties.AbstractMappedComparableProperty;
 import srojak.sql.valbind.JdbcValueBinding;
@@ -43,16 +46,16 @@ public class MappedUUIDProperty
 	 * @param strColumnName
 	 * @param flagsSource
 	 */
-	public MappedUUIDProperty(Field field, String strColumnName, FlagsIntTest flagsSource) {
-		super(field, strColumnName, flagsSource, Types.OTHER);
-		// TODO Auto-generated constructor stub
+	public MappedUUIDProperty(Field field, String strColumnRefName,
+			SelectColumn columnSelect, FlagsIntTest flagsSource) {
+		super(field, strColumnRefName, columnSelect, flagsSource, Types.OTHER);
 	}
 
 	@Override
 	public JdbcValueBinding bind(MappedObject instance) throws ValueBindingException {
 		NullableUUID nble = getFieldValueAs(instance, NullableUUID.class);
 		checkNullState(nble);
-		return new NullableUUIDValueBinding(_nameColumn, nble);
+		return new NullableUUIDValueBinding(_refColumn, nble);
 	}
 
 	@Override
@@ -62,12 +65,17 @@ public class MappedUUIDProperty
 
 	@Override
 	protected NullableValue readFrom(ResultSet rset) throws SQLException {
-		byte[] bytes = rset.getBytes(_nameColumn);
+		byte[] bytes = rset.getBytes(_refColumn);
 		if (rset.wasNull()) {
 			return NullableUUID.fromNull();
 		} else {
 			return NullableUUID.fromGuidBytes(bytes);
 		}
+	}
+
+	@Override
+	protected NullableTextReaderCommon createTextReader() {
+		return new NullableUUIDTextReader();
 	}
 
 }

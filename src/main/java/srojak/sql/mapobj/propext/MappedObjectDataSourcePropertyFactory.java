@@ -24,6 +24,7 @@ import srojak.sql.mapobj.annots.ColumnCalculation;
 import srojak.sql.mapobj.annots.ColumnSource;
 import srojak.sql.mapobj.annots.ColumnTimeZone;
 import srojak.sql.mapobj.annots.KeyColumn;
+import srojak.sql.mapobj.annots.ParseFormat;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.properties.MappedObjectDataSourcePropertyFlags;
 
@@ -47,6 +48,8 @@ public interface MappedObjectDataSourcePropertyFactory
 	void apply(ClassKey keyForObject, ColumnCalculation annotCalc)
 			throws MappedObjectException;
 	void apply(ClassKey keyForObject, ColumnTimeZone annotZone) 
+			throws MappedObjectException;
+	void apply(ClassKey keyForObject, ParseFormat annotFormat)
 			throws MappedObjectException;
 	MappedObjectDataSourceProperty create(ClassKey keyForObject) 
 			throws MappedObjectException;

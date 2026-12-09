@@ -35,7 +35,6 @@ public class InvalidMappedObjectException
 	 */
 	public InvalidMappedObjectException(Class<?> classReferenced) {
 		super(classReferenced);
-		// TODO Auto-generated constructor stub
 	}
 
 	/**
@@ -44,7 +43,6 @@ public class InvalidMappedObjectException
 	 */
 	public InvalidMappedObjectException(Class<?> classReferenced, String message) {
 		super(classReferenced, message);
-		// TODO Auto-generated constructor stub
 	}
 
 	/**
@@ -53,7 +51,6 @@ public class InvalidMappedObjectException
 	 */
 	public InvalidMappedObjectException(Class<?> classReferenced, Throwable cause) {
 		super(classReferenced, cause);
-		// TODO Auto-generated constructor stub
 	}
 
 	/**
@@ -63,7 +60,6 @@ public class InvalidMappedObjectException
 	 */
 	public InvalidMappedObjectException(Class<?> classReferenced, String message, Throwable cause) {
 		super(classReferenced, message, cause);
-		// TODO Auto-generated constructor stub
 	}
 
 	/**
@@ -76,7 +72,6 @@ public class InvalidMappedObjectException
 	public InvalidMappedObjectException(Class<?> classReferenced, String message, Throwable cause,
 			boolean enableSuppression, boolean writableStackTrace) {
 		super(classReferenced, message, cause, enableSuppression, writableStackTrace);
-		// TODO Auto-generated constructor stub
 	}
 
 }

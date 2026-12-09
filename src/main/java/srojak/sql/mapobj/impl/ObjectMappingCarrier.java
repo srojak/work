@@ -20,7 +20,6 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -31,6 +30,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import srojak.core.collections.OrderedList;
 import srojak.core.data.DataErrorSeverity;
 import srojak.core.excepts.KeyNotFoundException;
 import srojak.core.keys.ClassKey;
@@ -45,18 +45,27 @@ import srojak.debug.DebugAccessConsFlags;
 import srojak.debug.DebugNexus;
 import srojak.debug.DebugSwitch;
 import srojak.debug.DebugSwitchTool;
+import srojak.mantle.collections.NamedTokenMap;
+import srojak.numerics.nullable.text.NamedNullableTextReader;
 import srojak.sql.DatabaseAction;
+import srojak.sql.InvalidSQLOperationException;
 import srojak.sql.ValueBindingException;
-import srojak.sql.mapobj.AbstractMappedObject;
+import srojak.sql.mapobj.InvalidMappedObjectException;
 import srojak.sql.mapobj.MappedObject;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.MappedObjectProofing;
-import srojak.sql.mapobj.MappedObjectDataSource;
 import srojak.sql.mapobj.ObjectMapping;
 import srojak.sql.mapobj.ObjectMappingIssue;
+import srojak.sql.mapobj.parse.MappedObjectParseDescriptor;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.properties.MappedObjectRelatedProperty;
 import srojak.sql.mapobj.sources.AbstractMappedObjectDataSource;
+import srojak.sql.mapobj.sources.MappedObjectDataSource;
+import srojak.sql.mapobj.sources.ObjectDatabaseSource;
+import srojak.sql.mapobj.sources.ObjectDatabaseSourceQueryOnly;
+import srojak.sql.mapobj.sources.ObjectDatabaseSourceSingleTable;
+import srojak.sql.mapobj.sources.MappedObjectQueryDataSource;
+import srojak.sql.mapobj.sources.MappedObjectSingleTableSource;
 import srojak.sql.valbind.JdbcValueBinding;
 
 /**
@@ -138,6 +147,40 @@ public class ObjectMappingCarrier
 		return _properties.propertiesforColumns();
 	}
 	
+	@Override
+	public ObjectDatabaseSource getDatabaseSource() {
+		if (_objSource instanceof MappedObjectSingleTableSource sts) {
+			return new ObjectDatabaseSourceSingleTable(this, sts);
+		} else if (_objSource instanceof MappedObjectQueryDataSource qds) {
+			return new ObjectDatabaseSourceQueryOnly(this, qds);
+		} else {
+			throw new InvalidSQLOperationException(_classMapped.getSimpleName(),
+					"does not support database operations directly");
+		}
+	}
+
+	@Override
+	public ObjectDatabaseSource getDatabaseSourceUsing(MappedObjectSingleTableSource sourceData) {
+		Objects.requireNonNull(sourceData, "sourceData");
+		if (_objSource instanceof MappedObjectSingleTableSource) {
+			return new ObjectDatabaseSourceSingleTable(this, sourceData);
+		} else {
+			throw new InvalidSQLOperationException(_classMapped.getSimpleName(),
+					"data source cannot be subsituted");
+		}
+	}
+
+	@Override
+	public ObjectDatabaseSource getDatabaseSourceUsing(MappedObjectQueryDataSource sourceData) {
+		Objects.requireNonNull(sourceData, "sourceData");
+		if (_objSource instanceof MappedObjectQueryDataSource) {
+			return new ObjectDatabaseSourceQueryOnly(this, sourceData);
+		} else {
+			throw new InvalidSQLOperationException(_classMapped.getSimpleName(),
+					"data source cannot be subsituted");
+		}
+	}
+
 	void applyFlag(boolean bState, int mask) {
 		_flags.apply(bState, mask);
 	}
@@ -156,22 +199,25 @@ public class ObjectMappingCarrier
 		countErrors.increment();
 	}
 	
-	private Object createInstance(Constructor<?> constructor) 
-			throws MappedObjectException {
+	private Object createInstance(Constructor<?> constructor) {
 		try {
 			return constructor.newInstance(this);
 		} catch (InstantiationException exc) {
 			_swDebugClass.recordThrowable(ObsLevel.ERROR, getProcessActivity(), exc, false);
-			throw new MappedObjectException(_classMapped, "constructor instantiation", exc);
+			throw new InvalidMappedObjectException(_classMapped.getReferencedClass(), 
+					"constructor instantiation", exc);
 		} catch (IllegalAccessException exc) {
 			_swDebugClass.recordThrowable(ObsLevel.ERROR, getProcessActivity(), exc, false);
-			throw new MappedObjectException(_classMapped, "constructor access", exc);
+			throw new InvalidMappedObjectException(_classMapped.getReferencedClass(), 
+					"constructor access", exc);
 		} catch (IllegalArgumentException exc) {
 			_swDebugClass.recordThrowable(ObsLevel.ERROR, getProcessActivity(), exc, false);
-			throw new MappedObjectException(_classMapped, "constructor argument", exc);
+			throw new InvalidMappedObjectException(_classMapped.getReferencedClass(), 
+					"constructor argument", exc);
 		} catch (InvocationTargetException exc) {
 			_swDebugClass.recordThrowable(ObsLevel.ERROR, getProcessActivity(), exc, false);
-			throw new MappedObjectException(_classMapped, "constructor invocation", exc);
+			throw new InvalidMappedObjectException(_classMapped.getReferencedClass(), 
+					"constructor invocation", exc);
 		}
 	}
 	
@@ -196,6 +242,7 @@ public class ObjectMappingCarrier
 		if (MappedObjectProofing.proveConstructor()) {
 			_flags.set(FLAGS_IS_PROOF_TRIAL);
 			try {
+				@SuppressWarnings("unused")
 				Object obj = createInstance(_constr);
 			} finally {
 				_flags.clear(FLAGS_IS_PROOF_TRIAL);
@@ -204,6 +251,12 @@ public class ObjectMappingCarrier
 		
 		_flags.set(FLAGS_VALID);
 		_objSource.markValid();
+	}
+	
+	private void checkValidity() {
+		if (!isValid()) {
+			throw new InvalidMappedObjectException(_classMapped.getReferencedClass(), "invalid mapping");
+		}
 	}
 
 	@Override
@@ -253,8 +306,7 @@ public class ObjectMappingCarrier
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public <M extends MappedObject> M createInstance() 
-			throws MappedObjectException {
+	public <M extends MappedObject> M createInstance() {
 		return (M) createInstance(_constr);
 	}
 	
@@ -267,12 +319,9 @@ public class ObjectMappingCarrier
 	}
 
 	@Override
-	public <M extends MappedObject> void populateDefaults(M instance)
-			throws MappedObjectException {
+	public <M extends MappedObject> void populateDefaults(M instance) {
 		Objects.requireNonNull(instance, "instance");
-		if (!isValid()) {
-			throw new MappedObjectException(_classMapped, "invalid mapping");
-		}
+		checkValidity();
 		for (MappedObjectDataSourceProperty p : _properties.listOfColumnProperties()) {
 			p.setFieldToDefault(instance);
 		}
@@ -281,18 +330,50 @@ public class ObjectMappingCarrier
 
 	@Override
 	public <M extends MappedObject> void populateFrom(ResultSet rset, M instance) 
-			throws SQLException, MappedObjectException {
+			throws SQLException {
 		Objects.requireNonNull(rset, "rset");
 		Objects.requireNonNull(instance, "instance");
-		if (!isValid()) {
-			throw new MappedObjectException(_classMapped, "invalid mapping");
-		}
+		checkValidity();
 		for (MappedObjectDataSourceProperty p : _properties.listOfColumnProperties()) {
 			p.readIntoProperty(instance, rset);
 		}
 		populateRelatedObjectDefaults(instance);
 	}
-	
+
+	@Override
+	public <M extends MappedObject> void populateFrom(MappedObjectParseDescriptor parsers, M instance,
+			OrderedList<String> listTokens) {
+		Objects.requireNonNull(parsers, "parsers");
+		Objects.requireNonNull(listTokens, "listTokens");
+		List<NamedNullableTextReader> listColumns = parsers.stream().toList();
+		for (int idx = 0; idx < listColumns.size(); idx++) {
+			NamedNullableTextReader nnp = listColumns.get(idx);
+			Optional<MappedObjectDataSourceProperty> opt
+				= _properties.propertiesforColumns().filter(p -> p.columnNameEquals(nnp.getName())).findFirst();
+			MappedObjectDataSourceProperty property = opt.get();
+			String strToken = listTokens.get(idx);
+			property.setFieldValue(instance, nnp.read(strToken));
+		}
+		instance.markReadFromText();
+	}
+
+	@Override
+	public <M extends MappedObject> void populateFrom(MappedObjectParseDescriptor parsers, M instance,
+			NamedTokenMap mapTokens) {
+		Objects.requireNonNull(parsers, "parsers");
+		Objects.requireNonNull(mapTokens, "mapTokens");
+		List<NamedNullableTextReader> listColumns = parsers.stream().toList();
+		for (int idx = 0; idx < listColumns.size(); idx++) {
+			NamedNullableTextReader nnp = listColumns.get(idx);
+			Optional<MappedObjectDataSourceProperty> opt
+				= _properties.propertiesforColumns().filter(p -> p.columnNameEquals(nnp.getName())).findFirst();
+			MappedObjectDataSourceProperty property = opt.get();
+			String strToken = mapTokens.get(nnp.getName());
+			property.setFieldValue(instance, nnp.read(strToken));
+		}
+		instance.markReadFromText();
+	}
+
 	private <M extends MappedObject> JdbcValueBinding bindPropertyValue(M instance, 
 			MappedObjectDataSourceProperty property)
 				throws ValueBindingException {
@@ -301,17 +382,15 @@ public class ObjectMappingCarrier
 
 	@Override
 	public <M extends MappedObject> List<JdbcValueBinding> bindPropertyValues(M instance, DatabaseAction action)
-			throws MappedObjectException, ValueBindingException {
+			throws ValueBindingException {
 		Objects.requireNonNull(instance, "instance");
 		Objects.requireNonNull(action, "action");
-		if (!isValid()) {
-			throw new MappedObjectException(_classMapped, "invalid mapping");
-		}
+		checkValidity();
 		List<MappedObjectDataSourceProperty> listWork = _properties.listOfColumnProperties();
 		List<JdbcValueBinding> listBindings = new ArrayList<JdbcValueBinding>(listWork.size());
 		for (MappedObjectDataSourceProperty p : listWork) {
 			if (action == DatabaseAction.INSERT) {
-				if (p.isIdentity() || p.isReadOnly()) {
+				if (p.isIdentity() || p.isReadOnly() || p.doNotInsert()) {
 					continue;
 				}
 			}
@@ -324,16 +403,14 @@ public class ObjectMappingCarrier
 	@Override
 	public <M extends MappedObject> List<JdbcValueBinding> bindPropertyValues(M instance,
 			Collection<String> columnNames) 
-					throws MappedObjectException, ValueBindingException {
+					throws ValueBindingException {
 		Objects.requireNonNull(instance, "instance");
 		Objects.requireNonNull(columnNames, "columnNames");
 		int nColumns = columnNames.size();
 		if (nColumns == 0) {
 			throw new IllegalArgumentException("columnNames is empty");
 		}
-		if (!isValid()) {
-			throw new MappedObjectException(_classMapped, "invalid mapping");
-		}
+		checkValidity();
 		Map<String, MappedObjectDataSourceProperty> mapColumns
 			= new HashMap<String, MappedObjectDataSourceProperty>();
 		propertiesForDataSources().forEach(p -> mapColumns.put(p.columnName(), p));

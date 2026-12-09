@@ -24,7 +24,7 @@ import srojak.debug.DebugAccessConsFlags;
 import srojak.debug.DebugNexus;
 import srojak.debug.DebugSwitch;
 import srojak.debug.DebugSwitchTool;
-import srojak.sql.mapobj.impl.ObjectMappingCarrier;
+import srojak.sql.DatabaseAction;
 
 /**
  * @author Stephen
@@ -35,7 +35,6 @@ public class MappedObjectProofing {
 	private static boolean _validateAssignments = false;
 	private static boolean _validateFetches = false;
 	private static boolean _proveConstructor = false;
-	private static boolean _logGeneratedSQL = false;
 	private static ObsLevel _levelLogGeneratedSQL = ObsLevel.FINEST;
 		
 	private static final DebugSwitch _swDebugClass;
@@ -72,17 +71,12 @@ public class MappedObjectProofing {
 		_proveConstructor = bState;
 	}
 	
-	public static boolean logGeneratedSQL() {
-		return _logGeneratedSQL;
-	}
-	
 	public static ObsLevel logGeneratedSQLAtLevel() {
 		return _levelLogGeneratedSQL;
 	}
 	
-	public static void setLogGeneratedSQL(boolean bState, ObsLevel level) {
+	public static void setLogGeneratedSQL(ObsLevel level) {
 		ObsLevel.validateEventLevel(level);
-		_logGeneratedSQL = bState;
 		_levelLogGeneratedSQL = level;
 	}
 	
@@ -93,10 +87,13 @@ public class MappedObjectProofing {
 			cb.appendContent("\n  validate assignments: ").appendContent(_validateAssignments);
 			cb.appendContent("\n  validate fetches: ").appendContent(_validateFetches);
 			cb.appendContent("\n  prove constructor: ").appendContent(_proveConstructor);
-			cb.appendContent("\n  log generated SQL: ").appendContent(_logGeneratedSQL);
-			if (_logGeneratedSQL) {
-				cb.appendContent(", at ").appendContent(_levelLogGeneratedSQL);
-			}
+			cb.appendContent("\n  log generated SQL at: ").appendContent(_levelLogGeneratedSQL);
 		});
+	}
+	
+	public static void recordGeneratedSQL(DatabaseAction action, String strStatement) {
+		Objects.requireNonNull(action, "action");
+		Objects.requireNonNull(strStatement, "strStatement");
+		_swDebugSQL.record(_levelLogGeneratedSQL, () -> action.name() + ": " + strStatement);
 	}
 }

@@ -16,30 +16,26 @@
  */
 package srojak.sql.mapobj.factories;
 
-import java.time.DateTimeException;
-import java.time.ZoneId;
-
 import srojak.core.keys.ClassKey;
-import srojak.sql.SQLCommon;
 import srojak.sql.mapobj.MappedObjectException;
-import srojak.sql.mapobj.MappedObjectTimeZonedProperty;
 import srojak.sql.mapobj.annots.ColumnSource;
-import srojak.sql.mapobj.annots.ColumnTimeZone;
+import srojak.sql.mapobj.annots.ParseFormat;
+import srojak.sql.names.SQLNamePart;
 
 /**
  * @author Stephen
  *
  */
-public abstract class AbstractTimeZonedPropertyFactory
+public abstract class AbstractDSTemporalPropertyFactory 
 		extends AbstractDataSourcePropertyFactory {
-	private ZoneId _idZone;
+	private String _formatParse;
 
 	/**
 	 * @param classToMatch
 	 */
-	public AbstractTimeZonedPropertyFactory(Class<?> classToMatch) {
+	public AbstractDSTemporalPropertyFactory(Class<?> classToMatch) {
 		super(classToMatch);
-		_idZone = SQLCommon.getServerZone();
+		_formatParse = null;
 	}
 
 	@Override
@@ -54,18 +50,23 @@ public abstract class AbstractTimeZonedPropertyFactory
 		if (annotColumn.isReadOnly()) {
 			_flags.set(FLAGS_READONLY);
 		}
+		if (annotColumn.noInsert()) {
+			_flags.set(FLAGS_NO_INSERT);
+		}
+		if (!annotColumn.source().isBlank()) {
+			_aliasSource = annotColumn.source();
+		}
+		if (!annotColumn.alias().isBlank()) {
+			_aliasColumn = new SQLNamePart(annotColumn.alias());
+		}
 	}
 
 	@Override
-	public void apply(ClassKey keyForObject, ColumnTimeZone annotZone) throws MappedObjectException {
-		try {
-			_idZone = ZoneId.of(annotZone.value());
-		} catch (DateTimeException exc) {
-			throw new MappedObjectException(keyForObject, "invalid time zone identifier \"" + annotZone.value() + "\"");
-		}
+	public void apply(ClassKey keyForObject, ParseFormat annotFormat) throws MappedObjectException {
+		_formatParse = annotFormat.value();
 	}
 	
-	protected void applyTimeZoneTo(MappedObjectTimeZonedProperty property) {
-		property.setTimeZone(_idZone);
+	protected String parseFormat() {
+		return _formatParse;
 	}
 }

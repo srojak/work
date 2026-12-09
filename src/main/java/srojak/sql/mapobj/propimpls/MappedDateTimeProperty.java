@@ -23,17 +23,22 @@ import java.sql.Types;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 
 import srojak.core.logic.FlagsIntTest;
 import srojak.numerics.NullableComparable;
 import srojak.numerics.NullableValue;
 import srojak.numerics.nullable.NullableDateTime;
+import srojak.numerics.nullable.text.NullableDateTimeTextReader;
+import srojak.numerics.nullable.text.NullableIsoDateTimeTextReader;
+import srojak.numerics.nullable.text.NullableTextReaderCommon;
 import srojak.sql.SQLCommon;
 import srojak.sql.ValueBindingException;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
 import srojak.sql.mapobj.MappedObjectTimeZonedProperty;
-import srojak.sql.mapobj.properties.AbstractMappedComparableProperty;
+import srojak.sql.mapobj.properties.AbstractMappedTemporalProperty;
 import srojak.sql.valbind.JdbcValueBinding;
 import srojak.sql.valbind.NullableDateTimeValueBinding;
 
@@ -42,7 +47,7 @@ import srojak.sql.valbind.NullableDateTimeValueBinding;
  *
  */
 public final class MappedDateTimeProperty
-		extends AbstractMappedComparableProperty
+		extends AbstractMappedTemporalProperty
 		implements MappedObjectTimeZonedProperty {
 	private ZoneId _idZone;
 
@@ -50,8 +55,9 @@ public final class MappedDateTimeProperty
 	 * @param field
 	 * @param strColumnName
 	 */
-	public MappedDateTimeProperty(Field field, String strColumnName, FlagsIntTest flagsSource) {
-		super(field, strColumnName, flagsSource, Types.TIMESTAMP);
+	public MappedDateTimeProperty(Field field, String strColumnRefName,
+			SelectColumn columnSelect, FlagsIntTest flagsSource) {
+		super(field, strColumnRefName, columnSelect, flagsSource, Types.TIMESTAMP);
 		_idZone = SQLCommon.getServerZone();
 	}
 
@@ -74,7 +80,7 @@ public final class MappedDateTimeProperty
 	@Override
 	protected NullableValue readFrom(ResultSet rset)
 			throws SQLException {
-		LocalDateTime dtIn = rset.getObject(_nameColumn, LocalDateTime.class);
+		LocalDateTime dtIn = rset.getObject(_refColumn, LocalDateTime.class);
 		if (rset.wasNull()) {
 			return NullableDateTime.fromNull();
 		} else {
@@ -88,6 +94,16 @@ public final class MappedDateTimeProperty
 			throws ValueBindingException {
 		NullableDateTime nble = getFieldValueAs(instance, NullableDateTime.class);
 		checkNullState(nble);
-		return new NullableDateTimeValueBinding(_nameColumn, nble);
+		return new NullableDateTimeValueBinding(_refColumn, nble);
+	}
+
+	@Override
+	protected NullableTextReaderCommon createTextReader() {
+		final DateTimeFormatter fmt = formatter();
+		if (fmt == null) {
+			return new NullableIsoDateTimeTextReader();
+		} else {
+			return new NullableDateTimeTextReader((lcl, cs) -> fmt.localizedBy(lcl));
+		}
 	}
 }

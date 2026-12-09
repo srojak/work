@@ -24,9 +24,9 @@ import srojak.core.excepts.InvalidOperationException;
 import srojak.core.logic.FlagsInt;
 import srojak.core.logic.FlagsIntTest;
 import srojak.sql.mapobj.InvalidMappedObjectException;
-import srojak.sql.mapobj.MappedObjectDataSource;
-import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.ObjectMapping;
+import srojak.sql.mapobj.annots.SourceDataModification;
+import srojak.sql.mapobj.impl.MappedObjectDataSourceSetup;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 
 /**
@@ -34,7 +34,7 @@ import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
  *
  */
 public abstract class AbstractMappedObjectDataSource
-		implements MappedObjectDataSource {
+		implements MappedObjectDataSourceSetup {
 	protected final FlagsInt _flags;
 
 	protected AbstractMappedObjectDataSource() {
@@ -75,20 +75,32 @@ public abstract class AbstractMappedObjectDataSource
 	public boolean canDelete() {
 		return _flags.test(FLAGS_CAN_DELETE);
 	}
+
+	@Override
+	public int countKeyColumns() {
+		return 0;
+	}
+
+	@Override
+	public <S extends MappedObjectDataSource> S downcast(Class<S> classToReturn) {
+		Objects.requireNonNull(classToReturn, "classToReturn");
+		if (classToReturn.isInstance(this)) {
+			return classToReturn.cast(this);
+		} else {
+			return null;
+		}
+	}
+
+	@Override
+	public void applySourceModification(SourceDataModification annotModif) {
+		// base class method does nothing
+	}
 	
 	protected void validateMapping(ObjectMapping mapping) {
 		Objects.requireNonNull(mapping, "mapping");
 		if (!mapping.isValid()) {
 			throw new InvalidMappedObjectException(mapping.mappedObjectClass().getReferencedClass(), "mapping is not valid");
 		}
-	}
-	
-	@Override
-	public String[] columnNames(ObjectMapping mapping) {
-		validateMapping(mapping);
-		List<MappedObjectDataSourceProperty> list = mapping.propertiesForDataSources().toList();
-		String[] names = mapping.propertiesForDataSources().map(p -> p.columnName()).toArray(n -> new String[n]);
-		return names;
 	}
 
 	@Override
@@ -97,20 +109,5 @@ public abstract class AbstractMappedObjectDataSource
 		StringJoiner joiner = new StringJoiner(", ");
 		mapping.propertiesForDataSources().map(p -> p.getSqlText()).forEach(s -> joiner.add(s));
 		return joiner.toString();
-	}
-
-	@Override
-	public String stmtInsert(ObjectMapping mapping) {
-		throw new InvalidOperationException("Insert", "not defined");
-	}
-
-	@Override
-	public String stmtUpdate(ObjectMapping mapping) {
-		throw new InvalidOperationException("Update", "not defined");
-	}
-
-	@Override
-	public String stmtDelete(ObjectMapping mapping) {
-		throw new InvalidOperationException("Delete", "not defined");
 	}
 }

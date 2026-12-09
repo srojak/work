@@ -18,6 +18,7 @@ package srojak.sql.mapobj.factories;
 
 import srojak.core.keys.ClassKey;
 import srojak.numerics.nullable.NullableDuration;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.propimpls.MappedDurationProperty;
@@ -27,7 +28,7 @@ import srojak.sql.mapobj.propimpls.MappedDurationProperty;
  *
  */
 public class NullableDurationPropertyFactory 
-		extends AbstractScalarPropertyFactory {
+		extends AbstractDSTemporalPropertyFactory {
 
 	public NullableDurationPropertyFactory() {
 		super(NullableDuration.class);
@@ -35,7 +36,8 @@ public class NullableDurationPropertyFactory
 
 	@Override
 	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
-		MappedDurationProperty property = new MappedDurationProperty(_field, _nameColumn, _flags);
+		SelectColumn columnSelect = formSelectColumn();
+		MappedDurationProperty property = new MappedDurationProperty(_field, _nameColumn, columnSelect, _flags);
 		return property;
 	}
 

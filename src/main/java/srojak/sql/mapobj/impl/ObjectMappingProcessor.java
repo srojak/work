@@ -19,6 +19,7 @@ package srojak.sql.mapobj.impl;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.Charset;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -38,6 +39,7 @@ import srojak.collate.names.CollationLongName;
 import srojak.collate.names.CollationLongNameResolver;
 import srojak.core.keys.ClassKey;
 import srojak.core.observe.ObsLevel;
+import srojak.core.observe.ObservedActivity;
 import srojak.core.observe.TraceLevel;
 import srojak.core.specialized.IntegerCounter;
 import srojak.debug.DebugAccessConsFlags;
@@ -51,8 +53,12 @@ import srojak.sql.mapobj.annots.ColumnSource;
 import srojak.sql.mapobj.annots.ColumnTimeZone;
 import srojak.sql.mapobj.annots.KeyColumn;
 import srojak.sql.mapobj.annots.MappedObjectBase;
+import srojak.sql.mapobj.annots.NonQuerySource;
+import srojak.sql.mapobj.annots.ParseFormat;
+import srojak.sql.mapobj.annots.QuerySourceClass;
 import srojak.sql.mapobj.annots.RelatedMappedObject;
 import srojak.sql.mapobj.annots.SingleTableSource;
+import srojak.sql.mapobj.annots.SourceDataModification;
 import srojak.sql.mapobj.annots.TextColumnSource;
 import srojak.sql.mapobj.annots.UseCollation;
 import srojak.sql.mapobj.annots.UseNamedCollation;
@@ -63,6 +69,9 @@ import srojak.sql.mapobj.properties.MappedObjectRelatedProperty;
 import srojak.sql.mapobj.propext.MappedObjectDataSourcePropertyFactory;
 import srojak.sql.mapobj.propext.MappedRelatedObjectPropertyFactory;
 import srojak.sql.mapobj.sources.AbstractMappedObjectDataSource;
+import srojak.sql.mapobj.sources.MappedObjectNonQuerySource;
+import srojak.sql.mapobj.sources.MappedObjectQuerySource;
+import srojak.sql.mapobj.sources.MappedObjectQuerySourceEnvelope;
 import srojak.sql.mapobj.sources.MappedObjectSingleTableSource;
 
 /**
@@ -99,11 +108,24 @@ public class ObjectMappingProcessor {
 		_catlgCollations = CollationCatalog.instance();
 		_resolverCollations = new CollationLongNameResolver();
 	}
+	
+	private Object createInstanceOf(Class<?> classObject) {
+		Constructor<?> constr;
+		try {
+			constr = classObject.getDeclaredConstructor();
+			return constr.newInstance();
+		} catch (InstantiationException | IllegalAccessException | IllegalArgumentException
+				| InvocationTargetException | NoSuchMethodException | SecurityException exc) {
+			_swDebugClass.recordThrowable(ObsLevel.ERROR, ObservedActivity.INIT, exc, false);
+		}
+		return null;
+	}
 
 	public AbstractMappedObjectDataSource getSource() 
 			throws MappedObjectException {
 		IntegerCounter errors = new IntegerCounter();
 		AbstractMappedObjectDataSource sourceMapped = null;
+		SourceDataModification annotModif = null;
 		Annotation[] annots = _classMapped.getAnnotations();
 		for (Annotation annot : annots) {
 			if (annot instanceof SingleTableSource a) {
@@ -112,6 +134,30 @@ public class ObjectMappingProcessor {
 				} else {
 					sourceMapped = new MappedObjectSingleTableSource(a);
 				}
+			} else if (annot instanceof QuerySourceClass a) {
+				if (sourceMapped != null) {
+					_mapping.recordError(errors, "multiple definining annotations");
+				} else {
+					Class<?> classQuery = a.value();
+					if (!MappedObjectQuerySource.class.isAssignableFrom(classQuery)) {
+						_mapping.recordError(errors, classQuery.getName() + "does not implment the MappedObjectQuerySource interface");
+					} else {
+						MappedObjectQuerySource sourceQuery = (MappedObjectQuerySource) createInstanceOf(classQuery);
+						if (sourceQuery == null) {
+							_mapping.recordError(errors, "could not create an instance of " + classQuery.getName());
+						} else {
+							sourceMapped = new MappedObjectQuerySourceEnvelope(sourceQuery);
+						}
+					}
+				}
+			} else if (annot instanceof NonQuerySource a) {
+				if (sourceMapped != null) {
+					_mapping.recordError(errors, "multiple definining annotations");
+				} else {
+					sourceMapped = new MappedObjectNonQuerySource();
+				}
+			} else if (annot instanceof SourceDataModification a) {
+				annotModif = a;
 			}
 		}
 		if (sourceMapped == null) {
@@ -119,6 +165,9 @@ public class ObjectMappingProcessor {
 		}
 		if (errors.value() > 0) {
 			throw new MappedObjectException(_classMapped, "improper source definition");
+		}
+		if (annotModif != null) {
+			sourceMapped.applySourceModification(annotModif);
 		}
 		return sourceMapped;
 	}
@@ -157,6 +206,7 @@ public class ObjectMappingProcessor {
 			KeyColumn kc = field.getAnnotation(KeyColumn.class);
 			ColumnCalculation ccalc = field.getAnnotation(ColumnCalculation.class);
 			ColumnSource cs = field.getAnnotation(ColumnSource.class);
+			ParseFormat pfmt = field.getAnnotation(ParseFormat.class);
 			if (cs != null) {
 				if (setColumns.contains(cs.name())) {
 					_mapping.recordError(errors, "duplicate column name \"" + cs.name() + "\"");
@@ -177,6 +227,9 @@ public class ObjectMappingProcessor {
 				}
 				if (ccalc != null) {
 					factory.apply(_classMapped, ccalc);
+				}
+				if (pfmt != null) {
+					factory.apply(_classMapped, pfmt);
 				}
 				if (factory.isTimeZonedField()) {
 					ColumnTimeZone tzc = field.getAnnotation(ColumnTimeZone.class);

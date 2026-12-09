@@ -20,11 +20,21 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Comparator;
+import java.util.List;
 
 import srojak.collate.Collation;
+import srojak.core.collections.OrderedList;
 import srojak.core.keys.ClassKey;
 import srojak.core.observe.ObservedActivity;
+import srojak.mantle.collections.NamedTokenMap;
 import srojak.numerics.NullableComparable;
+import srojak.numerics.nullable.text.NamedNullableTextReader;
+import srojak.sql.mapobj.parse.MappedObjectParseDescriptor;
+import srojak.sql.mapobj.parse.ParseOptions;
+import srojak.sql.mapobj.sources.MappedObjectCombinedSource;
+import srojak.sql.mapobj.sources.MappedObjectQueryDataSource;
+import srojak.sql.mapobj.sources.MappedObjectSingleTableSource;
+import srojak.sql.mapobj.sources.ObjectDatabaseSource;
 
 /**
  * @author Stephen
@@ -46,17 +56,34 @@ public interface MappedObjectFactory<M extends MappedObjectTyped<M>> {
 
 	Collation getCollationForColumn(String strColumn);
 
-	<P extends NullableComparable<P>> Comparator<P> getComparatorForColumnAs(String strColumn);
-
-	ResultSet executeReadQuery(Statement stmt) 
-			throws SQLException;
-
-	ResultSet executeReadQuery(Statement stmt, MappedObjectDataSource sourceData) 
-			throws SQLException;
+	<P extends NullableComparable<P>> 
+			Comparator<P> getComparatorForColumnAs(String strColumn);
+	
+	ObjectMapping getMappingForObject();
+	
+	ObjectDatabaseSource getDatabaseSource();
+	
+	MappedObjectCombinedSource<M> getCombinedSource();
+	
+	MappedObjectCombinedSource<M> getCombinedSourceUsing(MappedObjectSingleTableSource sourceData);
+	
+	MappedObjectCombinedSource<M> getCombinedSourceUsing(MappedObjectQueryDataSource sourceData);
 
 	M createInstance() throws MappedObjectException;
 
 	M createInstanceAndPopulateFrom(ResultSet rset) 
 			throws MappedObjectException, SQLException;
+	
+	MappedObjectParseDescriptor createParser(List<NamedNullableTextReader> listOverrides,
+				ParseOptions ... options);
 
+	M createInstanceAndPopulateFrom(MappedObjectParseDescriptor parsers,
+				OrderedList<String> listTokens);
+	
+	M createInstanceAndPopulateFrom(MappedObjectParseDescriptor parsers,
+				NamedTokenMap mapTokens);
+	
+	static <M extends MappedObjectTyped<M>> MappedObjectFactory<M> create(Class<M> classObj) {
+		return new MappedObjectFactorySite<M>(classObj);
+	}
 }

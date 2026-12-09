@@ -25,6 +25,7 @@ import srojak.core.logic.FlagsIntTest;
 import srojak.numerics.NullableValue;
 import srojak.numerics.nullable.NullableBoolean;
 import srojak.sql.ValueBindingException;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
 import srojak.sql.mapobj.properties.AbstractMappedObjectDataSourceProperty;
 import srojak.sql.valbind.JdbcValueBinding;
@@ -42,9 +43,9 @@ public final class MappedBooleanProperty
 	 * @param strColumnName
 	 * @param flagsSource
 	 */
-	public MappedBooleanProperty(Field field, String strColumnName, FlagsIntTest flagsSource) {
-		super(field, strColumnName, flagsSource, Types.BIT);
-		// TODO Auto-generated constructor stub
+	public MappedBooleanProperty(Field field, String strColumnRefName,
+			SelectColumn columnSelect, FlagsIntTest flagsSource) {
+		super(field, strColumnRefName, columnSelect, flagsSource, Types.BIT);
 	}
 
 	@Override
@@ -54,7 +55,7 @@ public final class MappedBooleanProperty
 
 	@Override
 	protected NullableValue readFrom(ResultSet rset) throws SQLException {
-		boolean bValue = rset.getBoolean(_nameColumn);
+		boolean bValue = rset.getBoolean(_refColumn);
 		if (rset.wasNull()) {
 			return NullableBoolean.fromNull();
 		} else {
@@ -67,6 +68,6 @@ public final class MappedBooleanProperty
 			throws ValueBindingException {
 		NullableBoolean nble = getFieldValueAs(instance, NullableBoolean.class);
 		checkNullState(nble);
-		return new NullableBooleanValueBinding(_nameColumn, nble);
+		return new NullableBooleanValueBinding(_refColumn, nble);
 	}
 }

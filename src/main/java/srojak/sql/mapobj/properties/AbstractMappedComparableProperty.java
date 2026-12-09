@@ -22,6 +22,9 @@ import java.util.Comparator;
 import srojak.core.logic.FlagsIntTest;
 import srojak.numerics.NullableComparable;
 import srojak.numerics.NullableValue;
+import srojak.numerics.nullable.text.NamedNullableTextReader;
+import srojak.numerics.nullable.text.NullableTextReaderCommon;
+import srojak.sql.elements.SelectColumn;
 
 /**
  * @author Stephen
@@ -36,8 +39,9 @@ public abstract class AbstractMappedComparableProperty
 	 * @param flagsSource
 	 * @param sqlType
 	 */
-	public AbstractMappedComparableProperty(Field field, String strColumnName, FlagsIntTest flagsSource, int sqlType) {
-		super(field, strColumnName, flagsSource, sqlType);
+	public AbstractMappedComparableProperty(Field field, String strColumnRefName,
+			SelectColumn columnSelect, FlagsIntTest flagsSource, int sqlType) {
+		super(field, strColumnRefName, columnSelect, flagsSource, sqlType);
 	}
 	
 	protected abstract NullableComparable<?> createComparableDefault();
@@ -53,4 +57,16 @@ public abstract class AbstractMappedComparableProperty
 		return nble.getComparator();
 	}
 
+	@Override
+	public boolean canCreateTextReader() {
+		// all properties derived from this class should be able to
+		return true;
+	}
+	
+	protected abstract NullableTextReaderCommon createTextReader();
+
+	@Override
+	public NamedNullableTextReader createNamedTextReader() {
+		return NamedNullableTextReader.create(_refColumn, createTextReader());
+	}
 }

@@ -14,18 +14,30 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.sql.mapobj.collections;
+package srojak.sql.mapobj.impl;
 
-import srojak.mantle.collections.NamedObjectList;
-import srojak.sql.mapobj.MappedObjectFactory;
-import srojak.sql.mapobj.MappedObjectTyped;
+import srojak.core.excepts.InitializationCheckedException;
+import srojak.core.modules.AbstractModuleInitServiceProvider;
+import srojak.sql.mapobj.factories.MapObjPropertyFactoryStore;
 
 /**
  * @author Stephen
  *
  */
-public interface NamedMappedObjectFactoryList<M extends MappedObjectTyped<M>> 
-		extends NamedObjectList<M> {
+public class MapObjInitServiceProvider
+		extends AbstractModuleInitServiceProvider {
 
-	MappedObjectFactory<M> factory();
+	/**
+	 * 
+	 */
+	public MapObjInitServiceProvider() {
+		super();
+	}
+
+	@Override
+	protected void init() throws InitializationCheckedException {
+		MapObjPropertyFactoryStore.initialize();
+
+	}
+
 }

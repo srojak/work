@@ -21,14 +21,19 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 
 import srojak.core.logic.FlagsIntTest;
 import srojak.numerics.NullableComparable;
 import srojak.numerics.NullableValue;
 import srojak.numerics.nullable.NullableDateTimeOffset;
+import srojak.numerics.nullable.text.NullableDateTimeOffsetTextReader;
+import srojak.numerics.nullable.text.NullableIsoDateTimeOffsetTextReader;
+import srojak.numerics.nullable.text.NullableTextReaderCommon;
 import srojak.sql.ValueBindingException;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
-import srojak.sql.mapobj.properties.AbstractMappedComparableProperty;
+import srojak.sql.mapobj.properties.AbstractMappedTemporalProperty;
 import srojak.sql.valbind.JdbcValueBinding;
 import srojak.sql.valbind.NullableDateTimeOffsetValueBinding;
 
@@ -37,22 +42,23 @@ import srojak.sql.valbind.NullableDateTimeOffsetValueBinding;
  *
  */
 public class MappedDateTimeOffsetProperty 
-		extends AbstractMappedComparableProperty {
+		extends AbstractMappedTemporalProperty {
 
 	/**
 	 * @param field
 	 * @param strColumnName
 	 * @param flagsSource
 	 */
-	public MappedDateTimeOffsetProperty(Field field, String strColumnName, FlagsIntTest flagsSource) {
-		super(field, strColumnName, flagsSource, Types.TIMESTAMP_WITH_TIMEZONE);
+	public MappedDateTimeOffsetProperty(Field field, String strColumnRefName,
+			SelectColumn columnSelect, FlagsIntTest flagsSource) {
+		super(field, strColumnRefName, columnSelect, flagsSource, Types.TIMESTAMP_WITH_TIMEZONE);
 	}
 
 	@Override
 	public JdbcValueBinding bind(MappedObject instance) throws ValueBindingException {
 		NullableDateTimeOffset nble = getFieldValueAs(instance, NullableDateTimeOffset.class);
 		checkNullState(nble);
-		return new NullableDateTimeOffsetValueBinding(_nameColumn, nble);
+		return new NullableDateTimeOffsetValueBinding(_refColumn, nble);
 	}
 
 	@Override
@@ -62,11 +68,21 @@ public class MappedDateTimeOffsetProperty
 
 	@Override
 	protected NullableValue readFrom(ResultSet rset) throws SQLException {
-		OffsetDateTime odt = rset.getObject(_nameColumn, OffsetDateTime.class);
+		OffsetDateTime odt = rset.getObject(_refColumn, OffsetDateTime.class);
 		if (rset.wasNull()) {
 			return NullableDateTimeOffset.fromNull();
 		} else {
 			return NullableDateTimeOffset.fromNonNull(odt);
+		}
+	}
+
+	@Override
+	protected NullableTextReaderCommon createTextReader() {
+		final DateTimeFormatter fmt = formatter();
+		if (fmt == null) {
+			return new NullableIsoDateTimeOffsetTextReader();
+		} else {
+			return new NullableDateTimeOffsetTextReader((lcl, cs) -> fmt.localizedBy(lcl));
 		}
 	}
 

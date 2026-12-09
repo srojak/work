@@ -18,6 +18,7 @@ package srojak.sql.mapobj.factories;
 
 import srojak.core.keys.ClassKey;
 import srojak.numerics.nullable.NullableBoolean;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.propimpls.MappedBooleanProperty;
@@ -27,7 +28,7 @@ import srojak.sql.mapobj.propimpls.MappedBooleanProperty;
  *
  */
 public final class NullableBooleanPropertyFactory 
-		extends AbstractScalarPropertyFactory {
+		extends AbstractDSScalarPropertyFactory {
 
 	public NullableBooleanPropertyFactory() {
 		super(NullableBoolean.class);
@@ -35,7 +36,8 @@ public final class NullableBooleanPropertyFactory
 
 	@Override
 	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
-		MappedBooleanProperty property = new MappedBooleanProperty(_field, _nameColumn, _flags);
+		SelectColumn columnSelect = formSelectColumn();
+		MappedBooleanProperty property = new MappedBooleanProperty(_field, _nameColumn, columnSelect, _flags);
 		applyCommonDataSource(property);
 		return property;
 	}

@@ -31,7 +31,10 @@ import java.lang.annotation.Target;
 public @interface ColumnSource {
 
 	String name();
+	String source() default "";
 	boolean isNullable() default false;
 	boolean isReadOnly() default false;
 	boolean isIdentity() default false;
+	boolean noInsert() default false;
+	String alias() default "";
 }

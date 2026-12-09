@@ -18,6 +18,7 @@ package srojak.sql.mapobj.factories;
 
 import srojak.core.keys.ClassKey;
 import srojak.sql.NullableCollatedString;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.properties.AbstractMappedTextProperty;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
@@ -37,12 +38,16 @@ public final class NullableCollatedStringPropertyFactory
 
 	@Override
 	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
+		SelectColumn columnSelect = formSelectColumn();
 		int sqlType = deriveSqlTypeFromFlags();
 		AbstractMappedTextProperty property = null;
 		if (_collation.isCharsetLatin1()) {
-			property = new MappedLatin1StringProperty(_field, _nameColumn, _flags, sqlType, _maxLength, _collation);
+			property = new MappedLatin1StringProperty(_field, _nameColumn, columnSelect, _flags, sqlType, _collation);
 		} else {
-			property = new MappedEncodedStringProperty(_field, _nameColumn, _flags, sqlType, _maxLength, _collation);
+			property = new MappedEncodedStringProperty(_field, _nameColumn, columnSelect, _flags, sqlType, _collation);
+		}
+		if (_maxLength > 0) {
+			property.setMaxLength(_maxLength);
 		}
 		applyCommonDataSource(property);
 		return property;

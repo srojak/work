@@ -25,6 +25,7 @@ import srojak.core.logic.FlagsIntTest;
 import srojak.numerics.NullableValue;
 import srojak.sql.NullableXML;
 import srojak.sql.ValueBindingException;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
 import srojak.sql.mapobj.properties.AbstractMappedObjectDataSourceProperty;
 import srojak.sql.valbind.JdbcValueBinding;
@@ -42,15 +43,16 @@ public class MappedXMLProperty
 	 * @param strColumnName
 	 * @param flagsSource
 	 */
-	public MappedXMLProperty(Field field, String strColumnName, FlagsIntTest flagsSource) {
-		super(field, strColumnName, flagsSource, Types.SQLXML);
+	public MappedXMLProperty(Field field, String strColumnRefName,
+			SelectColumn columnSelect, FlagsIntTest flagsSource) {
+		super(field, strColumnRefName, columnSelect, flagsSource, Types.SQLXML);
 	}
 
 	@Override
 	public JdbcValueBinding bind(MappedObject instance) throws ValueBindingException {
 		NullableXML nble = getFieldValueAs(instance, NullableXML.class);
 		checkNullState(nble);
-		return new NullableXMLValueBinding(_nameColumn, nble);
+		return new NullableXMLValueBinding(_refColumn, nble);
 	}
 
 	@Override
@@ -60,7 +62,7 @@ public class MappedXMLProperty
 
 	@Override
 	protected NullableValue readFrom(ResultSet rset) throws SQLException {
-		String text = rset.getString(_nameColumn);
+		String text = rset.getString(_refColumn);
 		if (rset.wasNull()) {
 			return NullableXML.fromNull();
 		} else {

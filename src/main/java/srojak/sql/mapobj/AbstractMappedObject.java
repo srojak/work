@@ -107,7 +107,13 @@ public abstract class AbstractMappedObject
 		_flagsMap.set(FLAGS_MO_MODIFIED);
 	}
 	
-	protected void markForDeletion() {
+	@Override
+	public void markReadFromText() {
+		_flagsMap.set(FLAGS_MO_MODIFIED);
+	}
+
+	@Override
+	public void markForDeletion() {
 		_flagsMap.set(FLAGS_MO_SHOULD_DELETE);
 	}
 	
@@ -144,6 +150,10 @@ public abstract class AbstractMappedObject
 		}
 	}
 	
+	protected void afterReading() {
+		// base class method does nothing
+	}
+	
 	@Override
 	public void assignValue(String strSymbolicName, Object objValue) {
 		Objects.requireNonNull(strSymbolicName, "strSymbolicName");
@@ -174,6 +184,7 @@ public abstract class AbstractMappedObject
 		Objects.requireNonNull(rset, "rset");
 		_mapping.populateFrom(rset, this);
 		afterDatabaseAction(DatabaseAction.QUERY);
+		afterReading();
 	}
 	
 	@Override
@@ -193,7 +204,7 @@ public abstract class AbstractMappedObject
 	}
 
 	@Override
-	public void getIdentityPropertyValue(PreparedStatement stmt) throws DataObjectException, SQLException {
+	public boolean getIdentityPropertyValue(PreparedStatement stmt) throws DataObjectException, SQLException {
 		Objects.requireNonNull(stmt, "stmt");
 		validateMapping();
 		Optional<MappedObjectDataSourceProperty> opt = _mapping.getIdentityProperty();
@@ -202,8 +213,10 @@ public abstract class AbstractMappedObject
 			ResultSet rset = stmt.getGeneratedKeys();
 			if (rset.next()) {
 				receiver.setIdentityValueFrom(this, rset);
+				return true;
 			}
 		}
+		return false;
 	}
 	
 	private List<MappedObjectDataSourceProperty> getComparisonProperties() {

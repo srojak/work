@@ -20,7 +20,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import srojak.core.keys.ClassKey;
 import srojak.core.keys.CollectionName;
 import srojak.core.keys.NamedCollectionEntity;
 import srojak.mantle.collections.NamedObjectList;
@@ -62,14 +61,14 @@ public class NamedMappedObjectCatalog
 	}
 
 	@Override
-	public <M extends MappedObjectTyped<M>> NamedMappedObjectFactoryList<M> getAs(CollectionName name) {
+	public <M extends MappedObjectTyped<M>> NamedObjectList<M> getAs(CollectionName name) {
 		@SuppressWarnings("unchecked")
-		NamedMappedObjectFactoryList<M> list = (NamedMappedObjectFactoryList<M>) _map.get(name);
+		NamedObjectList<M> list = (NamedObjectList<M>) _map.get(name);
 		return list;
 	}
 
 	@Override
-	public <M extends MappedObjectTyped<M>> boolean put(NamedMappedObjectFactoryList<M> list, boolean bCanReplace) {
+	public <M extends MappedObjectTyped<M>> boolean put(NamedObjectList<M> list, boolean bCanReplace) {
 		NamedCollectionEntity itemExisting = _map.get(list.name());
 		if (itemExisting == null || bCanReplace) {
 			_map.put(list.name(), list);

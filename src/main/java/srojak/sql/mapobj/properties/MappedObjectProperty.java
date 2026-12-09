@@ -17,6 +17,7 @@
 package srojak.sql.mapobj.properties;
 
 import srojak.core.keys.InterfaceKey;
+import srojak.numerics.nullable.text.NamedNullableTextReader;
 import srojak.sql.mapobj.MappedObject;
 
 /**
@@ -30,6 +31,8 @@ public interface MappedObjectProperty {
 	boolean fieldNameEquals(String strName);
 	boolean isDataSource();
 	boolean isKeyComponent();
+	boolean canCreateTextReader();
+	NamedNullableTextReader createNamedTextReader();
 	// these remap reflection exceptions to InvalidMappedObjectException
 	Object getFieldValue(MappedObject instance);
 	void setFieldValue(MappedObject instance, Object objValue);

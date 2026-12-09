@@ -18,6 +18,7 @@ package srojak.sql.mapobj.factories;
 
 import srojak.core.keys.ClassKey;
 import srojak.numerics.nullable.NullableDateTimeOffset;
+import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.propimpls.MappedDateTimeOffsetProperty;
@@ -27,7 +28,7 @@ import srojak.sql.mapobj.propimpls.MappedDateTimeOffsetProperty;
  *
  */
 public final class NullableDateTimeOffsetPropertyFactory
-		extends AbstractScalarPropertyFactory {
+		extends AbstractDSTemporalPropertyFactory {
 
 	/**
 	 * @param classToMatch
@@ -38,7 +39,8 @@ public final class NullableDateTimeOffsetPropertyFactory
 
 	@Override
 	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
-		MappedDateTimeOffsetProperty property = new MappedDateTimeOffsetProperty(_field, _nameColumn, _flags);
+		SelectColumn columnSelect = formSelectColumn();
+		MappedDateTimeOffsetProperty property = new MappedDateTimeOffsetProperty(_field, _nameColumn, columnSelect, _flags);
 		applyCommonDataSource(property);
 		return property;
 	}

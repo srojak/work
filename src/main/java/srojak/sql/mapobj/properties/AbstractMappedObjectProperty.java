@@ -20,6 +20,7 @@ import java.lang.reflect.Field;
 import java.util.Objects;
 
 import srojak.core.keys.InterfaceKey;
+import srojak.numerics.nullable.text.NamedNullableTextReader;
 import srojak.sql.mapobj.InvalidMappedObjectException;
 import srojak.sql.mapobj.MappedObject;
 
@@ -65,6 +66,16 @@ public abstract class AbstractMappedObjectProperty
 	@Override
 	public boolean isKeyComponent() {
 		return false;
+	}
+
+	@Override
+	public boolean canCreateTextReader() {
+		return false;
+	}
+
+	@Override
+	public NamedNullableTextReader createNamedTextReader() {
+		return null;
 	}
 
 	@Override
