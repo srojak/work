@@ -19,13 +19,16 @@
  *
  */
 module srojak.sql {
+	requires transitive java.xml;
 	requires transitive java.sql;
 	requires transitive srojak.core;
 	requires transitive srojak.numerics;
 	requires transitive srojak.mantle;
 	requires transitive srojak.collate;
 	exports srojak.sql;
-	exports srojak.sql.collate;
+	exports srojak.sql.convert;
+	exports srojak.sql.elements;
+	exports srojak.sql.meta;
 	exports srojak.sql.names;
 	exports srojak.sql.pstmt;
 	exports srojak.sql.valbind;

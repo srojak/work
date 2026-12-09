@@ -27,5 +27,6 @@ public interface DatabaseActivities {
 	
 	public static final ObservedActivity ACTIVITY_CONNECT = new SingleActivity("connect");
 	public static final ObservedActivity ACTIVITY_QUERY = new SingleActivity("query");
+	public static final ObservedActivity ACTIVITY_INSERT = new SingleActivity("insert");
 
 }

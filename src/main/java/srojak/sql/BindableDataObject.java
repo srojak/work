@@ -35,6 +35,6 @@ public interface BindableDataObject {
 			throws DataObjectException, ValueBindingException;
 	List<JdbcValueBinding> bindPropertyValues(Collection<String> columnNames) 
 			throws DataObjectException, ValueBindingException;
-	void getIdentityPropertyValue(PreparedStatement stmt)
+	boolean getIdentityPropertyValue(PreparedStatement stmt)
 			throws DataObjectException, SQLException;
 }

@@ -19,7 +19,6 @@ package srojak.sql.valbind;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
-import java.time.LocalDate;
 import java.time.LocalTime;
 
 import srojak.numerics.nullable.NullableDuration;

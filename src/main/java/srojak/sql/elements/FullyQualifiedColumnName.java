@@ -14,8 +14,17 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
+package srojak.sql.elements;
+
+import srojak.sql.names.SQLNamePart;
+
 /**
  * @author Stephen
  *
  */
-package srojak.sql.collate;
+public interface FullyQualifiedColumnName {
+
+	String fullName();
+	SQLNamePart baseName();
+	boolean requiresAlias();
+}

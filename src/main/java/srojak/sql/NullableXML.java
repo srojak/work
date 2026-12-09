@@ -16,10 +16,10 @@
  */
 package srojak.sql;
 
+import java.io.StringReader;
+
 import srojak.core.Equatable;
 import srojak.numerics.NullableValue;
-import srojak.numerics.OrderedComparison;
-import srojak.numerics.nullable.NullableBoolean;
 
 /**
  * @author Stephen
@@ -31,6 +31,8 @@ public sealed interface NullableXML
 
 	
 	String text();
+	
+	StringReader getReader();
 
 	boolean isEmpty();
 	

@@ -20,6 +20,7 @@ import java.util.Objects;
 
 import srojak.core.Equatable;
 import srojak.core.StringComparable;
+import srojak.sql.SQLCommon;
 
 /**
  * @author Stephen
@@ -37,9 +38,9 @@ public class SQLNamePart
 		}
 		_text = strName;
 		boolean mustQuote = false;
-		if (Character.isDigit(_text.charAt(0))) {
+		if (!SQLCommon.isValidIdentifier(_text)) {
 			mustQuote = true;
-		} else if (_text.contains(" ")) {
+		} else if (SQLCommon.isWordReserved(_text)) {
 			mustQuote = true;
 		}
 		_mustQuote = mustQuote;
@@ -66,6 +67,10 @@ public class SQLNamePart
 		} else {
 			return _text.equals(obj._text);
 		}
+	}
+	
+	public String text() {
+		return _text;
 	}
 
 	@Override

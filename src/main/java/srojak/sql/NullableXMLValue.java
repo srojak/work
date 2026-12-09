@@ -16,6 +16,7 @@
  */
 package srojak.sql;
 
+import java.io.StringReader;
 import java.util.Objects;
 
 import srojak.core.excepts.NullValueException;
@@ -60,6 +61,11 @@ public final class NullableXMLValue
 	}
 
 	@Override
+	public boolean isEmpty() {
+		return _text.isEmpty();
+	}
+
+	@Override
 	public String text() {
 		if (_isNull) {
 			throw new NullValueException("value is null");
@@ -68,8 +74,10 @@ public final class NullableXMLValue
 	}
 
 	@Override
-	public boolean isEmpty() {
-		return _text.isEmpty();
+	public StringReader getReader() {
+		if (_isNull) {
+			throw new NullValueException("value is null");
+		}
+		return new StringReader(_text);
 	}
-
 }

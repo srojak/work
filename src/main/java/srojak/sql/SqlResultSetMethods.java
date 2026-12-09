@@ -372,6 +372,29 @@ public class SqlResultSetMethods {
 		}
 	}
 	
+	public static NullableXML getNullableXML(ResultSet rset, int columnIndex)
+			throws SQLException {
+		Objects.requireNonNull(rset, "rset");
+		String strValue = rset.getString(columnIndex);
+		if (rset.wasNull()) {
+			return NullableXML.fromNull();
+		} else {
+			return NullableXML.from(strValue);
+		}
+	}
+	
+	public static NullableXML getNullableXML(ResultSet rset, String columnLabel)
+			throws SQLException {
+		Objects.requireNonNull(rset, "rset");
+		Objects.requireNonNull(columnLabel, "columnLabel");
+		String strValue = rset.getString(columnLabel);
+		if (rset.wasNull()) {
+			return NullableXML.fromNull();
+		} else {
+			return NullableXML.from(strValue);
+		}
+	}
+	
 	public static RowVersion getRowVersion(ResultSet rset, int columnIndex) 
 			throws SQLException {
 		Objects.requireNonNull(rset, "rset");

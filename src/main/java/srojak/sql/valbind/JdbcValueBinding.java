@@ -16,7 +16,7 @@
  */
 package srojak.sql.valbind;
 
-import srojak.core.Named;
+import srojak.core.NameEquatable;
 import srojak.sql.JdbcValueSource;
 
 /**
@@ -24,6 +24,6 @@ import srojak.sql.JdbcValueSource;
  *
  */
 public interface JdbcValueBinding 
-		extends Named, JdbcValueSource {
+		extends NameEquatable, JdbcValueSource {
 
 }

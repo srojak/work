@@ -47,6 +47,11 @@ public abstract class AbstractJdbcValueBinding
 		return _name;
 	}
 	
+	@Override
+	public boolean isNameEqual(String strName) {
+		return _name.equalsIgnoreCase(strName);
+	}
+
 	@SuppressWarnings("unchecked")
 	protected <T> T getValueAs() {
 		return (T) _objValue;

@@ -18,10 +18,10 @@ package srojak.sql;
 
 import java.time.ZoneId;
 import java.util.Objects;
-
-import srojak.core.faults.ExceptionFormatter;
-import srojak.core.faults.FaultMethods;
-import srojak.sql.impl.SqlExceptionFormatter;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * @author Stephen
@@ -31,6 +31,10 @@ import srojak.sql.impl.SqlExceptionFormatter;
 public class SQLCommon {
 	
 	private static ZoneId _zoneServer = ZoneId.systemDefault();
+	private static Pattern _patternIdentifier
+			= Pattern.compile("^[A-Za-z_][A-Za-z_0-9$]*$");
+	private static Set<String> _setReservedWords
+			= new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
 
 	/**
 	 * Prepare the code base for interpretation of JDBC results.
@@ -39,6 +43,33 @@ public class SQLCommon {
 		
 		throw new UnsupportedOperationException("use the initializers");
 		
+	}
+	
+	public static boolean isValidIdentifier(String strIdent) {
+		Objects.requireNonNull(strIdent, "strIdent");
+		Matcher matcher = _patternIdentifier.matcher(strIdent);
+		return matcher.matches();
+	}
+	
+	public static int countReservedWords() {
+		return _setReservedWords.size();
+	}
+	
+	public static boolean isWordReserved(String strWord) {
+		return _setReservedWords.contains(strWord);
+	}
+	
+	public static void addReservedWord(String strWord) {
+		Objects.requireNonNull(strWord, "strWord");
+		if (strWord.isBlank()) {
+			throw new IllegalArgumentException("strWord is blank");
+		}
+		_setReservedWords.add(strWord);
+	}
+	
+	public static void importReservedWordSet(Set<String> setWords) {
+		Objects.requireNonNull(setWords, "setWords");
+		_setReservedWords.addAll(setWords);
 	}
 	
 	/**
