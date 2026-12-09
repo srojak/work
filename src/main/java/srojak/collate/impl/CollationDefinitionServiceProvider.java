@@ -38,6 +38,9 @@ public class CollationDefinitionServiceProvider
 	
 	public CollationDefinitionServiceProvider() {
 		_catalog = new CollationCatalogStore();
+		if (!_catalog.isReady()) {
+			throw new IllegalStateException("catalog is not ready for use");
+		}
 	}
 
 	@Override

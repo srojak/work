@@ -17,11 +17,8 @@
 package srojak.collate;
 
 import java.nio.charset.Charset;
-import java.util.Collection;
 import java.util.Locale;
 import java.util.stream.Stream;
-
-import srojak.core.mutable.IntegerMutable;
 
 /**
  * @author Stephen

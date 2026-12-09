@@ -16,8 +16,6 @@
  */
 package srojak.collate;
 
-import java.util.regex.Pattern;
-
 /**
  * @author Stephen
  *

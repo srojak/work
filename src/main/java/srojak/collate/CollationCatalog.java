@@ -26,6 +26,8 @@ import srojak.collate.impl.CollationCatalogStore;
  *
  */
 public interface CollationCatalog {
+	
+	boolean isReady();
 
 	Collation get(CollationDefinition definition);
 

@@ -47,6 +47,11 @@ public class CollationCatalogStore
 	private static final BooleanFlag _fInitialized = new BooleanFlag(false);
 	
 	@Override
+	public boolean isReady() {
+		return _fInitialized.getState();
+	}
+
+	@Override
 	public synchronized Collation get(CollationDefinition definition) {
 		Objects.requireNonNull(definition, "definition");
 		return _map.get(definition);
