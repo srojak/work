@@ -30,4 +30,16 @@ public sealed interface SqlGeography
 		permits SqlGeographyValue {
 
 	Geography value();
+	
+	static SqlGeography from(Geography value) {
+		return new SqlGeographyValue(value);
+	}
+	
+	static SqlGeography fromNull() {
+		return new SqlGeographyValue();
+	}
+	
+	static SqlGeography parseWellKnownText(String strWKT) {
+		return SqlGeographyValue.parseWKT(strWKT);
+	}
 }

@@ -25,6 +25,7 @@ module srojak.sqlserver {
 	requires transitive srojak.core;
 	requires transitive srojak.numerics;
 	requires transitive srojak.mantle;
+	requires transitive srojak.change;
 	requires transitive srojak.sql;
 	requires transitive srojak.sql.mapobj;
 	requires transitive com.microsoft.sqlserver.jdbc;

@@ -36,6 +36,7 @@ import srojak.sql.mapobj.annots.RelatedMappedObject;
 import srojak.sql.mapobj.annots.TextColumnSource;
 import srojak.sql.mapobj.annots.UseNamedCollation;
 import srojak.sql.names.DatabaseObjectSimpleName;
+import srojak.sql.names.SQLNamePart;
 import srojak.sql.names.SchemaObjectName;
 import srojak.sqlserver.SchemaNamed;
 import srojak.sqlserver.syscat.SysView.ColumnNames;
@@ -90,6 +91,10 @@ public class SysObjectCommon
 			objectClass = SysSchema.class)
 	private Single<SysSchema> _schema;
 	
+	@RelatedMappedObject(name = SymbolicNames.Column,
+			objectClass = SysIndex.class)
+	private List<SysColumnCommon> _columns;
+	
 	@RelatedMappedObject(name = SymbolicNames.Index,
 			objectClass = SysIndex.class)
 	private List<SysIndex> _indices;
@@ -137,7 +142,7 @@ public class SysObjectCommon
 		return _idParentObject;
 	}
 
-	public void set_ParentObjectID(NullableInt _idParentObject) {
+	public void setParentObjectID(NullableInt _idParentObject) {
 		this._idParentObject = _idParentObject;
 	}
 
@@ -173,6 +178,10 @@ public class SysObjectCommon
 		_schema = Single.of(schema);
 	}
 
+	public List<SysColumnCommon> getColumns() {
+		return _columns;
+	}
+
 	public List<SysIndex> getIndices() {
 		return _indices;
 	}
@@ -180,13 +189,14 @@ public class SysObjectCommon
 	@Override
 	public DatabaseObject getFullName() {
 		String strObjName = _ncstrName.value();
+		SQLNamePart npObject = SQLNamePart.interpret(strObjName);
 		if (!_schema.isEmpty()) {
 			NullableCollatedString ncstrSchemaName = _schema.get().getName();
 			if (!ncstrSchemaName.isNull()) {
-				return new SchemaObjectName(ncstrSchemaName.value(), strObjName);
+				return new SchemaObjectName(SQLNamePart.interpret(ncstrSchemaName.value()), npObject);
 			}
 		}
-		return new DatabaseObjectSimpleName(strObjName);
+		return new DatabaseObjectSimpleName(npObject);
 	}
 	
 	public static class ColumnNames {
@@ -209,5 +219,6 @@ public class SysObjectCommon
 	public static class SymbolicNames {
 		public static final String Schema = "Schema";
 		public static final String Index = "Index";
+		public static final String Column = "Column";
 	}
 }

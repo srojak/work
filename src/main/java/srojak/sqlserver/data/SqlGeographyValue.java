@@ -16,10 +16,10 @@
  */
 package srojak.sqlserver.data;
 
-import java.time.OffsetDateTime;
 import java.util.Objects;
 
 import com.microsoft.sqlserver.jdbc.Geography;
+import com.microsoft.sqlserver.jdbc.SQLServerException;
 
 import srojak.core.excepts.NullValueException;
 import srojak.numerics.nullable.NullablePropertyClassCts;
@@ -72,4 +72,56 @@ public final class SqlGeographyValue
 		}
 	}
 
+	@Override
+	public int hashCode() {
+		if (_isNull) {
+			return 0;
+		} else {
+			return _value.hashCode();
+		}
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (_isNull || obj == null) {
+			return false;
+		} else if (obj instanceof SqlGeography other) {
+			return _value.equals(other.value());
+		} else if (obj instanceof Geography other) {
+			return _value.equals(other);
+		} else {
+			return false;
+		}
+	}
+
+	@Override
+	protected Object clone() throws CloneNotSupportedException {
+		if (_isNull) {
+			return new SqlGeographyValue();
+		} else {
+			return new SqlGeographyValue(_value);
+		}
+	}
+
+	@Override
+	public String toString() {
+		if (_isNull) {
+			return STR_NULL;
+		} else {
+			return _value.asTextZM();
+		}
+	}
+
+	static SqlGeography parseWKT(String strWKT) {
+		if (isInputStringNull(strWKT)) {
+			return new SqlGeographyValue();
+		} else {
+			try {
+				Geography geo = Geography.parse(strWKT);
+				return new SqlGeographyValue(geo);
+			} catch (SQLServerException exc) {
+				throw new IllegalArgumentException("cannot parse input", exc);
+			}
+		}
+	}
 }

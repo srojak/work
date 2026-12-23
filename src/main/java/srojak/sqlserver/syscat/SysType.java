@@ -33,6 +33,8 @@ import srojak.sql.mapobj.annots.SingleTableSource;
 import srojak.sql.mapobj.annots.TextColumnSource;
 import srojak.sql.mapobj.annots.UseNamedCollation;
 import srojak.sql.names.DatabaseObjectSimpleName;
+import srojak.sql.names.SQLNamePart;
+import srojak.sql.names.SQLNamePartValue;
 import srojak.sql.names.SchemaObjectName;
 import srojak.sqlserver.SchemaNamed;
 
@@ -200,13 +202,15 @@ public class SysType
 	@Override
 	public DatabaseObject getFullName() {
 		String strObjName = _ncstrName.value();
+		SQLNamePart npType 
+			= new SQLNamePartValue(strObjName, SQLNamePart.FLAGS_CREATE_OMIT_RES_WORD_CHECK);
 		if (!_schema.isEmpty()) {
 			NullableCollatedString ncstrSchemaName = _schema.get().getName();
 			if (!ncstrSchemaName.isNull()) {
-				return new SchemaObjectName(ncstrSchemaName.value(), strObjName);
+				return new SchemaObjectName(SQLNamePart.interpret(ncstrSchemaName.value()), npType);
 			}
 		}
-		return new DatabaseObjectSimpleName(strObjName);
+		return new DatabaseObjectSimpleName(npType);
 	}
 
 	public static class ColumnNames {

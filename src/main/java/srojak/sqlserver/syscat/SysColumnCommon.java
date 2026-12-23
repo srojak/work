@@ -16,17 +16,21 @@
  */
 package srojak.sqlserver.syscat;
 
+import srojak.core.Single;
 import srojak.numerics.nullable.NullableBoolean;
 import srojak.numerics.nullable.NullableInt;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.ObjectMapping;
 import srojak.sql.mapobj.annots.ColumnSource;
 import srojak.sql.mapobj.annots.KeyColumn;
+import srojak.sql.mapobj.annots.MappedObjectBase;
+import srojak.sql.mapobj.annots.RelatedMappedObject;
 
 /**
  * @author Stephen
  *
  */
+@MappedObjectBase
 public class SysColumnCommon 
 		extends SysColParamCommon {
 	
@@ -45,6 +49,10 @@ public class SysColumnCommon
 	
 	@ColumnSource(name = ColumnNames.is_computed)
 	private NullableBoolean _nbIsComputed;
+	
+	@RelatedMappedObject(name = SymbolicNames.Parent,
+			objectClass = SysObjectCommon.class)
+	private Single<SysObjectCommon> _parent;
 
 	/**
 	 * 
@@ -102,6 +110,14 @@ public class SysColumnCommon
 		_nbIsComputed = isComputed;
 	}
 
+	public Single<SysObjectCommon> getParent() {
+		return _parent;
+	}
+
+	public void setParent(Single<SysObjectCommon> parent) {
+		_parent = parent;
+	}
+
 	public static class ColumnNames {
 		public static final String column_id = "column_id";
 		public static final String collation_name = "collation_name";
@@ -118,5 +134,9 @@ public class SysColumnCommon
 		public static final String rule_object_id = "rule_object_id";
 		public static final String is_sparse = "is_sparse";
 		public static final String is_column_set = "is_column_set";	
+	}
+	
+	public static class SymbolicNames {
+		public static final String Parent = "Parent";
 	}
 }

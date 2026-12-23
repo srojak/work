@@ -20,10 +20,14 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
+import com.microsoft.sqlserver.jdbc.ISQLServerConnection;
+
 import srojak.core.excepts.InitializationCheckedException;
+import srojak.core.keys.InterfaceKey;
 import srojak.core.modules.AbstractModuleInitServiceProvider;
 import srojak.core.modules.ModuleName;
 import srojak.sql.SQLCommon;
+import srojak.sql.connect.ConnectionSource;
 import srojak.sqlserver.collate.CollationNameStore;
 
 /**
@@ -47,6 +51,10 @@ public class SqlSvrInitServiceProvider
 		store.initialLoad();
 
 		SQLCommon.importReservedWordSet(createReservedWordSet());
+		
+		InterfaceKey keyConnect = new InterfaceKey(ISQLServerConnection.class);
+		ConnectionSource.registerImplementation(keyConnect, 
+				c -> new SQLServerConnectionFacade(c));
 	}
 
 	private Set<String> createReservedWordSet() {

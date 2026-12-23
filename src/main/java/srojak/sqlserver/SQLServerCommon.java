@@ -34,7 +34,7 @@ public class SQLServerCommon {
 	private static final BooleanFlag _fInitialized = new BooleanFlag(false);
 	
 	public static synchronized void initialize() {
-		if (!_fInitialized.getState()) {
+		if (!_fInitialized.isSet()) {
 			
 			
 			_fInitialized.set();
