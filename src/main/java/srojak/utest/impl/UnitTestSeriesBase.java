@@ -23,6 +23,7 @@ import srojak.core.io.IONodeIdentifier;
 import srojak.core.observe.HasReplaceableObservationCollector;
 import srojak.core.observe.ObsLevel;
 import srojak.core.observe.ObservationCollector;
+import srojak.core.observe.ObservationCollectorCore;
 import srojak.core.observe.writers.ObservationWriterPrintStream;
 import srojak.utest.TestOutcome;
 import srojak.utest.UnitTestOptions;
@@ -31,7 +32,7 @@ import srojak.utest.identifiers.TestInstanceIdentifier;
 
 public abstract class UnitTestSeriesBase
 		implements Named, HasReplaceableObservationCollector {
-	private ObservationCollector _collectObs;	
+	private ObservationCollectorCore _collectObs;	
 	private final String _strName;
 	protected final UnitTestOptions _options;
 	private int _nFailed;
@@ -40,14 +41,15 @@ public abstract class UnitTestSeriesBase
 	
 	public UnitTestSeriesBase(String strName) {
 		Objects.requireNonNull(strName, "strName");
-		_collectObs = ObservationCollector.makeInstance();
+		_collectObs = ObservationCollector.create();
 		_strName = strName;
 		_options = new UnitTestOptions();
 		_nFailed = 0;		
 		ObservationWriterPrintStream writer = new ObservationWriterPrintStream(IONodeIdentifier.STDERR, System.err);
 		writer.enableLevelFilter();
 		writer.setObsLevel(OBS_LEVEL_DEFAULT);
-		_collectObs.addWriterPermanent(writer);
+		// TODO: find a better solution
+		//_collectObs.addWriterPermanent(writer);
 	}
 	
 	@Override
@@ -60,12 +62,12 @@ public abstract class UnitTestSeriesBase
 	 * @return The {@code ObservationWriter} the tests will use.
 	 */
 	@Override
-	public ObservationCollector getObservationCollector() {
+	public ObservationCollectorCore getObservationCollector() {
 		return _collectObs;
 	}
 	
 	@Override
-	public void setObservationCollector(ObservationCollector collector) {
+	public void setObservationCollector(ObservationCollectorCore collector) {
 		Objects.requireNonNull(collector, "collector");
 		_collectObs = collector;
 	}

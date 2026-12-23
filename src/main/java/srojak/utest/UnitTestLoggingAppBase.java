@@ -16,7 +16,7 @@
  */
 package srojak.utest;
 
-import srojak.core.field.SetOnce;
+import srojak.core.field.SetOnceValue;
 import srojak.core.io.LogFileLocator;
 import srojak.core.main.CoreCollectors;
 import srojak.core.main.CoreOperations;
@@ -30,10 +30,10 @@ import srojak.core.observe.ObservationCommonCollector;
  */
 public class UnitTestLoggingAppBase
 		implements CoreObservers {
-	private final SetOnce<CoreOperations> _operations;
+	private final SetOnceValue<CoreOperations> _operations;
 	
 	public UnitTestLoggingAppBase() {
-		_operations = new SetOnce<CoreOperations>(SetOnce.DEFAULT);
+		_operations = new SetOnceValue<CoreOperations>(SetOnceValue.DEFAULT);
 	}
 	
 	public void initializeCore() {

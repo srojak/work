@@ -36,11 +36,11 @@ public final class UnitTestCommon {
 	static {
 		CoreCollectors outputs = new CoreCollectors();
 		
-		UTEST_OUT = ObservationCollectorOverlay.makeInstance();
+		UTEST_OUT = ObservationCollectorOverlay.create();
 		UTEST_OUT.addCollector(outputs.log());
 		UTEST_OUT.addCollector(outputs.output());
 		
-		UTEST_ERR = ObservationCollectorOverlay.makeInstance();
+		UTEST_ERR = ObservationCollectorOverlay.create();
 		UTEST_ERR.addCollector(outputs.log());
 		UTEST_ERR.addCollector(outputs.error());
 	}

@@ -19,25 +19,25 @@ package srojak.utest.conditions;
 import java.util.Objects;
 
 import srojak.core.NameToken;
-import srojak.core.field.SetOnce;
 import srojak.core.field.SetOnceConditions;
+import srojak.core.field.SetOnceNamedValue;
 
 /**
  * @author Stephen
  *
  */
 public abstract class UnitTestCondition {
-	private final SetOnce<String> _strCondition;
+	private final SetOnceNamedValue<String> _strCondition;
 	
 	private static final NameToken _tokenCondition = NameToken.factory("UnitTestCondition");
 	
 	public UnitTestCondition() {
-		_strCondition = new SetOnce<String>(_tokenCondition, SetOnceConditions.DEFAULT);
+		_strCondition = new SetOnceNamedValue<String>(_tokenCondition, SetOnceConditions.DEFAULT);
 	}
 
 	public UnitTestCondition(String strCondition) {
 		Objects.requireNonNull(strCondition, "strCondition");
-		_strCondition = new SetOnce<String>(_tokenCondition, SetOnceConditions.DEFAULT);
+		_strCondition = new SetOnceNamedValue<String>(_tokenCondition, SetOnceConditions.DEFAULT);
 		_strCondition.set(strCondition);
 	}
 	

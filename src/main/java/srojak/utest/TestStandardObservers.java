@@ -41,7 +41,7 @@ public interface TestStandardObservers {
 	}
 
 	private static ObservationCollector makeStandardObserver(IONodeIdentifier writesTo, PrintStream stream) {
-		ObservationCollector collector = ObservationCollector.makeInstance();
+		ObservationCollector collector = ObservationCollector.create();
 		ObservationWriter writer = makePrintStreamWriter(writesTo, stream, false);
 		collector.addWriterPermanent(writer);
 		return collector;
