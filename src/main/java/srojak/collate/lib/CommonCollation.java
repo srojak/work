@@ -16,8 +16,6 @@
  */
 package srojak.collate.lib;
 
-import java.text.Collator;
-
 import srojak.collate.CollationDefinition;
 
 /**

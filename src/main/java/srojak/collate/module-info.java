@@ -17,30 +17,16 @@
 /**
  * @author Stephen
  *
- * Objects at this level can use the debugging facility.
- * 
- * The dependency on srojak.numerics is to prevent the latter from depending on this module.
  */
-module srojak.mantle {
+module srojak.collate {
 	requires transitive srojak.core;
 	requires transitive srojak.numerics;
-	requires transitive srojak.debug;
-	exports srojak.mantle;
-	exports srojak.mantle.atoms;
-	exports srojak.mantle.base;
-	exports srojak.mantle.collections;
-	exports srojak.mantle.decorated;
-	exports srojak.mantle.functional;
-	exports srojak.mantle.impl to srojak.utest.mantle;
-	exports srojak.mantle.io;
-	exports srojak.mantle.nvalues;
-	exports srojak.mantle.outcome;
-	exports srojak.mantle.quants;
-	exports srojak.mantle.stats;
-	exports srojak.mantle.reflect;
-	exports srojak.mantle.restbl;
-	exports srojak.mantle.text;
-	exports srojak.mantle.tprops;
-	exports srojak.mantle.trees;
-	exports srojak.mantle.vstore;
+	requires transitive srojak.mantle;
+	uses srojak.collate.names.CollationLongNameLookupService;
+	exports srojak.collate;
+	exports srojak.collate.cmprule;
+	exports srojak.collate.lib;
+	exports srojak.collate.names;
+	provides srojak.core.modules.ModuleInitService
+		with srojak.collate.impl.CollationInitServiceProvider;
 }

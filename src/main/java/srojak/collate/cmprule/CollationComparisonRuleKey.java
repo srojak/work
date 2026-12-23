@@ -67,7 +67,7 @@ public final class CollationComparisonRuleKey
 		define(CI_AS);
 		
 		CS_AS = new CollationComparisonRuleKey("CS_AS", CollationComparisonBasis.COLLATOR, FLAGS_ACCENT|FLAGS_CASE);
-		define(CI_AS);
+		define(CS_AS);
 		
 		IDENT = new CollationComparisonRuleKey("IDENT", CollationComparisonBasis.COLLATOR, FLAGS_ACCENT|FLAGS_CASE|FLAGS_IDENTICAL);
 		define(IDENT);

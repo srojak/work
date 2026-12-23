@@ -48,7 +48,7 @@ public class CollationCatalogStore
 	
 	@Override
 	public boolean isReady() {
-		return _fInitialized.getState();
+		return _fInitialized.isSet();
 	}
 
 	@Override
@@ -77,7 +77,7 @@ public class CollationCatalogStore
 	
 	public void loadInitial() {
 		// only do this once
-		if (!_fInitialized.getState()) {
+		if (!_fInitialized.isSet()) {
 			CollationDefinition definition = CollationDefinition.compose(Locale.ENGLISH,
 					StandardCharsets.ISO_8859_1, CollationComparisonRuleKey.BIN);
 			_map.put(definition, new BinaryCollation(definition));
