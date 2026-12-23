@@ -16,7 +16,6 @@
  */
 package srojak.sql.mapobj.sources;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -28,9 +27,12 @@ import java.util.StringJoiner;
 import java.util.stream.Stream;
 
 import srojak.core.keys.ClassKey;
+import srojak.sql.ConnectionFacade;
 import srojak.sql.DataObjectException;
 import srojak.sql.DatabaseAction;
+import srojak.sql.InvalidSQLOperationException;
 import srojak.sql.ValueBindingException;
+import srojak.sql.collections.JdbcValueBindingList;
 import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.InvalidMappedObjectException;
 import srojak.sql.mapobj.MappedObject;
@@ -38,7 +40,6 @@ import srojak.sql.mapobj.MappedObjectProofing;
 import srojak.sql.mapobj.ObjectMapping;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.pstmt.StatementWithColumnNames;
-import srojak.sql.valbind.JdbcValueBinding;
 
 /**
  * @author Stephen Rojak
@@ -95,7 +96,7 @@ public abstract class AbstractObjectDatabaseSource
 	}
 
 	@Override
-	public PreparedStatement prepareStatementFrom(Connection connection, StatementWithColumnNames genStmt)
+	public PreparedStatement prepareStatementFrom(ConnectionFacade connection, StatementWithColumnNames genStmt)
 			throws SQLException {
 		Objects.requireNonNull(connection, "connection");
 		Objects.requireNonNull(genStmt, "genStmt");
@@ -115,8 +116,43 @@ public abstract class AbstractObjectDatabaseSource
 		Objects.requireNonNull(stmt, "stmt");
 		Objects.requireNonNull(genStmt, "genStmt");
 		Objects.requireNonNull(instance, "instance");
-		List<JdbcValueBinding> listBindings = instance.bindPropertyValues(genStmt.DBAction());
+		JdbcValueBindingList listBindings = instance.bindPropertyValues(genStmt.DBAction());
 		genStmt.applyBindings(stmt, listBindings);
 		
+	}
+
+	@Override
+	public <M extends MappedObject> int applyInsert(ConnectionFacade connection, List<M> listObjects)
+			throws SQLException, ValueBindingException, DataObjectException {
+		throw new InvalidSQLOperationException(getMappedObjectClassKey().getSimpleName(),
+				"INSERT is not permitted");
+	}
+
+	@Override
+	public <M extends MappedObject> int applyUpdate(ConnectionFacade connection, List<M> listObjects)
+			throws SQLException, ValueBindingException, DataObjectException {
+		throw new InvalidSQLOperationException(getMappedObjectClassKey().getSimpleName(),
+				"UPDATE is not permitted");
+	}
+
+	@Override
+	public <M extends MappedObject> int applyUpdate(ConnectionFacade connection, List<M> listObjects,
+			List<M> listUpdated) throws SQLException, ValueBindingException, DataObjectException {
+		throw new InvalidSQLOperationException(getMappedObjectClassKey().getSimpleName(),
+				"UPDATE is not permitted");
+	}
+
+	@Override
+	public <M extends MappedObject> int applyDelete(ConnectionFacade connection, List<M> listObjects)
+			throws SQLException, ValueBindingException, DataObjectException {
+		throw new InvalidSQLOperationException(getMappedObjectClassKey().getSimpleName(),
+				"DELETE is not permitted");
+	}
+
+	@Override
+	public <M extends MappedObject> int applyDelete(ConnectionFacade connection, List<M> listObjects,
+			List<M> listDeleted) throws SQLException, ValueBindingException, DataObjectException {
+		throw new InvalidSQLOperationException(getMappedObjectClassKey().getSimpleName(),
+				"DELETE is not permitted");
 	}
 }

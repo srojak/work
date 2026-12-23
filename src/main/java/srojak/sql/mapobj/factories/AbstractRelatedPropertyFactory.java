@@ -19,8 +19,9 @@ package srojak.sql.mapobj.factories;
 import srojak.core.keys.ClassKey;
 import srojak.core.logic.FlagsShort;
 import srojak.core.logic.FlagsShortTest;
-import srojak.numerics.NullableFactoryOf;
+import srojak.numerics.nullable.NullableEnumNotEncd;
 import srojak.sql.mapobj.MappedObjectException;
+import srojak.sql.mapobj.annots.RelatedEnum;
 import srojak.sql.mapobj.annots.RelatedMappedObject;
 import srojak.sql.mapobj.properties.MappedObjectRelatedPropertyFlags;
 import srojak.sql.mapobj.propext.MappedRelatedObjectPropertyFactory;
@@ -35,7 +36,7 @@ public abstract class AbstractRelatedPropertyFactory
 	protected final FlagsShort _flags;
 	protected String _nameSymbolic;
 	protected ClassKey _keyDataClass;
-	protected NullableFactoryOf<?> _factoryData;
+	protected Class<? extends Enum<?>> _classEnum;
 
 	/**
 	 * 
@@ -45,7 +46,7 @@ public abstract class AbstractRelatedPropertyFactory
 		_flags = new FlagsShort();
 		_nameSymbolic = null;
 		_keyDataClass = null;
-		_factoryData = null;
+		_classEnum = null;
 	}
 
 	@Override
@@ -71,6 +72,16 @@ public abstract class AbstractRelatedPropertyFactory
 		}
 		// interfaces are allowed
 		_keyDataClass = new ClassKey(annotRelated.objectClass(), true);
+	}
+
+	@Override
+	public void apply(ClassKey keyForObject, RelatedEnum annotRelated) throws MappedObjectException {
+		_nameSymbolic = annotRelated.name();
+		if (_nameSymbolic.isBlank()) {
+			throw new MappedObjectException(keyForObject, "symbolic name is blank");
+		}
+		_keyDataClass = new ClassKey(NullableEnumNotEncd.class, true);
+		_classEnum = annotRelated.enumClass();
 	}
 
 }

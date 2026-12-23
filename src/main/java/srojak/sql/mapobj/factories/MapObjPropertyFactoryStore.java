@@ -25,6 +25,7 @@ import java.util.ServiceLoader;
 import srojak.core.Single;
 import srojak.core.logic.BooleanFlag;
 import srojak.core.tools.ServiceLoaderMethods;
+import srojak.numerics.nullable.NullableEnumNotEncd;
 import srojak.sql.mapobj.MappedPropertyFactoryService;
 import srojak.sql.mapobj.propext.MappedObjectDataSourcePropertyFactory;
 import srojak.sql.mapobj.propext.MappedRelatedObjectPropertyFactory;
@@ -42,7 +43,7 @@ public class MapObjPropertyFactoryStore {
 	private static final BooleanFlag _fInitialized = new BooleanFlag(false);
 	
 	public static void initialize() {
-		if (!_fInitialized.getState()) {
+		if (!_fInitialized.isSet()) {
 			// TODO: implement self-load
 			MappedObjectDataSourcePropertyFactory[] factories = {
 					new NullableBooleanPropertyFactory(),
@@ -57,6 +58,8 @@ public class MapObjPropertyFactoryStore {
 					new NullableDurationPropertyFactory(),
 					new NullableDateTimeOffsetPropertyFactory(),
 					new NullableUUIDPropertyFactory(),
+					new NullableBigIntPropertyFactory(),
+					new NullableDecimalPropertyFactory(),
 					new NullableXMLPropertyFactory(),
 					new NullableCollatedStringPropertyFactory(),
 			};
@@ -67,13 +70,14 @@ public class MapObjPropertyFactoryStore {
 			
 			_mapRelated.put(Single.class, new RelatedSingletonPropertyFactory());
 			_mapRelated.put(List.class, new RelatedListPropertyFactory());
+			_mapRelated.put(NullableEnumNotEncd.class, new RelatedEnumPropertyFactory());
 			
 			_fInitialized.set();
 		}
 	}
 	
 	public static boolean isReady() {
-		return _fInitialized.getState();
+		return _fInitialized.isSet();
 	}
 	
 	public static int countDataSourceFactories() {

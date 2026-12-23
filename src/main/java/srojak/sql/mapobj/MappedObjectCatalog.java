@@ -17,6 +17,7 @@
 package srojak.sql.mapobj;
 
 import java.util.Objects;
+import java.util.Optional;
 
 import srojak.core.keys.ClassKey;
 import srojak.sql.mapobj.impl.MappedObjectStore;
@@ -34,16 +35,22 @@ public class MappedObjectCatalog {
 		return MappedObjectStore.isKnown(key);
 	}
 	
-	public static ObjectMapping getMappingFor(Class<?> classMapped) 
+	public static Optional<ObjectMapping> getMappingFor(Class<?> classMapped) {
+		Objects.requireNonNull(classMapped, "classMapped");
+		ClassKey key = new ClassKey(classMapped);
+		return MappedObjectStore.getObjectMappingFor(key);
+	}
+	
+	public static ObjectMapping getOrCreateMappingFor(Class<?> classMapped) 
 			throws MappedObjectException {
 		Objects.requireNonNull(classMapped, "classMapped");
 		ClassKey key = new ClassKey(classMapped);
-		ObjectMapping mapping = MappedObjectStore.getObjectMappingFor(key);
-		if (mapping == null) {
-			mapping = new ObjectMappingCarrier(key.getReferencedClass());
-			mapping.process();
-			MappedObjectStore.register(key, mapping);
-		}
+		Optional<ObjectMapping> optMapping = MappedObjectStore.getObjectMappingFor(key);
+		if (optMapping.isPresent())
+			return optMapping.get();
+		ObjectMapping mapping = new ObjectMappingCarrier(key.getReferencedClass());
+		mapping.process();
+		MappedObjectStore.register(key, mapping);
 		return mapping;
 	}
 }

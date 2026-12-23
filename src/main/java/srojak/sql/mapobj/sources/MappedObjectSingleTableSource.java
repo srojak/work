@@ -19,12 +19,11 @@ package srojak.sql.mapobj.sources;
 import java.util.Objects;
 
 import srojak.sql.DatabaseObject;
-import srojak.sql.InvalidSQLIdentifierException;
 import srojak.sql.SQLCommon;
-import srojak.sql.mapobj.ObjectMapping;
 import srojak.sql.mapobj.annots.SingleTableSource;
 import srojak.sql.mapobj.annots.SourceDataModification;
 import srojak.sql.names.DatabaseObjectSimpleName;
+import srojak.sql.names.SQLNamePart;
 import srojak.sql.names.SchemaObjectName;
 
 /**
@@ -41,34 +40,28 @@ public class MappedObjectSingleTableSource
 	public MappedObjectSingleTableSource(SingleTableSource annotSource) {
 		super();
 		Objects.requireNonNull(annotSource, "annotSource");
+		SQLNamePart npName = SQLNamePart.interpret(annotSource.name());
 		if (annotSource.schema().isBlank()) {
-			_sourceObject = new DatabaseObjectSimpleName(annotSource.name());
+			_sourceObject = new DatabaseObjectSimpleName(npName);
 		} else {
-			_sourceObject = new SchemaObjectName(annotSource.schema(),
-					annotSource.name());
+			SQLNamePart npSchema = SQLNamePart.interpret(annotSource.schema());
+			_sourceObject = new SchemaObjectName(npSchema, npName);
 		}
 		_alias = "";
 		_restrict = annotSource.restriction();
 		_keyColumns = 0;
 	}
 	
-	public MappedObjectSingleTableSource(DatabaseObject dbobj) {
+	MappedObjectSingleTableSource(DatabaseObject dbobj, String strAlias,
+			String strRestriction, int nKeyColumns) {
 		super();
 		Objects.requireNonNull(dbobj, "dbobj");
-		_sourceObject = dbobj;
-		_alias = "";
-		_restrict = "";
-		_keyColumns = 0;
-	}
-	
-	public MappedObjectSingleTableSource(DatabaseObject dbobj, String strRestriction) {
-		super();
-		Objects.requireNonNull(dbobj, "dbobj");
+		Objects.requireNonNull(strAlias, "strAlias");
 		Objects.requireNonNull(strRestriction, "strRestriction");
 		_sourceObject = dbobj;
-		_alias = "";
+		_alias = strAlias;
 		_restrict = strRestriction;
-		_keyColumns = 0;
+		_keyColumns = nKeyColumns;
 	}
 	
 	public DatabaseObject sourceObject() {
@@ -97,11 +90,8 @@ public class MappedObjectSingleTableSource
 		Objects.requireNonNull(annotModif, "annotModif");
 		super.applySourceModification(annotModif);
 		_alias = annotModif.sourceAlias();
-		if (!SQLCommon.isValidIdentifier(_alias)) {
-			throw new InvalidSQLIdentifierException(_alias, "is not a valid identifier");
-		}
-		if (SQLCommon.isWordReserved(_alias)) {
-			throw new InvalidSQLIdentifierException(_alias, "is a reserved word");
+		if (!_alias.isBlank()) {
+			SQLCommon.validateIdentifier(_alias);
 		}
 		_keyColumns = annotModif.keyColumns();
 		if (annotModif.canInsert()) {
@@ -116,19 +106,4 @@ public class MappedObjectSingleTableSource
 			}
 		}
 	}
-
-	@Override
-	public String stmtRead(ObjectMapping mapping) {
-		validateMapping(mapping);
-		StringBuilder sbQuery = new StringBuilder("SELECT ");
-		sbQuery.append(queryColumns(mapping));
-		sbQuery.append("\n\tFROM ");
-		sbQuery.append(_sourceObject.fullName());
-		if (!_restrict.isBlank()) {
-			sbQuery.append("\n\tWHERE ");
-			sbQuery.append(_restrict);
-		}
-		return sbQuery.toString();
-	}
-
 }

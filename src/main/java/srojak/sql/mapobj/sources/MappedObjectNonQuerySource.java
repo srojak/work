@@ -31,10 +31,4 @@ public class MappedObjectNonQuerySource
 	public MappedObjectNonQuerySource() {
 		super();
 	}
-
-	@Override
-	public String stmtRead(ObjectMapping mapping) {
-		throw new UnsupportedOperationException("not sourced from a query");
-	}
-
 }

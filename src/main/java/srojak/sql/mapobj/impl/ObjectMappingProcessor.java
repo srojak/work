@@ -46,16 +46,20 @@ import srojak.debug.DebugAccessConsFlags;
 import srojak.debug.DebugNexus;
 import srojak.debug.DebugSwitch;
 import srojak.debug.DebugSwitchTool;
+import srojak.sql.mapobj.AbstractMappedObject;
+import srojak.sql.mapobj.AbstractMappedObjectTyped;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.ObjectMapping;
 import srojak.sql.mapobj.annots.ColumnCalculation;
 import srojak.sql.mapobj.annots.ColumnSource;
 import srojak.sql.mapobj.annots.ColumnTimeZone;
+import srojak.sql.mapobj.annots.DecimalColumnSource;
 import srojak.sql.mapobj.annots.KeyColumn;
 import srojak.sql.mapobj.annots.MappedObjectBase;
 import srojak.sql.mapobj.annots.NonQuerySource;
 import srojak.sql.mapobj.annots.ParseFormat;
 import srojak.sql.mapobj.annots.QuerySourceClass;
+import srojak.sql.mapobj.annots.RelatedEnum;
 import srojak.sql.mapobj.annots.RelatedMappedObject;
 import srojak.sql.mapobj.annots.SingleTableSource;
 import srojak.sql.mapobj.annots.SourceDataModification;
@@ -63,6 +67,7 @@ import srojak.sql.mapobj.annots.TextColumnSource;
 import srojak.sql.mapobj.annots.UseCollation;
 import srojak.sql.mapobj.annots.UseNamedCollation;
 import srojak.sql.mapobj.factories.MapObjPropertyFactoryStore;
+import srojak.sql.mapobj.factories.MappedDecimalPropertyFactory;
 import srojak.sql.mapobj.factories.MappedTextPropertyFactory;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.properties.MappedObjectRelatedProperty;
@@ -182,14 +187,23 @@ public class ObjectMappingProcessor {
 		}
 		Class<?> classSuper = _classMapped.getReferencedSuperclass();
 		while (!Object.class.equals(classSuper)) {
+			if (classSuper.equals(AbstractMappedObject.class)
+					|| classSuper.equals(AbstractMappedObjectTyped.class)) {
+				break;
+			}
 			MappedObjectBase annotBase = classSuper.getAnnotation(MappedObjectBase.class);
+			fields = classSuper.getDeclaredFields();
+			final int nFields2 = fields.length;
+			final String strSuper = classSuper.getName();
 			if (annotBase != null) {
-				fields = classSuper.getDeclaredFields();
-				final int nFields2 = fields.length;
-				final String strSuper = classSuper.getName();
 				_swDebugClass.record(ObsLevel.DEBUG, () -> "read " + nFields2 + " fields from " + strSuper);
 				for (Field f : fields) {
 					_mapFields.putIfAbsent(f.getName(), f);
+				}
+			} else {
+				if (nFields2 > 0) {
+					_swDebugClass.record(ObsLevel.WARN, "class " + classSuper 
+							+ " is not marked as a base class but it has " + nFields2 + " fields");
 				}
 			}
 			classSuper = classSuper.getSuperclass();
@@ -242,6 +256,7 @@ public class ObjectMappingProcessor {
 				setColumns.add(property.columnName());
 				continue loopFields;
 			}
+			
 			TextColumnSource tcs = field.getAnnotation(TextColumnSource.class);
 			if (tcs != null) {
 				if (setColumns.contains(tcs.name())) {
@@ -304,6 +319,39 @@ public class ObjectMappingProcessor {
 				}
 				continue loopFields;
 			}
+			
+			DecimalColumnSource dcs = field.getAnnotation(DecimalColumnSource.class);
+			if (dcs != null) {
+				if (setColumns.contains(dcs.name())) {
+					_mapping.recordError(errors, "duplicate column name \"" + dcs.name() + "\"");
+					continue loopFields;
+				}
+				MappedObjectDataSourcePropertyFactory factory = MapObjPropertyFactoryStore.getForDataSource(field.getType());
+				if (factory == null) {
+					_mapping.recordError(errors, "field " + field.getName() + " has unrecognized data type");
+					continue loopFields;
+				}
+				if (factory instanceof MappedDecimalPropertyFactory factoryDec) {
+					factoryDec.reset();
+					factoryDec.setField(field);
+					field.setAccessible(true);
+					factoryDec.apply(_classMapped, dcs);
+					if (kc != null) {
+						factoryDec.apply(_classMapped, kc);
+						_mapping.applyFlag(true, ObjectMapping.FLAGS_IS_KEYED);
+					}
+					if (ccalc != null) {
+						factoryDec.apply(_classMapped, ccalc);
+					}
+					MappedObjectDataSourceProperty property = factoryDec.create(_classMapped);
+					_listColumns.add(property);
+					setColumns.add(property.columnName());
+				} else {
+					_mapping.recordError(errors, "field" + field.getName() + " is not a decimal field");
+				}
+				continue loopFields;
+			}
+			
 			RelatedMappedObject annotRelated = field.getAnnotation(RelatedMappedObject.class);
 			if (annotRelated != null) {
 				if (setSymbols.contains(annotRelated.name())) {
@@ -322,6 +370,28 @@ public class ObjectMappingProcessor {
 				MappedObjectRelatedProperty property = factory.create(_classMapped);
 				_listRelated.add(property);
 				setSymbols.add(property.symbolicName());
+				continue loopFields;
+			}
+			
+			RelatedEnum annotRelEnum = field.getAnnotation(RelatedEnum.class);
+			if (annotRelEnum != null) {
+				if (setSymbols.contains(annotRelEnum.name())) {
+					_mapping.recordError(errors, "duplicate symbolic name \"" + annotRelEnum.name() + "\"");
+					continue loopFields;
+				}
+				MappedRelatedObjectPropertyFactory factory = MapObjPropertyFactoryStore.getForRelatedObject(field.getType());
+				if (factory == null) {
+					_mapping.recordError(errors, "field " + field.getName() + " has unrecognized data type");
+					continue loopFields;
+				}
+				factory.reset();
+				factory.setField(field);
+				field.setAccessible(true);
+				factory.apply(_classMapped, annotRelEnum);
+				MappedObjectRelatedProperty property = factory.create(_classMapped);
+				_listRelated.add(property);
+				setSymbols.add(property.symbolicName());
+				continue loopFields;
 			}
 		}
 		

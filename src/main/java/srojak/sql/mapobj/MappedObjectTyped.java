@@ -16,6 +16,9 @@
  */
 package srojak.sql.mapobj;
 
+import java.util.Collection;
+import java.util.function.BiPredicate;
+
 import srojak.core.Equatable;
 
 /**

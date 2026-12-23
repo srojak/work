@@ -30,8 +30,8 @@ import srojak.numerics.nullable.text.NullableTextReaderCommon;
 import srojak.sql.ValueBindingException;
 import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
-import srojak.sql.mapobj.PropertyReceivesIdentityValue;
 import srojak.sql.mapobj.properties.AbstractMappedComparableProperty;
+import srojak.sql.mapobj.properties.PropertyReceivesIdentityValue;
 import srojak.sql.valbind.JdbcValueBinding;
 import srojak.sql.valbind.NullableSmallintValueBinding;
 

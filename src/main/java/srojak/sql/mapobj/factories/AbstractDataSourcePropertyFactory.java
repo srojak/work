@@ -17,7 +17,6 @@
 package srojak.sql.mapobj.factories;
 
 import java.util.Objects;
-import java.util.Optional;
 
 import srojak.core.keys.ClassKey;
 import srojak.core.logic.FlagsInt;
@@ -156,7 +155,7 @@ public abstract class AbstractDataSourcePropertyFactory
 		FullyQualifiedColumnName fqColumn = null;
 		SQLNamePart nmAlias = _aliasColumn;
 		if (_calc == null) {
-			SQLNamePart nmColumn = new SQLNamePart(_nameColumn);
+			SQLNamePart nmColumn = SQLNamePart.interpret(_nameColumn);
 			if (_aliasSource == null) {
 				fqColumn = new SourceColumnName(nmColumn);
 			} else {
@@ -165,7 +164,7 @@ public abstract class AbstractDataSourcePropertyFactory
 		} else {
 			fqColumn = new SourceColumnExpr(_calc);
 			// the referenced column name becomes the alias
-			nmAlias = new SQLNamePart(_nameColumn);
+			nmAlias = SQLNamePart.interpret(_nameColumn);
 		}
 		if (nmAlias == null) {
 			return new SelectColumn(fqColumn);

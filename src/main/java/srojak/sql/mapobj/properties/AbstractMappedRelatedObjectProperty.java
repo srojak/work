@@ -23,10 +23,7 @@ import java.util.Optional;
 import srojak.core.keys.ClassKey;
 import srojak.core.logic.FlagsShort;
 import srojak.core.logic.FlagsShortTest;
-import srojak.numerics.NullableFactoryOf;
-import srojak.numerics.nullable.NullableGenericFactory;
 import srojak.numerics.nullable.keys.NullableCompositeKey;
-import srojak.sql.mapobj.AbstractMappedObject;
 import srojak.sql.mapobj.MappedObject;
 
 /**
@@ -70,6 +67,11 @@ public abstract class AbstractMappedRelatedObjectProperty
 	@Override
 	public boolean isKeyed() {
 		return _flags.test(FLAGS_IS_KEYED);
+	}
+
+	@Override
+	public boolean includeInSnapshot() {
+		return false;
 	}
 
 	@Override

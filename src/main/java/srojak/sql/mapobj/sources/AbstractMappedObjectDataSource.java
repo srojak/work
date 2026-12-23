@@ -16,18 +16,15 @@
  */
 package srojak.sql.mapobj.sources;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.StringJoiner;
 
-import srojak.core.excepts.InvalidOperationException;
 import srojak.core.logic.FlagsInt;
 import srojak.core.logic.FlagsIntTest;
 import srojak.sql.mapobj.InvalidMappedObjectException;
 import srojak.sql.mapobj.ObjectMapping;
 import srojak.sql.mapobj.annots.SourceDataModification;
 import srojak.sql.mapobj.impl.MappedObjectDataSourceSetup;
-import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 
 /**
  * @author Stephen

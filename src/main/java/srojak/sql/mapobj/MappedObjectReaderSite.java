@@ -25,6 +25,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 import srojak.core.Single;
+import srojak.sql.SQLCommon;
 import srojak.sql.mapobj.sources.MappedObjectCombinedSource;
 
 /**
@@ -76,21 +77,13 @@ public class MappedObjectReaderSite
 		ResultSet rset = cfs.executeQuery(stmt);
 		readManyFromResultSet(rset, cfs.getFactory(), m -> list.add(m));
 	}
-	
-	private void validateConcurrency(int concurrency) {
-		// whatever the allowable values of concurrency are,
-		// we know they are positive
-		if (concurrency <= 0) {
-			throw new IllegalArgumentException("invalid concurrency");
-		}
-	}
 
 	@Override
 	public <M extends MappedObjectTyped<M>> void readFrom(Connection connect, MappedObjectCombinedSource<M> cfs,
 			int concurrency, Consumer<M> consumer) throws SQLException, MappedObjectException {
 		Objects.requireNonNull(connect, "connect");
 		Objects.requireNonNull(consumer, "consumer");
-		validateConcurrency(concurrency);
+		SQLCommon.validateConcurrency(concurrency);
 		if (connect.isClosed()) {
 			throw new IllegalArgumentException("connection is closed");
 		}
@@ -107,7 +100,7 @@ public class MappedObjectReaderSite
 			int concurrency, List<M> list) throws SQLException, MappedObjectException {
 		Objects.requireNonNull(connect, "connect");
 		Objects.requireNonNull(list, "list");
-		validateConcurrency(concurrency);
+		SQLCommon.validateConcurrency(concurrency);
 		if (connect.isClosed()) {
 			throw new IllegalArgumentException("connection is closed");
 		}

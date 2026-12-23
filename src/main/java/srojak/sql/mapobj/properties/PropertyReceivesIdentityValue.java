@@ -14,10 +14,12 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.sql.mapobj;
+package srojak.sql.mapobj.properties;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+
+import srojak.sql.mapobj.MappedObject;
 
 /**
  * @author Stephen
@@ -25,6 +27,7 @@ import java.sql.SQLException;
  */
 public interface PropertyReceivesIdentityValue {
 
+	Object getFieldValue(MappedObject instance);
 	void setIdentityValueFrom(MappedObject instance, ResultSet rset) 
 			throws SQLException;
 }

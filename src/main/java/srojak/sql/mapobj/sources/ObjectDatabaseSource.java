@@ -16,12 +16,13 @@
  */
 package srojak.sql.mapobj.sources;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.List;
 
+import srojak.sql.ConnectionFacade;
 import srojak.sql.DataObjectException;
 import srojak.sql.ValueBindingException;
 import srojak.sql.elements.SelectColumn;
@@ -49,10 +50,25 @@ public interface ObjectDatabaseSource {
 	InsertStatementAndColumns generateInsert();
 	UpdateStatementAndColumns generateUpdate();
 	DeleteStatementAndColumns generateDelete();
-	PreparedStatement prepareStatementFrom(Connection connection, 
+	PreparedStatement prepareStatementFrom(ConnectionFacade connection, 
 				StatementWithColumnNames genStmt)
 			throws SQLException;
 	<M extends MappedObject> void applyBindings(PreparedStatement stmt, 
 				StatementWithColumnNames genStmt, M instance)
 			throws SQLException, ValueBindingException, DataObjectException;
+	<M extends MappedObject> int applyInsert(ConnectionFacade connection,
+			List<M> listObjects)
+		throws SQLException, ValueBindingException, DataObjectException;
+	<M extends MappedObject> int applyUpdate(ConnectionFacade connection,
+				List<M> listObjects)
+			throws SQLException, ValueBindingException, DataObjectException;
+	<M extends MappedObject> int applyUpdate(ConnectionFacade connection,
+			List<M> listObjects, List<M> listUpdated)
+		throws SQLException, ValueBindingException, DataObjectException;
+	<M extends MappedObject> int applyDelete(ConnectionFacade connection,
+			List<M> listObjects)
+		throws SQLException, ValueBindingException, DataObjectException;
+	<M extends MappedObject> int applyDelete(ConnectionFacade connection,
+			List<M> listObjects, List<M> listDeleted)
+		throws SQLException, ValueBindingException, DataObjectException;
 }

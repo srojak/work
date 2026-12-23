@@ -19,6 +19,7 @@ package srojak.sql.mapobj.propext;
 import srojak.core.keys.ClassKey;
 import srojak.core.logic.FlagsShortTest;
 import srojak.sql.mapobj.MappedObjectException;
+import srojak.sql.mapobj.annots.RelatedEnum;
 import srojak.sql.mapobj.annots.RelatedMappedObject;
 import srojak.sql.mapobj.properties.MappedObjectRelatedProperty;
 import srojak.sql.mapobj.properties.MappedObjectRelatedPropertyFlags;
@@ -33,6 +34,8 @@ public interface MappedRelatedObjectPropertyFactory
 	FlagsShortTest flagsDefining();
 	String symbolicName();
 	void apply(ClassKey keyForObject, RelatedMappedObject annotRelated) 
+			throws MappedObjectException;
+	void apply(ClassKey keyForObject, RelatedEnum annotRelated)
 			throws MappedObjectException;
 	MappedObjectRelatedProperty create(ClassKey keyForObject) 
 			throws MappedObjectException;

@@ -57,7 +57,7 @@ public abstract class AbstractDSScalarPropertyFactory
 			_aliasSource = annotColumn.source();
 		}
 		if (!annotColumn.alias().isBlank()) {
-			_aliasColumn = new SQLNamePart(annotColumn.alias());
+			_aliasColumn = SQLNamePart.interpret(annotColumn.alias());
 		}
 	}
 }

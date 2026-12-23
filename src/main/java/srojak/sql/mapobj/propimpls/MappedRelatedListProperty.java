@@ -78,7 +78,6 @@ public class MappedRelatedListProperty
 			List<Object> list = (List<Object>) getFieldValue(instance);
 			list.add((Object) obj.get());
 		}
-		super.assignOptional(instance, obj);
 	}
 
 }

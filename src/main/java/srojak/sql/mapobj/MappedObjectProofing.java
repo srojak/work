@@ -18,6 +18,7 @@ package srojak.sql.mapobj;
 
 import java.util.Objects;
 
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.observe.ObsLevel;
 import srojak.core.observe.ObservationCollectorCore;
 import srojak.debug.DebugAccessConsFlags;
@@ -25,6 +26,7 @@ import srojak.debug.DebugNexus;
 import srojak.debug.DebugSwitch;
 import srojak.debug.DebugSwitchTool;
 import srojak.sql.DatabaseAction;
+import srojak.sql.SQLLogger;
 
 /**
  * @author Stephen
@@ -35,7 +37,8 @@ public class MappedObjectProofing {
 	private static boolean _validateAssignments = false;
 	private static boolean _validateFetches = false;
 	private static boolean _proveConstructor = false;
-	private static ObsLevel _levelLogGeneratedSQL = ObsLevel.FINEST;
+	private static DiagnosticBehavior _dgnbGeneratedSQL
+			= DiagnosticBehavior.NULL;
 		
 	private static final DebugSwitch _swDebugClass;
 	private static final DebugSwitch _swDebugSQL;
@@ -71,13 +74,13 @@ public class MappedObjectProofing {
 		_proveConstructor = bState;
 	}
 	
-	public static ObsLevel logGeneratedSQLAtLevel() {
-		return _levelLogGeneratedSQL;
+	public static DiagnosticBehavior getGeneratedSQLBehavior() {
+		return _dgnbGeneratedSQL;
 	}
 	
-	public static void setLogGeneratedSQL(ObsLevel level) {
-		ObsLevel.validateEventLevel(level);
-		_levelLogGeneratedSQL = level;
+	public static void setGeneratedSQLBehavior(DiagnosticBehavior behavior) {
+		Objects.requireNonNull(behavior, "behavior");
+		_dgnbGeneratedSQL = behavior;
 	}
 	
 	public static void recordOptionsTo(ObservationCollectorCore collector) {
@@ -87,13 +90,22 @@ public class MappedObjectProofing {
 			cb.appendContent("\n  validate assignments: ").appendContent(_validateAssignments);
 			cb.appendContent("\n  validate fetches: ").appendContent(_validateFetches);
 			cb.appendContent("\n  prove constructor: ").appendContent(_proveConstructor);
-			cb.appendContent("\n  log generated SQL at: ").appendContent(_levelLogGeneratedSQL);
+			cb.appendContent("\n  generated SQL behavior: ").appendContent(_dgnbGeneratedSQL);
 		});
+	}
+	
+	public static void recordMiscMessage(DatabaseAction action, String strMessage) {
+		Objects.requireNonNull(action, "action");
+		Objects.requireNonNull(strMessage, "strMessage");
+		_swDebugClass.record(ObsLevel.INFO, () -> action.name() + ": " + strMessage);
 	}
 	
 	public static void recordGeneratedSQL(DatabaseAction action, String strStatement) {
 		Objects.requireNonNull(action, "action");
 		Objects.requireNonNull(strStatement, "strStatement");
-		_swDebugSQL.record(_levelLogGeneratedSQL, () -> action.name() + ": " + strStatement);
+		DiagnosticBehavior behavior = _dgnbGeneratedSQL;
+		if (behavior.isActive()) {
+			SQLLogger.logSQL(action, strStatement);
+		}
 	}
 }

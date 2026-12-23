@@ -18,9 +18,9 @@ package srojak.sql.mapobj;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 import srojak.collate.Collation;
 import srojak.core.collections.OrderedList;
@@ -29,11 +29,12 @@ import srojak.core.observe.ObservedActivity;
 import srojak.mantle.collections.NamedTokenMap;
 import srojak.numerics.NullableComparable;
 import srojak.numerics.nullable.text.NamedNullableTextReader;
+import srojak.sql.mapobj.impl.MappedObjectFactorySite;
 import srojak.sql.mapobj.parse.MappedObjectParseDescriptor;
 import srojak.sql.mapobj.parse.ParseOptions;
+import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.sources.MappedObjectCombinedSource;
-import srojak.sql.mapobj.sources.MappedObjectQueryDataSource;
-import srojak.sql.mapobj.sources.MappedObjectSingleTableSource;
+import srojak.sql.mapobj.sources.MappedObjectDataSourceFactory;
 import srojak.sql.mapobj.sources.ObjectDatabaseSource;
 
 /**
@@ -41,7 +42,7 @@ import srojak.sql.mapobj.sources.ObjectDatabaseSource;
  *
  * @param <M>
  */
-public interface MappedObjectFactory<M extends MappedObjectTyped<M>> {
+public interface MappedObjectFactory<M extends MappedObject> {
 
 	ClassKey makesClass();
 
@@ -51,6 +52,8 @@ public interface MappedObjectFactory<M extends MappedObjectTyped<M>> {
 	 */
 	void initialize() 
 			throws MappedObjectException;
+	
+	boolean isReady();
 
 	ObservedActivity getFactoryActivity();
 
@@ -59,15 +62,15 @@ public interface MappedObjectFactory<M extends MappedObjectTyped<M>> {
 	<P extends NullableComparable<P>> 
 			Comparator<P> getComparatorForColumnAs(String strColumn);
 	
+	Optional<MappedObjectDataSourceProperty> getIdentityProperty();
+	
 	ObjectMapping getMappingForObject();
 	
 	ObjectDatabaseSource getDatabaseSource();
 	
 	MappedObjectCombinedSource<M> getCombinedSource();
 	
-	MappedObjectCombinedSource<M> getCombinedSourceUsing(MappedObjectSingleTableSource sourceData);
-	
-	MappedObjectCombinedSource<M> getCombinedSourceUsing(MappedObjectQueryDataSource sourceData);
+	MappedObjectCombinedSource<M> getCombinedSourceUsing(MappedObjectDataSourceFactory factorySource);
 
 	M createInstance() throws MappedObjectException;
 
@@ -78,10 +81,12 @@ public interface MappedObjectFactory<M extends MappedObjectTyped<M>> {
 				ParseOptions ... options);
 
 	M createInstanceAndPopulateFrom(MappedObjectParseDescriptor parsers,
-				OrderedList<String> listTokens);
+				OrderedList<String> listTokens) 
+			throws PropertyTokenParseException;
 	
 	M createInstanceAndPopulateFrom(MappedObjectParseDescriptor parsers,
-				NamedTokenMap mapTokens);
+				NamedTokenMap mapTokens) 
+			throws PropertyTokenParseException;
 	
 	static <M extends MappedObjectTyped<M>> MappedObjectFactory<M> create(Class<M> classObj) {
 		return new MappedObjectFactorySite<M>(classObj);

@@ -25,4 +25,5 @@ public interface MappedObjectFlags {
 	static final short FLAGS_MO_MODIFIED = 0x1;
 	static final short FLAGS_MO_FROM_DB = 0x2;
 	static final short FLAGS_MO_SHOULD_DELETE = 0x4;
+	static final short FLAGS_MO_PENDING_COMMIT = 0x8;
 }

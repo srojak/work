@@ -18,9 +18,12 @@ package srojak.sql.mapobj.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
+import srojak.sql.mapobj.properties.MappedObjectProperty;
 import srojak.sql.mapobj.properties.MappedObjectRelatedProperty;
 
 /**
@@ -54,6 +57,24 @@ public class MappedObjectPropertyStore {
 	
 	public Stream<MappedObjectRelatedProperty> propertiesforRelatedObjects() {
 		return _listRelated.stream();
+	}
+	
+	public Stream<MappedObjectProperty> propertiesAll() {
+		return Stream.concat(_listColumns.stream(), _listRelated.stream());
+	}
+	
+	public Optional<MappedObjectDataSourceProperty>
+			getPropertyForColumnsWhere(Predicate<MappedObjectDataSourceProperty> predicate) {
+		return _listColumns.stream().filter(predicate).findFirst();
+	}
+	
+	public Optional<MappedObjectRelatedProperty>
+			getPropertyForRelatedObjectsWhere(Predicate<MappedObjectRelatedProperty> predicate) {
+		return _listRelated.stream().filter(predicate).findFirst();
+	}
+	
+	public Optional<MappedObjectProperty> getPropertyWhere(Predicate<MappedObjectProperty> predicate) {
+		return propertiesAll().filter(predicate).findFirst();
 	}
 	
 	public List<MappedObjectDataSourceProperty> listOfColumnProperties() {

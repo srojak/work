@@ -18,8 +18,6 @@ package srojak.sql.mapobj.sources;
 
 import java.util.Objects;
 
-import srojak.sql.mapobj.ObjectMapping;
-
 /**
  * @author Stephen
  *
@@ -41,10 +39,4 @@ public class MappedObjectQuerySourceEnvelope
 	public String getQuery() {
 		return _query.stmtQuery();
 	}
-
-	@Override
-	public String stmtRead(ObjectMapping mapping) {
-		return _query.stmtQuery();
-	}
-
 }

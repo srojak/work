@@ -14,16 +14,35 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.sql.mapobj;
+package srojak.sql.mapobj.factories;
 
-import srojak.numerics.HasSettableTimeZone;
+import srojak.core.keys.ClassKey;
+import srojak.numerics.nullable.NullableBigInt;
+import srojak.sql.elements.SelectColumn;
+import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
+import srojak.sql.mapobj.propimpls.MappedBigIntProperty;
 
 /**
- * @author Stephen
+ * @author Stephen Rojak
  *
  */
-public interface MappedObjectTimeZonedProperty
-		extends MappedObjectDataSourceProperty, HasSettableTimeZone {
+public class NullableBigIntPropertyFactory
+		extends AbstractDSScalarPropertyFactory {
+
+	/**
+	 * @param classToMatch
+	 */
+	public NullableBigIntPropertyFactory() {
+		super(NullableBigInt.class);
+	}
+
+	@Override
+	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
+		SelectColumn columnSelect = formSelectColumn();
+		MappedBigIntProperty property = new MappedBigIntProperty(_field, _nameColumn, columnSelect, _flags);
+		applyCommonDataSource(property);
+		return property;
+	}
 
 }

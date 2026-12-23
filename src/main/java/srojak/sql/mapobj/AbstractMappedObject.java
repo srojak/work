@@ -25,18 +25,27 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import srojak.change.ObjectSnapshot;
 import srojak.collate.Collation;
+import srojak.core.events.CommonEventListenerList;
+import srojak.core.events.CommonEventListenerStore;
+import srojak.core.events.ObjectPropertyChangeEvent;
+import srojak.core.events.ObjectPropertyChangeListener;
+import srojak.core.excepts.InvalidOperationException;
 import srojak.core.logic.FlagsShort;
 import srojak.core.logic.FlagsShortTest;
 import srojak.core.observe.CoreObservers;
 import srojak.core.observe.ObsLevel;
 import srojak.sql.DataObjectException;
 import srojak.sql.DatabaseAction;
+import srojak.sql.DatabaseTransaction;
 import srojak.sql.ValueBindingException;
+import srojak.sql.collections.JdbcValueBindingList;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.properties.MappedObjectRelatedProperty;
 import srojak.sql.mapobj.properties.MappedObjectTextProperty;
-import srojak.sql.valbind.JdbcValueBinding;
+import srojak.sql.mapobj.properties.PropertyReceivesIdentityValue;
+import srojak.sql.pstmt.BindableColumnNames;
 
 /**
  * @author Stephen
@@ -44,16 +53,19 @@ import srojak.sql.valbind.JdbcValueBinding;
  */
 public abstract class AbstractMappedObject
 		implements MappedObject, MappedObjectFlags {
+	protected final CommonEventListenerStore _listeners;
 	private final FlagsShort _flagsMap;
 	private ObjectMapping _mapping;
 	
 	protected AbstractMappedObject() {
+		_listeners = new CommonEventListenerList();
 		_flagsMap = new FlagsShort();
 		_mapping = null;
 	}
 	
 	protected AbstractMappedObject(ObjectMapping mapping) 
 			throws MappedObjectException {
+		_listeners = new CommonEventListenerList();
 		Objects.requireNonNull(mapping, "mapping");
 		_flagsMap = new FlagsShort();
 		_mapping = mapping;
@@ -103,6 +115,11 @@ public abstract class AbstractMappedObject
 		return _flagsMap.test(FLAGS_MO_SHOULD_DELETE);
 	}
 	
+	@Override
+	public boolean hasPendingCommit() {
+		return _flagsMap.test(FLAGS_MO_PENDING_COMMIT);
+	}
+
 	protected void markDirty() {
 		_flagsMap.set(FLAGS_MO_MODIFIED);
 	}
@@ -118,13 +135,51 @@ public abstract class AbstractMappedObject
 	}
 	
 	@Override
+	public void restoreFlags(FlagsShortTest flags) {
+		_flagsMap.copyFrom(flags);
+	}
+	
+	protected void raiseObjectPropertyChange(ObjectPropertyChangeEvent event) {
+		Objects.requireNonNull(event, "event");
+		_listeners.forEach(ObjectPropertyChangeListener.class, ls -> ls.propertyChanged(event));
+	}
+
+	@Override
+	public void raiseObjectPropertyChange(String strProperty, Object objValue) {
+		ObjectPropertyChangeEvent event = new ObjectPropertyChangeEvent(this, strProperty, objValue);
+		_listeners.forEach(ObjectPropertyChangeListener.class, ls -> ls.propertyChanged(event));
+	}
+
+	@Override
 	public void afterDatabaseAction(DatabaseAction action) {
+		Objects.requireNonNull(action, "action");
+		switch (action) {
+		case INSERT:
+		case UPDATE:
+		case DELETE:
+			throw new InvalidOperationException(action.name(),
+						"this form of afterDatabaseAction cannot be used");
+			
+		case QUERY:
+			_flagsMap.clear(FLAGS_MO_MODIFIED);
+			_flagsMap.set(FLAGS_MO_FROM_DB);
+			break;
+			
+		default:
+			// no effect
+		}
+	}
+
+	protected void afterDatabaseAction(DatabaseAction action, boolean bIsInTransaction) {
 		Objects.requireNonNull(action, "action");
 		switch (action) {
 		case INSERT:
 		case UPDATE:
 			_flagsMap.clear(FLAGS_MO_MODIFIED);
 			_flagsMap.set(FLAGS_MO_FROM_DB); // if it wasn't before, it is now
+			if (bIsInTransaction) {
+				_flagsMap.set(FLAGS_MO_PENDING_COMMIT);
+			}
 			break;
 			
 		case QUERY:
@@ -134,7 +189,13 @@ public abstract class AbstractMappedObject
 			
 		case DELETE:
 			_flagsMap.reset();
+			if (bIsInTransaction) {
+				_flagsMap.set(FLAGS_MO_PENDING_COMMIT);
+			}
 			break;
+			
+		default:
+			// no effect
 		}
 	}
 	
@@ -154,6 +215,13 @@ public abstract class AbstractMappedObject
 		// base class method does nothing
 	}
 	
+	@Override
+	public MappedObjectRelatedProperty getRelatedProperty(String strSymbolicName) {
+		Objects.requireNonNull(strSymbolicName, "strSymbolicName");
+		validateMapping();
+		return _mapping.getPropertyForSymbolicName(strSymbolicName);
+	}
+
 	@Override
 	public void assignValue(String strSymbolicName, Object objValue) {
 		Objects.requireNonNull(strSymbolicName, "strSymbolicName");
@@ -180,31 +248,49 @@ public abstract class AbstractMappedObject
 	}
 
 	@Override
+	public void postCommit() {
+		_flagsMap.clear(FLAGS_MO_PENDING_COMMIT);
+	}
+
+	@Override
+	public ObjectSnapshot save() {
+		return new MappedObjectSnapshot(_mapping, this);
+	}
+
+	@Override
+	public void revertTo(ObjectSnapshot snapshot) {
+		Objects.requireNonNull(snapshot, "snapshot");
+		snapshot.rollbackBase();
+		_mapping.replacePropertyValuesFrom(this, snapshot.propertyValues());
+	}
+
+	@Override
 	public void fillFromResultSet(ResultSet rset) throws SQLException, MappedObjectException {
 		Objects.requireNonNull(rset, "rset");
 		_mapping.populateFrom(rset, this);
-		afterDatabaseAction(DatabaseAction.QUERY);
+		afterDatabaseAction(DatabaseAction.QUERY, false);
 		afterReading();
 	}
 	
 	@Override
-	public List<JdbcValueBinding> bindPropertyValues(DatabaseAction action) 
-			throws MappedObjectException, ValueBindingException {
+	public JdbcValueBindingList bindPropertyValues(DatabaseAction action) 
+			throws DataObjectException, ValueBindingException {
 		Objects.requireNonNull(action, "action");
 		validateMapping();
 		return _mapping.bindPropertyValues(this, action);
 	}
 	
 	@Override
-	public List<JdbcValueBinding> bindPropertyValues(Collection<String> columnNames) 
-			throws MappedObjectException, ValueBindingException {
+	public JdbcValueBindingList bindPropertyValues(Collection<String> columnNames) 
+			throws DataObjectException, ValueBindingException {
 		Objects.requireNonNull(columnNames, "columnNames");
 		validateMapping();
 		return _mapping.bindPropertyValues(this, columnNames);
 	}
 
 	@Override
-	public boolean getIdentityPropertyValue(PreparedStatement stmt) throws DataObjectException, SQLException {
+	public Object getIdentityPropertyValue(PreparedStatement stmt) 
+			throws DataObjectException, SQLException {
 		Objects.requireNonNull(stmt, "stmt");
 		validateMapping();
 		Optional<MappedObjectDataSourceProperty> opt = _mapping.getIdentityProperty();
@@ -213,12 +299,103 @@ public abstract class AbstractMappedObject
 			ResultSet rset = stmt.getGeneratedKeys();
 			if (rset.next()) {
 				receiver.setIdentityValueFrom(this, rset);
-				return true;
+				return receiver.getFieldValue(this);
 			}
 		}
-		return false;
+		return null;
 	}
-	
+
+	@Override
+	public void preInsert() {
+		// base class method does nothing		
+	}
+
+	@Override
+	public void preUpdate() {
+		// base class method does nothing		
+	}
+
+	@Override
+	public int insertSelf(PreparedStatement pstmt, 
+				BindableColumnNames bindable,
+				Optional<DatabaseTransaction> optTransact) 
+			throws DataObjectException, ValueBindingException, SQLException {
+		Objects.requireNonNull(pstmt, "pstmt");
+		Objects.requireNonNull(bindable, "bindable");
+		Objects.requireNonNull(optTransact, "optTransact");
+		if (optTransact.isPresent()) {
+			optTransact.get().takeSnapshot(this);
+		}
+		preInsert();
+		JdbcValueBindingList bindings = bindPropertyValues(DatabaseAction.INSERT);
+		bindable.applyBindings(pstmt, bindings);
+		int nRows = pstmt.executeUpdate();
+		afterDatabaseAction(DatabaseAction.INSERT, optTransact.isPresent());
+		pstmt.clearParameters();
+		return nRows;
+	}
+
+	@Override
+	public int insertSelf(PreparedStatement pstmt,
+				BindableColumnNames bindable,
+				Optional<DatabaseTransaction> optTransact,
+				MappedObjectDataSourceProperty propertyIdentity)
+			throws DataObjectException, ValueBindingException, SQLException {
+		Objects.requireNonNull(pstmt, "pstmt");
+		Objects.requireNonNull(bindable, "bindable");
+		Objects.requireNonNull(optTransact, "optTransact");
+		Objects.requireNonNull(propertyIdentity, "propertyIdentity");
+		if (optTransact.isPresent()) {
+			optTransact.get().takeSnapshot(this);
+		}
+		preInsert();
+		JdbcValueBindingList bindings = bindPropertyValues(DatabaseAction.INSERT);
+		bindable.applyBindings(pstmt, bindings);
+		int nRows = pstmt.executeUpdate();
+		Object objIdent =  getIdentityPropertyValue(pstmt);;
+		afterDatabaseAction(DatabaseAction.INSERT, optTransact.isPresent());
+		pstmt.clearParameters();
+		if (objIdent != null) {
+			ObjectPropertyChangeEvent event 
+					= new ObjectPropertyChangeEvent(this, propertyIdentity.fieldName(), objIdent);
+			raiseObjectPropertyChange(event);
+		}
+		return nRows;
+	}
+
+	@Override
+	public int updateSelf(PreparedStatement pstmt, 
+				BindableColumnNames bindable,
+				Optional<DatabaseTransaction> optTransact) 
+			throws DataObjectException, ValueBindingException, SQLException {
+		Objects.requireNonNull(pstmt, "pstmt");
+		Objects.requireNonNull(bindable, "bindable");
+		Objects.requireNonNull(optTransact, "optTransact");
+		preUpdate();
+		JdbcValueBindingList bindings = bindPropertyValues(DatabaseAction.UPDATE);
+		bindable.applyBindings(pstmt, bindings);
+		int nRows = pstmt.executeUpdate();
+		afterDatabaseAction(DatabaseAction.UPDATE, optTransact.isPresent());
+		pstmt.clearParameters();
+		return nRows;
+	}
+
+	@Override
+	public int deleteSelf(PreparedStatement pstmt, 
+				BindableColumnNames bindable,
+				Optional<DatabaseTransaction> optTransact) 
+			throws DataObjectException, ValueBindingException, SQLException {
+		Objects.requireNonNull(pstmt, "pstmt");
+		Objects.requireNonNull(bindable, "bindable");
+		Objects.requireNonNull(optTransact, "optTransact");
+		JdbcValueBindingList bindings = bindPropertyValues(DatabaseAction.DELETE);
+		bindable.applyBindings(pstmt, bindings);
+		int nRows = pstmt.executeUpdate();
+		afterDatabaseAction(DatabaseAction.DELETE, optTransact.isPresent());
+		pstmt.clearParameters();
+		return nRows;
+	}
+
 	private List<MappedObjectDataSourceProperty> getComparisonProperties() {
 		if (_mapping.isKeyed()) {
 			return _mapping.propertiesForDataSources().filter(p -> p.isKeyComponent())
@@ -262,5 +439,15 @@ public abstract class AbstractMappedObject
 			}
 		}
 		return true;
+	}
+
+	@Override
+	public void addObjectPropertyChangeListener(ObjectPropertyChangeListener listener) {
+		_listeners.add(ObjectPropertyChangeListener.class, listener);
+	}
+
+	@Override
+	public void removeObjectPropertyChangeListener(ObjectPropertyChangeListener listener) {
+		_listeners.remove(ObjectPropertyChangeListener.class, listener);
 	}
 }

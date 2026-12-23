@@ -33,6 +33,7 @@ public interface MappedObjectRelatedProperty
 	boolean isSymbolicNameEqual(String strName);
 	boolean isCollection();
 	boolean isKeyed();
+	boolean includeInSnapshot();
 	ClassKey objectClass();
 	void reset(MappedObject instance);
 	<V> void assign(MappedObject instance, V obj);

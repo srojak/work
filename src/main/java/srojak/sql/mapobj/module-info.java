@@ -23,6 +23,7 @@ module srojak.sql.mapobj {
 	requires transitive srojak.core;
 	requires transitive srojak.numerics;
 	requires transitive srojak.mantle;
+	requires transitive srojak.change;
 	requires transitive srojak.collate;
 	requires transitive srojak.debug;
 	requires transitive srojak.sql;
@@ -31,6 +32,8 @@ module srojak.sql.mapobj {
 	exports srojak.sql.mapobj;
 	exports srojak.sql.mapobj.annots;
 	exports srojak.sql.mapobj.collections;
+	exports srojak.sql.mapobj.inspect;
+	exports srojak.sql.mapobj.io;
 	exports srojak.sql.mapobj.jdbc;
 	exports srojak.sql.mapobj.parse;
 	exports srojak.sql.mapobj.properties;

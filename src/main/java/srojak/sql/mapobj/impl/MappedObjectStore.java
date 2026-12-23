@@ -19,6 +19,7 @@ package srojak.sql.mapobj.impl;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 import srojak.core.keys.ClassKey;
 import srojak.sql.mapobj.ObjectMapping;
@@ -36,8 +37,8 @@ public class MappedObjectStore {
 		return _mapObjects.containsKey(key);
 	}
 	
-	public static ObjectMapping getObjectMappingFor(ClassKey key) {
-		return _mapObjects.get(key);
+	public static Optional<ObjectMapping> getObjectMappingFor(ClassKey key) {
+		return Optional.ofNullable(_mapObjects.get(key));
 	}
 	
 	public static void register(ClassKey key, ObjectMapping mapping) {

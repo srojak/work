@@ -44,6 +44,11 @@ public class MappedRelatedSingletonProperty
 	}
 
 	@Override
+	public boolean includeInSnapshot() {
+		return true;
+	}
+
+	@Override
 	public void setFieldToDefault(MappedObject instance) {
 		Object objValue = Single.empty();
 		setFieldValue(instance, objValue);

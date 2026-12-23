@@ -37,8 +37,8 @@ import srojak.sql.SQLCommon;
 import srojak.sql.ValueBindingException;
 import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
-import srojak.sql.mapobj.MappedObjectTimeZonedProperty;
 import srojak.sql.mapobj.properties.AbstractMappedTemporalProperty;
+import srojak.sql.mapobj.properties.MappedObjectTimeZonedProperty;
 import srojak.sql.valbind.JdbcValueBinding;
 import srojak.sql.valbind.NullableDateTimeValueBinding;
 

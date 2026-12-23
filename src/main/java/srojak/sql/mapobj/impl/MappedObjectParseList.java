@@ -59,7 +59,7 @@ public class MappedObjectParseList
 
 	@Override
 	public boolean isValidated() {
-		return _fValidated.getState();
+		return _fValidated.isSet();
 	}
 
 	@Override
@@ -71,7 +71,7 @@ public class MappedObjectParseList
 		if (!_classMapped.equals(mapping.mappedObjectClass())) {
 			throw new IllegalArgumentException("mapping is not for this class");
 		}
-		if (!_fValidated.getState()) {
+		if (!_fValidated.isSet()) {
 			for (NamedNullableTextReader nnp : _listParse) {
 				MappedObjectDataSourceProperty property = mapping.getPropertyForColumnNamed(nnp.getName());
 				if (property == null) {
@@ -89,7 +89,7 @@ public class MappedObjectParseList
 
 	@Override
 	public void prepareAll(Locale lcl, Charset charset) {
-		if (!_fValidated.getState()) {
+		if (!_fValidated.isSet()) {
 			throw new IllegalStateException("parser is not validated");
 		}
 		_listParse.forEach(p -> p.prepare(lcl, charset));

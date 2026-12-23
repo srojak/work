@@ -36,7 +36,6 @@ public interface MappedObjectDataSource {
 	<S extends MappedObjectDataSource> S downcast(Class<S> classToReturn);
 	// This is also transitional
 	String queryColumns(ObjectMapping mapping);
-	String stmtRead(ObjectMapping mapping);
 	
 	static final int FLAGS_VALID = 0x1;
 	static final int FLAGS_CAN_INSERT = 0x2;

@@ -22,9 +22,9 @@ import java.time.ZoneId;
 import srojak.core.keys.ClassKey;
 import srojak.sql.SQLCommon;
 import srojak.sql.mapobj.MappedObjectException;
-import srojak.sql.mapobj.MappedObjectTimeZonedProperty;
 import srojak.sql.mapobj.annots.ColumnSource;
 import srojak.sql.mapobj.annots.ColumnTimeZone;
+import srojak.sql.mapobj.properties.MappedObjectTimeZonedProperty;
 
 /**
  * @author Stephen

@@ -14,11 +14,10 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.sql.mapobj;
+package srojak.sql.mapobj.impl;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
@@ -29,7 +28,7 @@ import srojak.collate.Collation;
 import srojak.core.collections.OrderedList;
 import srojak.core.excepts.InitializationRuntimeException;
 import srojak.core.excepts.InvalidOperationException;
-import srojak.core.field.SetOnce;
+import srojak.core.field.SetOnceValue;
 import srojak.core.keys.ClassKey;
 import srojak.core.observe.ObservedActivity;
 import srojak.core.observe.activity.VerbObjectActivity;
@@ -38,19 +37,18 @@ import srojak.mantle.collections.NamedTokenMap;
 import srojak.numerics.NullableComparable;
 import srojak.numerics.nullable.text.NamedNullableTextReader;
 import srojak.sql.DatabaseAction;
+import srojak.sql.mapobj.MappedObjectException;
+import srojak.sql.mapobj.MappedObjectFactory;
+import srojak.sql.mapobj.MappedObjectTyped;
+import srojak.sql.mapobj.ObjectMapping;
+import srojak.sql.mapobj.PropertyTokenParseException;
 import srojak.sql.mapobj.factories.MapObjPropertyFactoryStore;
-import srojak.sql.mapobj.impl.MappedObjectCombinedSourcePair;
-import srojak.sql.mapobj.impl.MappedObjectParseList;
-import srojak.sql.mapobj.impl.MappedObjectStore;
-import srojak.sql.mapobj.impl.ObjectMappingCarrier;
 import srojak.sql.mapobj.parse.MappedObjectParseDescriptor;
 import srojak.sql.mapobj.parse.ParseOptions;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.mapobj.properties.MappedObjectTextProperty;
 import srojak.sql.mapobj.sources.MappedObjectCombinedSource;
-import srojak.sql.mapobj.sources.MappedObjectDataSource;
-import srojak.sql.mapobj.sources.MappedObjectQueryDataSource;
-import srojak.sql.mapobj.sources.MappedObjectSingleTableSource;
+import srojak.sql.mapobj.sources.MappedObjectDataSourceFactory;
 import srojak.sql.mapobj.sources.ObjectDatabaseSource;
 
 /**
@@ -61,16 +59,16 @@ public final class MappedObjectFactorySite<M extends MappedObjectTyped<M>>
 		implements MappedObjectFactory<M> {
 	private final ClassKey _keyClass;
 	private final ObservedActivity _activityCreate;
-	private final SetOnce<ObjectMapping> _mapObj;
+	private final SetOnceValue<ObjectMapping> _mapObj;
 
-	MappedObjectFactorySite(Class<M> classObj) {
+	public MappedObjectFactorySite(Class<M> classObj) {
 		Objects.requireNonNull(classObj, "classObj");
 		if (!MapObjPropertyFactoryStore.isReady()) {
 			throw new InitializationRuntimeException(MapObjPropertyFactoryStore.class, "is not ready for use");
 		}
 		_keyClass = new ClassKey(classObj, false);
 		_activityCreate = new VerbObjectActivity("create mapped object", _keyClass.toShortString());
-		_mapObj = new SetOnce<ObjectMapping>(SetOnce.DEFAULT);
+		_mapObj = new SetOnceValue<ObjectMapping>(SetOnceValue.DEFAULT);
 	}
 	
 	@Override
@@ -85,7 +83,8 @@ public final class MappedObjectFactorySite<M extends MappedObjectTyped<M>>
 	@Override
 	public void initialize() throws MappedObjectException {
 		
-		ObjectMapping mapping = MappedObjectStore.getObjectMappingFor(_keyClass);
+		Optional<ObjectMapping> optMapping = MappedObjectStore.getObjectMappingFor(_keyClass);
+		ObjectMapping mapping = optMapping.orElse(null);
 		if (mapping == null) {
 			mapping = new ObjectMappingCarrier(_keyClass.getReferencedClass());
 			mapping.process();
@@ -95,6 +94,10 @@ public final class MappedObjectFactorySite<M extends MappedObjectTyped<M>>
 			throw new MappedObjectException(_keyClass, "mapping is not valid");
 		}
 		_mapObj.set(mapping);
+	}
+	
+	public boolean isReady() {
+		return !_mapObj.isEmpty();
 	}
 	
 	private void verifyState() {
@@ -139,6 +142,13 @@ public final class MappedObjectFactorySite<M extends MappedObjectTyped<M>>
 	}
 	
 	@Override
+	public Optional<MappedObjectDataSourceProperty> getIdentityProperty() {
+		verifyState();
+		ObjectMapping mapping = _mapObj.get();
+		return mapping.getIdentityProperty();
+	}
+
+	@Override
 	public ObjectDatabaseSource getDatabaseSource() {
 		verifyState();
 		return  _mapObj.get().getDatabaseSource();
@@ -151,15 +161,9 @@ public final class MappedObjectFactorySite<M extends MappedObjectTyped<M>>
 	}
 
 	@Override
-	public MappedObjectCombinedSource<M> getCombinedSourceUsing(MappedObjectSingleTableSource sourceData) {
+	public MappedObjectCombinedSource<M> getCombinedSourceUsing(MappedObjectDataSourceFactory factorySource) {
 		verifyState();
-		return new MappedObjectCombinedSourcePair<M>(this, _mapObj.get().getDatabaseSourceUsing(sourceData));
-	}
-
-	@Override
-	public MappedObjectCombinedSource<M> getCombinedSourceUsing(MappedObjectQueryDataSource sourceData) {
-		verifyState();
-		return new MappedObjectCombinedSourcePair<M>(this, _mapObj.get().getDatabaseSourceUsing(sourceData));
+		return new MappedObjectCombinedSourcePair<M>(this, _mapObj.get().getDatabaseSourceUsing(factorySource));
 	}
 	
 	@Override
@@ -223,7 +227,8 @@ public final class MappedObjectFactorySite<M extends MappedObjectTyped<M>>
 
 	@Override
 	public M createInstanceAndPopulateFrom(MappedObjectParseDescriptor parsers, 
-			OrderedList<String> listTokens) {
+				OrderedList<String> listTokens) 
+			throws PropertyTokenParseException {
 		Objects.requireNonNull(parsers, "parsers");
 		Objects.requireNonNull(listTokens, "listTokens");
 		verifyState();
@@ -234,7 +239,9 @@ public final class MappedObjectFactorySite<M extends MappedObjectTyped<M>>
 	}
 
 	@Override
-	public M createInstanceAndPopulateFrom(MappedObjectParseDescriptor parsers, NamedTokenMap mapTokens) {
+	public M createInstanceAndPopulateFrom(MappedObjectParseDescriptor parsers, 
+				NamedTokenMap mapTokens) 
+			throws PropertyTokenParseException {
 		Objects.requireNonNull(parsers, "parsers");
 		Objects.requireNonNull(mapTokens, "mapTokens");
 		verifyState();

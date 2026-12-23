@@ -20,7 +20,6 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -30,6 +29,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import srojak.change.ObjectPropertyValue;
 import srojak.core.collections.OrderedList;
 import srojak.core.data.DataErrorSeverity;
 import srojak.core.excepts.KeyNotFoundException;
@@ -50,22 +50,27 @@ import srojak.numerics.nullable.text.NamedNullableTextReader;
 import srojak.sql.DatabaseAction;
 import srojak.sql.InvalidSQLOperationException;
 import srojak.sql.ValueBindingException;
+import srojak.sql.collections.JdbcValueBindingArrayList;
+import srojak.sql.collections.JdbcValueBindingList;
 import srojak.sql.mapobj.InvalidMappedObjectException;
 import srojak.sql.mapobj.MappedObject;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.MappedObjectProofing;
 import srojak.sql.mapobj.ObjectMapping;
 import srojak.sql.mapobj.ObjectMappingIssue;
+import srojak.sql.mapobj.PropertyTokenParseException;
 import srojak.sql.mapobj.parse.MappedObjectParseDescriptor;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
+import srojak.sql.mapobj.properties.MappedObjectProperty;
 import srojak.sql.mapobj.properties.MappedObjectRelatedProperty;
 import srojak.sql.mapobj.sources.AbstractMappedObjectDataSource;
 import srojak.sql.mapobj.sources.MappedObjectDataSource;
+import srojak.sql.mapobj.sources.MappedObjectDataSourceFactory;
+import srojak.sql.mapobj.sources.MappedObjectQueryDataSource;
+import srojak.sql.mapobj.sources.MappedObjectSingleTableSource;
 import srojak.sql.mapobj.sources.ObjectDatabaseSource;
 import srojak.sql.mapobj.sources.ObjectDatabaseSourceQueryOnly;
 import srojak.sql.mapobj.sources.ObjectDatabaseSourceSingleTable;
-import srojak.sql.mapobj.sources.MappedObjectQueryDataSource;
-import srojak.sql.mapobj.sources.MappedObjectSingleTableSource;
 import srojak.sql.valbind.JdbcValueBinding;
 
 /**
@@ -146,7 +151,12 @@ public class ObjectMappingCarrier
 	public Stream<MappedObjectDataSourceProperty> propertiesForDataSources() {
 		return _properties.propertiesforColumns();
 	}
-	
+
+	@Override
+	public Stream<MappedObjectRelatedProperty> propertiesForRelatedObjects() {
+		return _properties.propertiesforRelatedObjects();
+	}
+
 	@Override
 	public ObjectDatabaseSource getDatabaseSource() {
 		if (_objSource instanceof MappedObjectSingleTableSource sts) {
@@ -158,26 +168,28 @@ public class ObjectMappingCarrier
 					"does not support database operations directly");
 		}
 	}
-
+	
 	@Override
-	public ObjectDatabaseSource getDatabaseSourceUsing(MappedObjectSingleTableSource sourceData) {
-		Objects.requireNonNull(sourceData, "sourceData");
-		if (_objSource instanceof MappedObjectSingleTableSource) {
-			return new ObjectDatabaseSourceSingleTable(this, sourceData);
+	public ObjectDatabaseSource getDatabaseSourceUsing(MappedObjectDataSourceFactory factorySource) {
+		Objects.requireNonNull(factorySource, "factorySource");
+		ClassKey keyProduct = factorySource.productClass();
+		if (_objSource instanceof MappedObjectSingleTableSource sts) {
+			if (!keyProduct.isKeyFor(_objSource.getClass())) {
+				throw new InvalidSQLOperationException(_classMapped.getSimpleName(),
+						"data source cannot be subsituted");
+			}
+			return new ObjectDatabaseSourceSingleTable(this, 
+					factorySource.create(MappedObjectSingleTableSource.class));
+		} else if (_objSource instanceof MappedObjectQueryDataSource qds) {
+			if (!keyProduct.isKeyFor(_objSource.getClass())) {
+				throw new InvalidSQLOperationException(_classMapped.getSimpleName(),
+						"data source cannot be subsituted");
+			}
+			return new ObjectDatabaseSourceQueryOnly(this,
+					factorySource.create(MappedObjectQueryDataSource.class));
 		} else {
 			throw new InvalidSQLOperationException(_classMapped.getSimpleName(),
-					"data source cannot be subsituted");
-		}
-	}
-
-	@Override
-	public ObjectDatabaseSource getDatabaseSourceUsing(MappedObjectQueryDataSource sourceData) {
-		Objects.requireNonNull(sourceData, "sourceData");
-		if (_objSource instanceof MappedObjectQueryDataSource) {
-			return new ObjectDatabaseSourceQueryOnly(this, sourceData);
-		} else {
-			throw new InvalidSQLOperationException(_classMapped.getSimpleName(),
-					"data source cannot be subsituted");
+					"does not support database operations directly");
 		}
 	}
 
@@ -329,6 +341,21 @@ public class ObjectMappingCarrier
 	}
 
 	@Override
+	public <M extends MappedObject> void replacePropertyValuesFrom(M instance, 
+			List<ObjectPropertyValue> listValues) {
+		Objects.requireNonNull(instance, "instance");
+		Objects.requireNonNull(listValues, "listValues");
+		checkValidity();
+		for (ObjectPropertyValue opv : listValues) {
+			Optional<MappedObjectProperty> optProperty
+				= _properties.getPropertyWhere(p -> p.fieldNameEquals(opv.getName()));
+			if (optProperty.isPresent()) {
+				optProperty.get().setFieldValue(instance, opv.value());
+			}
+		}
+	}
+
+	@Override
 	public <M extends MappedObject> void populateFrom(ResultSet rset, M instance) 
 			throws SQLException {
 		Objects.requireNonNull(rset, "rset");
@@ -341,8 +368,9 @@ public class ObjectMappingCarrier
 	}
 
 	@Override
-	public <M extends MappedObject> void populateFrom(MappedObjectParseDescriptor parsers, M instance,
-			OrderedList<String> listTokens) {
+	public <M extends MappedObject> void populateFrom(MappedObjectParseDescriptor parsers, 
+				M instance, OrderedList<String> listTokens) 
+			throws PropertyTokenParseException {
 		Objects.requireNonNull(parsers, "parsers");
 		Objects.requireNonNull(listTokens, "listTokens");
 		List<NamedNullableTextReader> listColumns = parsers.stream().toList();
@@ -352,14 +380,20 @@ public class ObjectMappingCarrier
 				= _properties.propertiesforColumns().filter(p -> p.columnNameEquals(nnp.getName())).findFirst();
 			MappedObjectDataSourceProperty property = opt.get();
 			String strToken = listTokens.get(idx);
-			property.setFieldValue(instance, nnp.read(strToken));
+			try {
+				property.setFieldValue(instance, nnp.read(strToken));
+			} catch (Exception exc) {
+				throw new PropertyTokenParseException(property.fieldName(), 
+						strToken, "caught exception during parse", exc);
+			}
 		}
 		instance.markReadFromText();
 	}
 
 	@Override
-	public <M extends MappedObject> void populateFrom(MappedObjectParseDescriptor parsers, M instance,
-			NamedTokenMap mapTokens) {
+	public <M extends MappedObject> void populateFrom(MappedObjectParseDescriptor parsers, 
+				M instance,	NamedTokenMap mapTokens) 
+			throws PropertyTokenParseException {
 		Objects.requireNonNull(parsers, "parsers");
 		Objects.requireNonNull(mapTokens, "mapTokens");
 		List<NamedNullableTextReader> listColumns = parsers.stream().toList();
@@ -369,7 +403,12 @@ public class ObjectMappingCarrier
 				= _properties.propertiesforColumns().filter(p -> p.columnNameEquals(nnp.getName())).findFirst();
 			MappedObjectDataSourceProperty property = opt.get();
 			String strToken = mapTokens.get(nnp.getName());
-			property.setFieldValue(instance, nnp.read(strToken));
+			try {
+				property.setFieldValue(instance, nnp.read(strToken));
+			} catch (Exception exc) {
+				throw new PropertyTokenParseException(property.fieldName(), 
+						strToken, "caught exception during parse", exc);
+			}
 		}
 		instance.markReadFromText();
 	}
@@ -381,13 +420,13 @@ public class ObjectMappingCarrier
 	}
 
 	@Override
-	public <M extends MappedObject> List<JdbcValueBinding> bindPropertyValues(M instance, DatabaseAction action)
+	public <M extends MappedObject> JdbcValueBindingList bindPropertyValues(M instance, DatabaseAction action)
 			throws ValueBindingException {
 		Objects.requireNonNull(instance, "instance");
 		Objects.requireNonNull(action, "action");
 		checkValidity();
 		List<MappedObjectDataSourceProperty> listWork = _properties.listOfColumnProperties();
-		List<JdbcValueBinding> listBindings = new ArrayList<JdbcValueBinding>(listWork.size());
+		JdbcValueBindingArrayList listBindings = new JdbcValueBindingArrayList(listWork.size());
 		for (MappedObjectDataSourceProperty p : listWork) {
 			if (action == DatabaseAction.INSERT) {
 				if (p.isIdentity() || p.isReadOnly() || p.doNotInsert()) {
@@ -401,7 +440,7 @@ public class ObjectMappingCarrier
 	}
 
 	@Override
-	public <M extends MappedObject> List<JdbcValueBinding> bindPropertyValues(M instance,
+	public <M extends MappedObject> JdbcValueBindingList bindPropertyValues(M instance,
 			Collection<String> columnNames) 
 					throws ValueBindingException {
 		Objects.requireNonNull(instance, "instance");
@@ -414,7 +453,7 @@ public class ObjectMappingCarrier
 		Map<String, MappedObjectDataSourceProperty> mapColumns
 			= new HashMap<String, MappedObjectDataSourceProperty>();
 		propertiesForDataSources().forEach(p -> mapColumns.put(p.columnName(), p));
-		List<JdbcValueBinding> listBindings = new ArrayList<JdbcValueBinding>(nColumns);
+		JdbcValueBindingArrayList listBindings = new JdbcValueBindingArrayList(nColumns);
 		List<String> listUnresolvedColumns = new LinkedList<String>();
 		for (String nameColumn : columnNames) {
 			MappedObjectDataSourceProperty property = mapColumns.get(nameColumn);

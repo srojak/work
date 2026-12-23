@@ -16,7 +16,12 @@
  */
 package srojak.sql.mapobj;
 
+import java.util.Collection;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BiPredicate;
+
+import srojak.sql.mapobj.properties.MappedObjectRelatedProperty;
 
 /**
  * @author Stephen
