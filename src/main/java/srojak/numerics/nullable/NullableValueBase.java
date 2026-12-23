@@ -16,6 +16,8 @@
  */
 package srojak.numerics.nullable;
 
+import java.util.Objects;
+
 import srojak.numerics.NullableValue;
 
 /**
@@ -33,5 +35,10 @@ public abstract class NullableValueBase
 	@Override
 	public boolean isNull() {
 		return _isNull;
+	}
+	
+	protected static boolean isInputStringNull(String strInput) {
+		Objects.requireNonNull(strInput, "strInput");
+		return strInput.isEmpty() || strInput.equalsIgnoreCase(STR_NULL);
 	}
 }

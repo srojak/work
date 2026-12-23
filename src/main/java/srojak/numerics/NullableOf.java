@@ -16,7 +16,6 @@
  */
 package srojak.numerics;
 
-import srojak.core.Equatable;
 import srojak.numerics.nullable.NullableBoolean;
 
 /**

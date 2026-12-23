@@ -24,8 +24,8 @@ public class IntSequenceResettable
 		extends IntSequenceSimple {
 	private final int _valueInit;
 	
-	public IntSequenceResettable(int valueInitial) {
-		super(valueInitial);
+	public IntSequenceResettable(long idSeries, int valueInitial) {
+		super(idSeries, valueInitial);
 		_valueInit = valueInitial;
 	}
 

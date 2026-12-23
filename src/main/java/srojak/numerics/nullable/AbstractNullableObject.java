@@ -18,7 +18,6 @@ package srojak.numerics.nullable;
 
 import java.util.Objects;
 
-import srojak.core.Equatable;
 import srojak.core.excepts.NullValueException;
 import srojak.numerics.NullableOf;
 

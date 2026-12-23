@@ -17,8 +17,8 @@
 package srojak.numerics.vstore;
 
 import srojak.core.NameToken;
-import srojak.core.field.SetOnce;
 import srojak.core.field.SetOnceConditions;
+import srojak.core.field.SetOnceNamedValue;
 import srojak.core.keys.NamedKey;
 
 /**
@@ -27,14 +27,14 @@ import srojak.core.keys.NamedKey;
  */
 public abstract class StoreValueCalculationBindable<C extends StoreValueKeyed>
 		extends StoreValueCalculationBase {
-	private final SetOnce<C> _boundCollection;	
+	private final SetOnceNamedValue<C> _boundCollection;	
 	
 	/**
 	 * @param valuesDependentOn
 	 */
 	public StoreValueCalculationBindable(NamedKey dependentCar, NamedKey[] dependentCdr) {
 		super(dependentCar, dependentCdr);
-		_boundCollection = new SetOnce<C>(NameToken.factory("BoundCollection"), SetOnceConditions.DEFAULT);
+		_boundCollection = new SetOnceNamedValue<C>(NameToken.factory("BoundCollection"), SetOnceConditions.DEFAULT);
 	}
 	
 	@SuppressWarnings("unchecked")

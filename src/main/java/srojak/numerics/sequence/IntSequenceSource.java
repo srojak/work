@@ -20,7 +20,8 @@ package srojak.numerics.sequence;
  * @author Stephen
  *
  */
-public interface IntSequenceSource {
+public interface IntSequenceSource
+		extends SequenceSourceCommon {
 
 	int current();
 	int next();

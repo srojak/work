@@ -2,18 +2,19 @@ package srojak.numerics.nullable;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.math.MathContext;
 import java.text.DecimalFormat;
 import java.text.ParsePosition;
+import java.util.Comparator;
 import java.util.Objects;
 
 import srojak.core.Equatable;
 import srojak.core.excepts.NullValueException;
+import srojak.numerics.NullableComparable;
 import srojak.numerics.NullableValue;
 import srojak.numerics.OrderedComparison;
 
 public sealed interface NullableBigInt
-		extends NullableValue, Equatable<NullableBigInt>, Comparable<NullableBigInt> 
+		extends NullableValue, Equatable<NullableBigInt>, NullableComparable<NullableBigInt> 
 		permits NullableBigIntValue {
 
 	/**
@@ -191,6 +192,10 @@ public sealed interface NullableBigInt
 	 * @return A string value or "null".
 	 */
 	String toString(int radix);
+	
+	default Comparator<NullableBigInt> getComparator() {
+		return new NullableGenericComparator<NullableBigInt>();
+	}
 	
 	static NullableBigInt from(BigInteger value) {
 		return new NullableBigIntValue(value);

@@ -29,9 +29,11 @@ module srojak.numerics {
 	exports srojak.numerics.intervals;
 	exports srojak.numerics.nullable;
 	exports srojak.numerics.nullable.chrstcs to srojak.sql;
+	exports srojak.numerics.nullable.encode;
 	exports srojak.numerics.nullable.keys;
 	exports srojak.numerics.nullable.text;
 	exports srojak.numerics.sequence;
+	exports srojak.numerics.temporal;
 	exports srojak.numerics.vertices;
 	exports srojak.numerics.vstore;
 	exports srojak.numerics.vstore.collections;

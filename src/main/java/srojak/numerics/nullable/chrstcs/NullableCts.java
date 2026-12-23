@@ -60,6 +60,12 @@ public class NullableCts {
 			= new NullableDurationCts();
 	public static final NullablePropertyClassCts N_UUID
 			= new NullableUUIDCts();
+	public static final NullablePropertyClassCts N_ENUM_NOT_ENCODED
+			= new NullableEnumNotEncdCts();
+	public static final NullablePropertyClassCts N_ENCODED_INT
+			= new NullableEncodedIntCts();
+	public static final NullablePropertyClassCts N_ENCODED_TEXT
+			= new NullableEncodedTextCts();
 	public static final NullablePropertyClassCts N_OBJECT
 			= new NullableOfCts();
 }

@@ -19,7 +19,6 @@ package srojak.numerics.nullable;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 import srojak.numerics.NullableFactoryOf;
 import srojak.numerics.NullableOf;

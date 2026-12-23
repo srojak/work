@@ -22,11 +22,13 @@ import java.util.concurrent.atomic.AtomicInteger;
  * @author Stephen
  *
  */
-public class IntSequenceSimple 
+public class IntSequenceSimple
+		extends AbstractSequenceSource
 		implements IntSequenceSource {
 	protected final AtomicInteger _current;
 	
-	public IntSequenceSimple(int valueInitial) {
+	public IntSequenceSimple(long idSeries, int valueInitial) {
+		super(idSeries);
 		_current = new AtomicInteger(valueInitial);
 	}
 

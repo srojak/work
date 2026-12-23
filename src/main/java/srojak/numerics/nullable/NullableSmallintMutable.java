@@ -18,7 +18,6 @@ package srojak.numerics.nullable;
 
 import java.text.NumberFormat;
 import java.text.ParsePosition;
-import java.util.Comparator;
 import java.util.Objects;
 
 /**

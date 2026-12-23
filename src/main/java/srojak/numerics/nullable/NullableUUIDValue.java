@@ -217,8 +217,7 @@ public final class NullableUUIDValue
 	}
 
 	static NullableUUID fromString(String strInput) {
-		Objects.requireNonNull(strInput, "strInput");
-		if (strInput.isEmpty() || strInput.equalsIgnoreCase(STR_NULL)) {
+		if (isInputStringNull(strInput)) {
 			return new NullableUUIDValue();
 		} else {
 			return new NullableUUIDValue(UUID.fromString(strInput));
