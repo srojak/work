@@ -18,26 +18,24 @@ package srojak.sql.pstmt;
 
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.util.List;
 import java.util.stream.Stream;
 
 import srojak.sql.DatabaseAction;
 import srojak.sql.DatabaseObject;
 import srojak.sql.ValueBindingException;
+import srojak.sql.collections.JdbcValueBindingList;
 import srojak.sql.names.SQLNamePart;
-import srojak.sql.valbind.JdbcValueBinding;
 
 /**
  * @author Stephen Rojak
  *
  */
-public interface StatementWithColumnNames {
+public interface StatementWithColumnNames
+		extends BindableColumnNames {
 
 	DatabaseAction DBAction();
 	void generateText();
 	String text();
 	DatabaseObject getDBObject();
 	Stream<SQLNamePart> columns();
-	void applyBindings(PreparedStatement stmt, List<JdbcValueBinding> listBindings)
-			throws SQLException, ValueBindingException;
 }

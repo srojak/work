@@ -16,6 +16,7 @@
  */
 package srojak.sql;
 
+import java.sql.ResultSet;
 import java.time.ZoneId;
 import java.util.Objects;
 import java.util.Set;
@@ -35,6 +36,14 @@ public class SQLCommon {
 			= Pattern.compile("^[A-Za-z_][A-Za-z_0-9$]*$");
 	private static Set<String> _setReservedWords
 			= new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
+	private static int[] _concurrencyValues;
+	
+	static {
+		_concurrencyValues = new int[] {
+			ResultSet.CONCUR_READ_ONLY,
+			ResultSet.CONCUR_UPDATABLE
+		};
+	}
 
 	/**
 	 * Prepare the code base for interpretation of JDBC results.
@@ -70,6 +79,28 @@ public class SQLCommon {
 	public static void importReservedWordSet(Set<String> setWords) {
 		Objects.requireNonNull(setWords, "setWords");
 		_setReservedWords.addAll(setWords);
+	}
+	
+	public static void validateIdentifier(String strIdent) {
+		Objects.requireNonNull(strIdent, "strIdent");
+		if (strIdent.isBlank()) {
+			throw new IllegalArgumentException("strIdent is blank");
+		}
+		if (!SQLCommon.isValidIdentifier(strIdent)) {
+			throw new InvalidSQLIdentifierException(strIdent, "is not a valid identifier");
+		}
+		if (SQLCommon.isWordReserved(strIdent)) {
+			throw new InvalidSQLIdentifierException(strIdent, "is a reserved word");
+		}
+	}
+	
+	public static void validateConcurrency(int concurrency) {
+		for (int v : _concurrencyValues) {
+			if (concurrency == v) {
+				return;
+			}
+		}
+		throw new IllegalArgumentException("invalid concurrency");
 	}
 	
 	/**

@@ -26,20 +26,18 @@ public final class SchemaObjectName
 		extends AbstractSQLMultiPartName
 		implements DatabaseObject {
 	
-	public SchemaObjectName(String strSchema, String strObject) {
+	public SchemaObjectName(SQLNamePart npSchema, SQLNamePart npObject) {
 		super(2);
-		SQLNamePart ptSchema = new SQLNamePart(strSchema);
-		SQLNamePart ptObject = new SQLNamePart(strObject);
-		_listNames.add(0, ptSchema);
-		_listNames.add(1, ptObject);
+		checkAndAdd(npSchema, "npSchema");
+		checkAndAdd(npObject, "npObject");
 	}
 	
 	public SQLNamePart getSchemaName() {
-		return _listNames.get(0);
+		return getNamePart(0);
 	}
 	
 	public SQLNamePart getObjectName() {
-		return _listNames.get(1);
+		return getNamePart(1);
 	}
 
 	@Override

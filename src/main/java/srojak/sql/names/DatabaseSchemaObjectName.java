@@ -29,26 +29,23 @@ public final class DatabaseSchemaObjectName
 	/**
 	 * @param parts
 	 */
-	public DatabaseSchemaObjectName(String strDatabase, String strSchema, String strObject) {
+	public DatabaseSchemaObjectName(SQLNamePart npDatabase, SQLNamePart npSchema, SQLNamePart npObject) {
 		super(3);
-		SQLNamePart ptDatabase = new SQLNamePart(strDatabase);
-		SQLNamePart ptSchema = new SQLNamePart(strSchema);
-		SQLNamePart ptObject = new SQLNamePart(strObject);
-		_listNames.add(0, ptDatabase);
-		_listNames.add(1, ptSchema);
-		_listNames.add(2, ptObject);
+		checkAndAdd(npDatabase, "npDatabase");
+		checkAndAdd(npSchema, "npSchema");
+		checkAndAdd(npObject, "npObject");
 	}
 	
 	public SQLNamePart getDatabaseName() {
-		return _listNames.get(0);
+		return getNamePart(0);
 	}
 	
 	public SQLNamePart getSchemaName() {
-		return _listNames.get(1);
+		return getNamePart(1);
 	}
 	
 	public SQLNamePart getObjectName() {
-		return _listNames.get(2);
+		return getNamePart(2);
 	}
 
 	@Override

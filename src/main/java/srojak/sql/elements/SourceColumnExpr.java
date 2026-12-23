@@ -18,7 +18,7 @@ package srojak.sql.elements;
 
 import java.util.Objects;
 
-import srojak.sql.names.SQLNamePart;
+import srojak.sql.names.SQLNamePartValue;
 
 /**
  * @author Stephen
@@ -45,7 +45,7 @@ public final class SourceColumnExpr
 	}
 
 	@Override
-	public SQLNamePart baseName() {
+	public SQLNamePartValue baseName() {
 		// not valid for expressions
 		return null;
 	}

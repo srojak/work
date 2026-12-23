@@ -14,28 +14,8 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.sql.pstmt;
-
-import java.util.Objects;
-
-import srojak.sql.DatabaseObject;
-
 /**
- * @author Stephen
+ * @author Stephen Rojak
  *
  */
-public final class PrepInsertStmtFactory 
-		extends AbstractPrepStmtFactory {
-
-	/**
-	 * 
-	 */
-	public PrepInsertStmtFactory() {
-		super();
-	}
-
-	public PrepInsertStmtWorkSession createSession(DatabaseObject dbObject) {
-		Objects.requireNonNull(dbObject, "dbObject");
-		return new PrepInsertStmtWorkSession(getObservationCollector(), _flags.allFlags(), dbObject);
-	}
-}
+package srojak.sql.connect;

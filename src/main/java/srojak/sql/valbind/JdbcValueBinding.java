@@ -25,5 +25,5 @@ import srojak.sql.JdbcValueSource;
  */
 public interface JdbcValueBinding 
 		extends NameEquatable, JdbcValueSource {
-
+	
 }

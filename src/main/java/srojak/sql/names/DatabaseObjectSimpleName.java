@@ -16,6 +16,8 @@
  */
 package srojak.sql.names;
 
+import java.util.Objects;
+
 import srojak.sql.DatabaseObject;
 
 /**
@@ -26,8 +28,9 @@ public class DatabaseObjectSimpleName
 		implements DatabaseObject {
 	private final SQLNamePart _name;
 	
-	public DatabaseObjectSimpleName(String strObject) {
-		_name = new SQLNamePart(strObject);
+	public DatabaseObjectSimpleName(SQLNamePart npObject) {
+		Objects.requireNonNull(npObject, "npObject");
+		_name = npObject;
 	}
 	
 	public SQLNamePart getObjectName() {

@@ -28,6 +28,7 @@ import srojak.core.observe.ObsLevel;
 import srojak.core.observe.ObservationCollectorCore;
 import srojak.core.tools.BitMethods;
 import srojak.numerics.sequence.IntSequenceSimple;
+import srojak.numerics.sequence.SequenceSourceCommon;
 import srojak.sql.JdbcValueSource;
 import srojak.sql.ValueBindingException;
 
@@ -50,7 +51,7 @@ public abstract class AbstractPrepStmtWorkSession
 		_listValueSources = new LinkedList<NumberedJdbcValueSource>();
 		_collector = collector;
 		_flags = flags;
-		_sequence = new IntSequenceSimple(0);
+		_sequence = new IntSequenceSimple(SequenceSourceCommon.SERIES_GENERIC, 0);
 	}
 
 	protected int addAndNumber(JdbcValueSource source) {

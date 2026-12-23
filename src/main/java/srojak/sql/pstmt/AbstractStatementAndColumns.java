@@ -16,16 +16,11 @@
  */
 package srojak.sql.pstmt;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Iterator;
-import java.util.List;
 import java.util.Objects;
 
 import srojak.sql.DatabaseObject;
 import srojak.sql.InvalidSQLIdentifierException;
 import srojak.sql.SQLCommon;
-import srojak.sql.names.SQLNamePart;
 
 /**
  * @author Stephen

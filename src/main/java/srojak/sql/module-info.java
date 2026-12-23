@@ -24,13 +24,18 @@ module srojak.sql {
 	requires transitive srojak.core;
 	requires transitive srojak.numerics;
 	requires transitive srojak.mantle;
+	requires transitive srojak.change;
 	requires transitive srojak.collate;
+	requires transitive srojak.debug;
 	exports srojak.sql;
+	exports srojak.sql.collections;
+	exports srojak.sql.connect;
 	exports srojak.sql.convert;
 	exports srojak.sql.elements;
 	exports srojak.sql.meta;
 	exports srojak.sql.names;
 	exports srojak.sql.pstmt;
+	exports srojak.sql.transact;
 	exports srojak.sql.valbind;
 	provides srojak.core.modules.ModuleInitService
 		with srojak.sql.impl.SqlInitServiceProvider;

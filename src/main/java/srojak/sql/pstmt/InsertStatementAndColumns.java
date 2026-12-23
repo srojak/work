@@ -20,16 +20,16 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.Collection;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import srojak.core.collections.OrderedArrayList;
 import srojak.core.collections.OrderedList;
-import srojak.core.tools.ListMethods;
 import srojak.sql.DatabaseAction;
 import srojak.sql.DatabaseObject;
 import srojak.sql.ValueBindingException;
+import srojak.sql.collections.JdbcValueBindingList;
 import srojak.sql.names.SQLNamePart;
 import srojak.sql.valbind.JdbcValueBinding;
 
@@ -86,18 +86,17 @@ public class InsertStatementAndColumns
 	}
 
 	@Override
-	public void applyBindings(PreparedStatement stmt, List<JdbcValueBinding> listBindings)
+	public void applyBindings(PreparedStatement stmt, JdbcValueBindingList listBindings)
 			throws SQLException, ValueBindingException {
 		Objects.requireNonNull(stmt, "stmt");
 		Objects.requireNonNull(listBindings, "listBindings");
 		int idx = 1;
-		for (SQLNamePart name : _columns) {
-			JdbcValueBinding binding 
-				= ListMethods.findFirstInList(listBindings, b -> b.getName().equals(name.text()));
-			if (binding == null) {
+		for (SQLNamePart name : _columns) {		
+			Optional<JdbcValueBinding> optBinding = listBindings.findByName(name.text());
+			if (optBinding.isEmpty()) {
 				throw new ValueBindingException(name.text(), "no matching binding");
 			}
-			binding.setData(stmt, idx++);
+			optBinding.get().setData(stmt, idx++);
 		}
 	}
 }

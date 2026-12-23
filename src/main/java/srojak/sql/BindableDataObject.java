@@ -19,9 +19,8 @@ package srojak.sql;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.Collection;
-import java.util.List;
 
-import srojak.sql.valbind.JdbcValueBinding;
+import srojak.sql.collections.JdbcValueBindingList;
 
 /**
  * @author Stephen
@@ -31,10 +30,10 @@ import srojak.sql.valbind.JdbcValueBinding;
 public interface BindableDataObject {
 
 	boolean hasIdentityProperty() throws DataObjectException;
-	List<JdbcValueBinding> bindPropertyValues(DatabaseAction action) 
+	JdbcValueBindingList bindPropertyValues(DatabaseAction action) 
 			throws DataObjectException, ValueBindingException;
-	List<JdbcValueBinding> bindPropertyValues(Collection<String> columnNames) 
+	JdbcValueBindingList bindPropertyValues(Collection<String> columnNames) 
 			throws DataObjectException, ValueBindingException;
-	boolean getIdentityPropertyValue(PreparedStatement stmt)
+	Object getIdentityPropertyValue(PreparedStatement stmt)
 			throws DataObjectException, SQLException;
 }

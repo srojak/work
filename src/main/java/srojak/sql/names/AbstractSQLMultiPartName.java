@@ -24,10 +24,21 @@ import java.util.stream.Collectors;
  *
  */
 public abstract class AbstractSQLMultiPartName {
-	protected final ArrayList<SQLNamePart> _listNames;
+	private final ArrayList<SQLNamePart> _listNames;
 
 	protected AbstractSQLMultiPartName(int parts) {
 		_listNames = new ArrayList<SQLNamePart>(parts);
+	}
+	
+	protected void checkAndAdd(SQLNamePart npPart, String strName) {
+		if (npPart == null) {
+			throw new NullPointerException(strName);
+		}
+		_listNames.add(npPart);
+	}
+	
+	protected SQLNamePart getNamePart(int index) {
+		return _listNames.get(index);
 	}
 	
 	protected String assemble() {

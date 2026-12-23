@@ -24,5 +24,11 @@ public enum DatabaseAction {
 	QUERY,
 	INSERT,
 	UPDATE,
-	DELETE;
+	DELETE,
+	EXECUTE,
+	CREATE,
+	ALTER,
+	DROP,
+	TRANSACT,
+	CONTROL;
 }

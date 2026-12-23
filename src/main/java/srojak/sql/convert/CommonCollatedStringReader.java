@@ -17,12 +17,10 @@
 package srojak.sql.convert;
 
 import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.Locale;
 
 import srojak.collate.Collation;
-import srojak.numerics.NullableValue;
+import srojak.mantle.text.CharsetRules;
 import srojak.numerics.nullable.text.NullableTextReader;
 import srojak.sql.NullableCollatedString;
 
@@ -33,12 +31,6 @@ import srojak.sql.NullableCollatedString;
 public class CommonCollatedStringReader 
 		extends AbstractNullableCollatedStringReader
 		implements NullableTextReader<NullableCollatedString> {
-	
-	private static List<Charset> _listCommonCharsets
-			= List.of(StandardCharsets.US_ASCII,
-					StandardCharsets.UTF_8,
-					StandardCharsets.UTF_16,
-					StandardCharsets.ISO_8859_1);	// Latin-1
 
 	/**
 	 * @param collation
@@ -52,7 +44,7 @@ public class CommonCollatedStringReader
 		super.prepare(lcl, charset);
 		_flags.clear(FLAGS_SIMPLE_COPY);
 		if (_collation.isCharsetLatin1()) {
-			if (_listCommonCharsets.stream().anyMatch(c -> c.equals(charset))) {
+			if (CharsetRules.canCharsetBeSimplyCopied(charset)) {
 				_flags.set(FLAGS_SIMPLE_COPY);
 			}
 		}
