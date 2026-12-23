@@ -17,7 +17,6 @@
 package srojak.core.reflect;
 
 import java.lang.reflect.Executable;
-import java.lang.reflect.Method;
 import java.util.Objects;
 
 import srojak.core.CommonCollectionSize;

@@ -14,18 +14,34 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.core.logic;
+package srojak.core.text;
 
-import srojak.core.NameToken;
+import java.util.Objects;
+import java.util.function.BiConsumer;
+
+import srojak.core.io.FileLineReaderInfo;
 
 /**
- * @author Stephen
+ * @author Stephen Rojak
  *
  */
-public sealed interface OnceFlagState
-		permits OnceFlag, OnceFlagNamed {
+public class LineInitCharConsumer
+		extends LineInitCharAbstractAction {
+	private final BiConsumer<FileLineReaderInfo, String> _consumer;
 
-	boolean isSet();
-	boolean isNamed();
-	NameToken getNameToken();
+	/**
+	 * @param charInitial
+	 */
+	public LineInitCharConsumer(char charInitial, 
+			BiConsumer<FileLineReaderInfo, String> consumerLine) {
+		super(charInitial);
+		Objects.requireNonNull(consumerLine, "consumerLine");
+		_consumer = consumerLine;
+	}
+
+	@Override
+	public void process(FileLineReaderInfo infoLine, String strLine) {
+		_consumer.accept(infoLine, strLine.substring(1));
+		
+	}
 }

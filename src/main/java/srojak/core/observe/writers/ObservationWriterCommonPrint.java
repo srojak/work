@@ -20,7 +20,7 @@ import java.io.IOException;
 import java.util.Objects;
 
 import srojak.core.CommonPrintWriter;
-import srojak.core.field.SetOnce;
+import srojak.core.field.SetOnceValue;
 
 /**
  * @author Stephen
@@ -28,19 +28,19 @@ import srojak.core.field.SetOnce;
  */
 public class ObservationWriterCommonPrint
 		extends ObservationWriterCommonTextBase {
-	private final SetOnce<CommonPrintWriter> _writer;
+	private final SetOnceValue<CommonPrintWriter> _writer;
 
 	/**
 	 * 
 	 */
 	public ObservationWriterCommonPrint() {
 		super();
-		_writer = new SetOnce<CommonPrintWriter>(SetOnce.DEFAULT);
+		_writer = new SetOnceValue<CommonPrintWriter>(SetOnceValue.DEFAULT);
 	}
 	
 	public ObservationWriterCommonPrint(CommonPrintWriter writer) {
 		super();
-		_writer = new SetOnce<CommonPrintWriter>(SetOnce.DEFAULT);
+		_writer = new SetOnceValue<CommonPrintWriter>(SetOnceValue.DEFAULT);
 		assignWriter(writer);
 	}
 	

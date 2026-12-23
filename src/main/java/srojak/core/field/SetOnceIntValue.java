@@ -14,48 +14,36 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.core.logic;
-
-import java.util.Objects;
-
-import srojak.core.NameToken;
-import srojak.core.NameTokenBearing;
+package srojak.core.field;
 
 /**
  * @author Stephen
  *
  */
-public final class OnceFlagNamed 
-		extends OnceFlag
-		implements OnceFlagState, NameTokenBearing {
-	private final NameToken _tokenName;
+public class SetOnceIntValue
+		extends SetOnceBase
+		implements SetOnceInt {
+	private int _value;
 
-	/**
-	 * @param name
-	 */
-	public OnceFlagNamed(NameToken name) {
+	public SetOnceIntValue() {
 		super();
-		Objects.requireNonNull(name, "name");
-		_tokenName = name;
+		_value = 0;
+	}
+
+	@Override
+	public boolean allowsNonNullValue() {
+		return false;
+	}
+
+	@Override
+	public int get() {
+		gettingValue();
+		return _value;
 	}
 	
 	@Override
-	public boolean isNamed() {
-		return true;
-	}
-
-	@Override
-	public NameToken getNameToken() {
-		return _tokenName;
-	}
-
-	@Override
-	public boolean isNameTokenEqual(NameToken token) {
-		return token == null ? false : _tokenName.equals(token);
-	}
-
-	@Override
-	protected void throwStateException() {
-		throw new IllegalStateException("flag " + _tokenName.getName() + " already set");
+	public void set(int value) {
+		settingValue();
+		_value = value;
 	}
 }

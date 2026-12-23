@@ -14,23 +14,17 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.core.sequence;
+package srojak.core.factories;
 
 /**
- * @author Stephen
+ * @author Stephen Rojak
  *
  */
-public class ResettableSequencer 
-		extends SimpleSequencer {
+public interface CommonEnumFactory {
 
-	/**
-	 * @param idSeries
-	 */
-	public ResettableSequencer(long idSeries) {
-		super(idSeries);
-	}
-
-	public void reset() {
-		_sequence.set(0L);
+	Class<?> classCommon();
+	
+	static <E extends Enum<E>> EnumFactory<E> createFactory(Class<E> classEnum) {
+		return new EnumFactory<E>(classEnum);
 	}
 }

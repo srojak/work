@@ -21,5 +21,5 @@ package srojak.core.logic;
  *
  */
 public interface FlagReadOnly {
-	boolean getState();
+	boolean isSet();
 }

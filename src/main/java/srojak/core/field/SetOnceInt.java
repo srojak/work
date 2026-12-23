@@ -16,41 +16,13 @@
  */
 package srojak.core.field;
 
-import srojak.core.NameToken;
-
 /**
- * @author Stephen
+ * @author Stephen Rojak
  *
  */
-public class SetOnceInt
-		extends SetOnceBase {
-	private int _value;
+public interface SetOnceInt 
+		extends SetOnceConditions {
 
-	/**
-	 * @param token
-	 */
-	public SetOnceInt(NameToken token) {
-		super(token);
-		_value = 0;
-	}
-
-	public SetOnceInt() {
-		super();
-		_value = 0;
-	}
-
-	@Override
-	public boolean allowsNonNullValue() {
-		return false;
-	}
-
-	public int get() {
-		gettingValue();
-		return _value;
-	}
-	
-	public void set(int value) {
-		settingValue();
-		_value = value;
-	}
+	int get();
+	void set(int value);
 }

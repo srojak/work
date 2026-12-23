@@ -25,6 +25,7 @@ module srojak.core {
 	exports srojak.core.collections;
 	exports srojak.core.containers;
 	exports srojak.core.data;
+	exports srojak.core.diag;
 	exports srojak.core.events;
 	exports srojak.core.excepts;
 	exports srojak.core.factories;
@@ -53,7 +54,6 @@ module srojak.core {
 	exports srojak.core.reflect.lib to srojak.kernel, srojak.kernel.modules;
 	exports srojak.core.result;
 	exports srojak.core.safety;
-	exports srojak.core.sequence;
 	exports srojak.core.specialized;
 	exports srojak.core.text;
 	exports srojak.core.time;

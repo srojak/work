@@ -24,18 +24,14 @@ import srojak.core.NameIdentifiedAndLabeled;
  * @author Stephen
  *
  */
-public abstract class NamedAndLabeledBase 
+public abstract class NamedAndLabeledBase
+		extends AbstractNamedObject
 		implements NameIdentifiedAndLabeled {
-	private final String _strName;
 	private final String _strLabel;
 	
 	protected NamedAndLabeledBase(String strName, String strLabel) {
-		Objects.requireNonNull(strName, "strName");
-		if (strName.isBlank()) {
-			throw new IllegalArgumentException("strName is empty or blank");
-		}
+		super(strName);
 		Objects.requireNonNull(strLabel, "strLabel");
-		_strName = strName;
 		_strLabel = strLabel;
 	}
 	
@@ -44,19 +40,14 @@ public abstract class NamedAndLabeledBase
 	}
 
 	@Override
-	public String getName() {
-		return _strName;
-	}
-
-	@Override
 	public boolean isNameEqual(String strText) {
-		return _strName.equals(strText);
+		return _name.equals(strText);
 	}
 	
 	@Override
 	public int compareToString(String other) {
 		Objects.requireNonNull(other, "other");
-		return _strName.compareTo(other);
+		return _name.compareTo(other);
 	}
 
 	@Override
@@ -66,7 +57,7 @@ public abstract class NamedAndLabeledBase
 
 	@Override
 	public int hashCode() {
-		return _strName.hashCode();
+		return _name.hashCode();
 	}
 
 	@Override
@@ -76,13 +67,13 @@ public abstract class NamedAndLabeledBase
 		else if (obj == null) {
 			return false;
 		} else if (obj instanceof NamedAndLabeledBase other) {
-			return _strName.equals(other._strName);
+			return _name.equals(other._name);
 		} else
 			return false;
 	}
 
 	protected String makeTaggedName(String strTag) {
 		Objects.requireNonNull(strTag, "strTag");
-		return strTag + "[" + _strName + "]";
+		return strTag + "[" + _name + "]";
 	}
 }

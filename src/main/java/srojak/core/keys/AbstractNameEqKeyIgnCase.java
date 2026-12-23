@@ -16,6 +16,7 @@
  */
 package srojak.core.keys;
 
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -62,7 +63,7 @@ public abstract class AbstractNameEqKeyIgnCase
 	
 	@Override
 	public int hashCode() {
-		return Objects.hash(getRootId(), _name);
+		return Objects.hash(getRootId(), _name.toLowerCase(Locale.ROOT));
 	}
 
 	@Override

@@ -18,8 +18,6 @@ package srojak.core.cancel;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import srojak.core.excepts.OperationCancelledException;
-
 /**
  * @author Stephen
  *

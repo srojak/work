@@ -14,22 +14,35 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.core.sequence;
+package srojak.core.containers;
+
+import java.util.Objects;
+
+import srojak.core.Named;
 
 /**
- * @author Stephen
+ * @author Stephen Rojak
  *
  */
-public abstract class SequencerBase 
-		implements OrderedSequence {
-	private final long _idSeries;
+public abstract class AbstractNamedObject
+		implements Named {
+	protected final String _name;
 	
-	protected SequencerBase(long idSeries) {
-		_idSeries = idSeries;
+	protected AbstractNamedObject(String strName) {
+		Objects.requireNonNull(strName, "strName");
+		if (strName.isBlank()) {
+			throw new IllegalArgumentException("strName is blank");
+		}
+		_name = strName;
 	}
 
 	@Override
-	public long series() {
-		return _idSeries;
+	public String getName() {
+		return _name;
+	}
+
+	@Override
+	public String toString() {
+		return _name;
 	}
 }

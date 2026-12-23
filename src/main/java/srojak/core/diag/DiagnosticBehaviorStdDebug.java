@@ -14,16 +14,34 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.core.sequence;
+package srojak.core.diag;
+
+import srojak.core.containers.AbstractNamedObject;
+import srojak.core.observe.ObsLevel;
 
 /**
- * @author Stephen
+ * @author Stephen Rojak
  *
  */
-public interface OrderedSequence {
+public class DiagnosticBehaviorStdDebug 
+		extends AbstractNamedObject 
+		implements DiagnosticBehavior {
 
-	long series();
-	boolean isActive();
-	long current();
-	long next();
+	/**
+	 * @param strName
+	 */
+	public DiagnosticBehaviorStdDebug() {
+		super("stdDebug");
+	}
+
+	@Override
+	public boolean isActive() {
+		return true;
+	}
+
+	@Override
+	public ObsLevel logAtLevel() {
+		return ObsLevel.DEBUG;
+	}
+
 }

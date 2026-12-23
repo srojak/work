@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  */
 public class BooleanFlag 
-		implements FlagReadOnly {
+		implements FlagReadOnly, FlagSetOnly {
 	private final AtomicBoolean _flag;
 	
 	public BooleanFlag(boolean stateInitial) {
@@ -39,10 +39,11 @@ public class BooleanFlag
 	}
 
 	@Override
-	public boolean getState() {
+	public boolean isSet() {
 		return _flag.get();
 	}
 	
+	@Override
 	public void set() {
 		boolean bPrior = _flag.getAndSet(true);
 		if (!bPrior) {

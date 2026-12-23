@@ -34,6 +34,10 @@ public class StringMethods {
 		return _strQuote + strText + _strQuote;
 	}
 	
+	public static String orElse(String strText, String strAlt) {
+		return strText != null ? strText : strAlt;
+	}
+	
 	public static String makeIndent(int chars) {
 		if (chars < 0) {
 			throw new IllegalArgumentException("chars is negative");

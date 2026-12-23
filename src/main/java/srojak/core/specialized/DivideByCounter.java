@@ -16,7 +16,6 @@
  */
 package srojak.core.specialized;
 
-import srojak.core.events.ActionCompletedListener;
 import srojak.core.events.NotificationEvent;
 import srojak.core.events.NotificationListener;
 import srojak.core.events.NotificationOriginator;

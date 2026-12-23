@@ -20,7 +20,7 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.util.Objects;
 
-import srojak.core.field.SetOnce;
+import srojak.core.field.SetOnceValue;
 import srojak.core.io.IONodeIdentifier;
 
 /**
@@ -29,20 +29,20 @@ import srojak.core.io.IONodeIdentifier;
  */
 public class ObservationWriterPrintStream 
 		extends ObservationWriterCommonTextBase {
-	private final SetOnce<PrintStream> _stream;
+	private final SetOnceValue<PrintStream> _stream;
 
 	/**
 	 * @param stream
 	 */
 	public ObservationWriterPrintStream(IONodeIdentifier writesTo, PrintStream stream) {
 		super(writesTo);
-		_stream = new SetOnce<PrintStream>(SetOnce.DEFAULT);
+		_stream = new SetOnceValue<PrintStream>(SetOnceValue.DEFAULT);
 		assignPrintStream(writesTo, stream);
 	}
 	
 	public ObservationWriterPrintStream() {
 		super();
-		_stream = new SetOnce<PrintStream>(SetOnce.DEFAULT);
+		_stream = new SetOnceValue<PrintStream>(SetOnceValue.DEFAULT);
 	}
 	
 	public void assignPrintStream(IONodeIdentifier writesTo, PrintStream stream) {

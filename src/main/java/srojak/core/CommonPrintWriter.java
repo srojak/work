@@ -16,10 +16,7 @@
  */
 package srojak.core;
 
-import java.io.Closeable;
 import java.util.Locale;
-
-import srojak.core.events.LifeCycleEventOriginating;
 
 /**
  * @author Stephen

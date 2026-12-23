@@ -14,20 +14,13 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.core.sequence;
-
-import java.io.Serializable;
-
-import srojak.core.Equatable;
+package srojak.core.io;
 
 /**
- * @author Stephen
+ * @author Stephen Rojak
  *
  */
-public interface YearAndDay
-		extends Equatable<YearAndDay>, Comparable<YearAndDay>, Serializable {
+public interface FileLineReaderInfo {
 
-	int getYear();
-	int getDayOfYear();
-	String toString();
+	int lineNumber();
 }

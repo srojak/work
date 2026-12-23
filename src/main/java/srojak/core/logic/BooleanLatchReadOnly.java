@@ -23,7 +23,7 @@ import srojak.core.events.StateChangeListener;
  *
  */
 public interface BooleanLatchReadOnly {
-	boolean getState();
+	boolean isSet();
 	void addStateChangeListener(StateChangeListener listener);
 	void removeStateChangeListener(StateChangeListener listener);
 }

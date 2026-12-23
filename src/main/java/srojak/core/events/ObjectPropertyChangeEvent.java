@@ -18,8 +18,6 @@ package srojak.core.events;
 
 import java.util.Objects;
 
-import srojak.core.NameToken;
-
 /**
  * @author Stephen
  *
@@ -27,25 +25,28 @@ import srojak.core.NameToken;
 @SuppressWarnings("serial")
 public class ObjectPropertyChangeEvent 
 		extends CoreEvent {
-	private final NameToken _nameProperty;
+	private final String _nameProperty;
 	private final Object _objNewValue;
 
 	/**
 	 * @param source
 	 */
-	public ObjectPropertyChangeEvent(Object source, NameToken nameProperty, Object objNewValue) {
+	public ObjectPropertyChangeEvent(Object source, String strProperty, Object objNewValue) {
 		super(source);
-		Objects.requireNonNull(nameProperty, "nameProperty");
-		_nameProperty = nameProperty;
+		Objects.requireNonNull(strProperty, "strProperty");
+		if (strProperty.isBlank()) {
+			throw new IllegalArgumentException("strProperty is blank");
+		}
+		_nameProperty = strProperty;
 		_objNewValue = objNewValue;
 	}
 	
-	public NameToken getProperty() {
+	public String getProperty() {
 		return _nameProperty;
 	}
 	
-	public boolean isPropertyEqual(NameToken token) {
-		return token == null ? false : _nameProperty.equals(token);
+	public boolean isPropertyEqual(String strProperty) {
+		return _nameProperty.equalsIgnoreCase(strProperty);
 	}
 	
 	public Object getNewValue() {
@@ -55,7 +56,7 @@ public class ObjectPropertyChangeEvent
 	@Override
 	protected void formatData(StringBuilder sb) {
 		sb.append(", property ");
-		sb.append(_nameProperty.getName());
+		sb.append(_nameProperty);
 		sb.append(", value=");
 		if (_objNewValue == null) {
 			sb.append("(null)");

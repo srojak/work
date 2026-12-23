@@ -19,7 +19,6 @@ package srojak.core.observe;
 import java.io.IOException;
 
 import srojak.core.events.LifeCycleListener;
-import srojak.core.io.IONodeIdentifier;
 
 /**
  * @author Stephen

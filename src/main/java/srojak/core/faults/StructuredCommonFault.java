@@ -16,7 +16,6 @@
  */
 package srojak.core.faults;
 
-import java.util.List;
 import java.util.Objects;
 
 import srojak.core.ClassAndContent;

@@ -78,7 +78,6 @@ public abstract class AbstractLogWriterBase
 	@Override
 	public void writeObserved(String strLead, CodeObservation observation) {
 		Objects.requireNonNull(observation, "observation");
-		ObsLevel level = observation.level();
 		ObservationWriter writerLog = getCurrentLogWriter();
 		writerLog.writeObserved(strLead, observation);
 		if (isAutoFlush()) {

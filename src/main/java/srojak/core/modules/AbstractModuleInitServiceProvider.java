@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Objects;
 
 import srojak.core.excepts.InitializationCheckedException;
-import srojak.core.logic.OnceFlag;
+import srojak.core.logic.BooleanFlagSetOnly;
 
 /**
  * @author Stephen
@@ -30,11 +30,11 @@ import srojak.core.logic.OnceFlag;
  */
 public abstract class AbstractModuleInitServiceProvider 
 		implements ModuleInitService {
-	private final OnceFlag _fRun;
+	private final BooleanFlagSetOnly _fRun;
 	private List<ModuleName> _listDepends;
 	
 	protected AbstractModuleInitServiceProvider() {
-		_fRun = new OnceFlag();
+		_fRun = new BooleanFlagSetOnly();
 		_listDepends = List.of();
 	}
 	

@@ -38,12 +38,12 @@ public class PrintStreamTextReceiver
 
 	@Override
 	public boolean isOpen() {
-		return !_bFaulted.getState();
+		return !_bFaulted.isSet();
 	}
 
 	@Override
 	public void receive(String strText, boolean bImpliedNewline) {
-		if (!_bFaulted.getState()) {
+		if (!_bFaulted.isSet()) {
 			_stream.print(strText);
 			if (bImpliedNewline) {
 				_stream.println();

@@ -14,39 +14,21 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.core.sequence;
-
-import java.util.concurrent.atomic.AtomicLong;
+package srojak.core.events;
 
 /**
- * @author Stephen
+ * @author Stephen Rojak
  *
  */
-public class SimpleSequencer 
-		extends SequencerBase {
-	protected final AtomicLong _sequence;
-
-	/**
-	 * @param idSeries
-	 */
-	public SimpleSequencer(long idSeries) {
-		super(idSeries);
-		_sequence = new AtomicLong(0L);
-	}
-
-	@Override
-	public boolean isActive() {
-		return true;
-	}
-
-	@Override
-	public long current() {
-		return _sequence.get();
-	}
-
-	@Override
-	public long next() {
-		return _sequence.incrementAndGet();
-	}
-
+public interface LifeCycleEventValues {
+	
+	static final int ID_CLOSED = 1000;
+	static final int ID_VALUE_CHANGED = 1001;
+	static final int ID_DISPLAYABLE = 1002;
+	static final int ID_DISPOSED = 1003;
+	static final int ID_BROKEN = 1004;
+	
+	// for database transaction
+	static final int ID_TRAN_COMMIT = 1010;
+	static final int ID_TRAN_ROLLBACK = 1011;
 }

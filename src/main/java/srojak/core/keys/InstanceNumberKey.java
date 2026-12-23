@@ -16,8 +16,6 @@
  */
 package srojak.core.keys;
 
-import java.util.Arrays;
-
 import srojak.core.ClassInstanceNumber;
 import srojak.core.InstanceNumber;
 

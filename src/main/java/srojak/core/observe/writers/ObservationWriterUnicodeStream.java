@@ -21,7 +21,7 @@ import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 
-import srojak.core.field.SetOnce;
+import srojak.core.field.SetOnceValue;
 
 /**
  * @author Stephen
@@ -30,14 +30,14 @@ import srojak.core.field.SetOnce;
 public class ObservationWriterUnicodeStream
 		extends ObservationWriterCommonTextBase
 		implements AutoCloseable {
-	private final SetOnce<OutputStream> _stream;
+	private final SetOnceValue<OutputStream> _stream;
 	private OutputStreamWriter _writer;
 
 	/**
 	 * 
 	 */
 	public ObservationWriterUnicodeStream() {
-		_stream = new SetOnce<OutputStream>(SetOnce.DEFAULT);
+		_stream = new SetOnceValue<OutputStream>(SetOnceValue.DEFAULT);
 		setIsClosable();
 		_writer = null;
 	}

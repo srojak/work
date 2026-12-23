@@ -16,50 +16,13 @@
  */
 package srojak.core.field;
 
-import java.util.Objects;
-
-import srojak.core.NameToken;
-import srojak.core.tools.BitMethods;
-
 /**
- * @author Stephen
+ * @author Stephen Rojak
  *
  */
-public class SetOnce<T>
-		extends SetOnceBase {
-	private final boolean _bAllowsNull;	
-	private T _value;
-	
-	public SetOnce(int options) {
-		super();
-		_value = null;
-		_bAllowsNull = BitMethods.test(options, ALLOWS_NULL);
-	}
-	
-	/**
-	 * @param token
-	 */
-	public SetOnce(NameToken token, int options) {
-		super(token);
-		_value = null;
-		_bAllowsNull = BitMethods.test(options, ALLOWS_NULL);
-	}
+public interface SetOnce<T>
+		extends SetOnceConditions {
 
-	@Override
-	public boolean allowsNonNullValue() {
-		return _bAllowsNull;
-	}
-
-	public T get() {
-		gettingValue();
-		return _value;
-	}
-	
-	public void set(T value) {
-		if (!_bAllowsNull) {
-			Objects.requireNonNull(value, "value");
-		}
-		settingValue();
-		_value = value;
-	}
+	T get();
+	void set(T value);
 }

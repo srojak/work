@@ -16,47 +16,42 @@
  */
 package srojak.core.logic;
 
-import java.util.concurrent.atomic.AtomicBoolean;
-
-import srojak.core.NameToken;
+import srojak.core.excepts.InvalidOperationException;
 
 /**
- * @author Stephen
+ * @author Stephen Rojak
  *
- * Although this is concurrency-ready, it has to be here because other classes in this module require it.
  */
-public sealed class OnceFlag 
-		implements OnceFlagState
-		permits OnceFlagNamed {
-	private final AtomicBoolean _bState;
+public final class BooleanFlagSetOnly
+		extends BooleanFlag {
 	
-	public OnceFlag() {
-		_bState = new AtomicBoolean(false);
+	private static final String FLAG_NAME = "flagSetOnly";
+
+	/**
+	 * @param stateInitial
+	 */
+	public BooleanFlagSetOnly() {
+		super(false);
 	}
 
 	@Override
-	public boolean isSet() {
-		return _bState.get();
-	}
-	
-	@Override
-	public boolean isNamed() {
-		return false;
-	}
-	
-	@Override
-	public NameToken getNameToken() {
-		return null;
+	public void clear() {
+		throw new InvalidOperationException(FLAG_NAME, "not a valid operation");
 	}
 
-	protected void throwStateException() {
-		throw new IllegalStateException("flag already set");
-	}
-	
-	public void set() {
-		boolean bValue = _bState.compareAndSet(false, true);
-		if (!bValue) {
-			throwStateException();
+	@Override
+	public boolean setState(boolean bState) {
+		if (!bState) {
+			throw new InvalidOperationException(FLAG_NAME, "not a valid operation");
 		}
+		return super.setState(bState);
+	}
+
+	@Override
+	public boolean setConditional(boolean expectedValue, boolean newValue) {
+		if (!newValue) {
+			throw new InvalidOperationException(FLAG_NAME, "not a valid operation");
+		}
+		return super.setConditional(expectedValue, newValue);
 	}
 }

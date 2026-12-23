@@ -17,10 +17,7 @@
 package srojak.core.field;
 
 import java.util.Objects;
-
-import srojak.core.NameToken;
-import srojak.core.logic.OnceFlag;
-import srojak.core.logic.OnceFlagNamed;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * @author Stephen
@@ -28,7 +25,7 @@ import srojak.core.logic.OnceFlagNamed;
  */
 public abstract class SetOnceBase 
 		implements SetOnceConditions {
-	private final OnceFlag _flag;
+	protected final AtomicBoolean _flag;
 	private Runnable _doWhenNotSet;
 	
 	private static void defaultWhenNotSet() {
@@ -36,18 +33,8 @@ public abstract class SetOnceBase
 	}
 	
 	public SetOnceBase() {
-		_flag = new OnceFlag();
+		_flag = new AtomicBoolean(false);
 		_doWhenNotSet = SetOnceBase::defaultWhenNotSet;
-	}
-	
-	public SetOnceBase(NameToken token) {
-		Objects.requireNonNull(token, "token");
-		_flag = new OnceFlagNamed(token);
-		_doWhenNotSet = SetOnceBase::defaultWhenNotSet;
-	}
-	
-	public SetOnceBase(String strName) {
-		_flag = new OnceFlagNamed(NameToken.factory(strName));
 	}
 	
 	public void useActionWhenNotSet(Runnable action) {
@@ -57,23 +44,23 @@ public abstract class SetOnceBase
 
 	@Override
 	public boolean isEmpty() {
-		return !_flag.isSet();
+		return !_flag.get();
 	}
 	
 	public void faultIfAlreadySet() {
-		if (_flag.isSet()) {
+		if (_flag.get()) {
 			throw new IllegalStateException("value has already been set");
 		}
 	}
 	
 	protected void gettingValue() {
-		if (!_flag.isSet()) {
+		if (!_flag.get()) {
 			_doWhenNotSet.run();
 		}
 	}
 
 	protected void settingValue() {
 		faultIfAlreadySet();
-		_flag.set();
+		_flag.set(true);
 	}
 }

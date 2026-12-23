@@ -22,13 +22,9 @@ package srojak.core.events;
  */
 @SuppressWarnings("serial")
 public class LifeCycleEvent
-		extends CoreEvent {
+		extends CoreEvent
+		implements LifeCycleEventValues {
 	private final int _id;
-	
-	public static final int ID_CLOSED = 1000;
-	public static final int ID_VALUE_CHANGED = 1001;
-	public static final int ID_DISPLAYABLE = 1002;
-	public static final int ID_DISPOSED = 1003;
 
 	/**
 	 * @param source
