@@ -22,11 +22,8 @@ import java.util.NoSuchElementException;
 import java.util.Objects;
 
 import srojak.core.excepts.DuplicateKeyException;
-import srojak.core.field.SetOnce;
+import srojak.core.field.SetOnceValue;
 import srojak.core.keys.ClassKey;
-import srojak.core.sequence.DaySequencer;
-import srojak.core.sequence.OrderedSequence;
-import srojak.core.sequence.SimpleSequencer;
 import srojak.kernel.KernelCentralStore;
 import srojak.kernel.KernelSequenceKey;
 import srojak.kernel.KernelServiceException;
@@ -38,6 +35,10 @@ import srojak.kernel.services.DependsOnService;
 import srojak.kernel.services.KernelScheduleService;
 import srojak.kernel.services.KernelSequenceService;
 import srojak.kernel.services.KernelServiceProviderBase;
+import srojak.numerics.sequence.DaySequenceSite;
+import srojak.numerics.sequence.LongSequenceSimple;
+import srojak.numerics.sequence.LongSequenceSource;
+import srojak.numerics.sequence.SequenceSourceCommon;
 
 /**
  * @author Stephen
@@ -48,18 +49,18 @@ import srojak.kernel.services.KernelServiceProviderBase;
 public class SequenceServiceProvider 
 		extends KernelServiceProviderBase 
 		implements KernelSequenceService {
-	private final SetOnce<KernelScheduleService> _svcSched;
-	private final Map<ClassKey, OrderedSequence> _mapClassSequences;
-	private final Map<KernelSequenceKey, OrderedSequence> _mapNameKeyedSequences;
+	private final SetOnceValue<KernelScheduleService> _svcSched;
+	private final Map<ClassKey, SequenceSourceCommon> _mapClassSequences;
+	private final Map<KernelSequenceKey, SequenceSourceCommon> _mapNameKeyedSequences;
 	private CalendarEndpoint _endptCalendar;
 
 	/**
 	 * 
 	 */
 	public SequenceServiceProvider() {
-		_svcSched = new SetOnce<KernelScheduleService>(SetOnce.DEFAULT);
-		_mapClassSequences = new HashMap<ClassKey, OrderedSequence>();
-		_mapNameKeyedSequences = new HashMap<KernelSequenceKey, OrderedSequence>();
+		_svcSched = new SetOnceValue<KernelScheduleService>(SetOnceValue.DEFAULT);
+		_mapClassSequences = new HashMap<ClassKey, SequenceSourceCommon>();
+		_mapNameKeyedSequences = new HashMap<KernelSequenceKey, SequenceSourceCommon>();
 		_endptCalendar = null;
 	}
 
@@ -86,7 +87,7 @@ public class SequenceServiceProvider
 			throw new DuplicateKeyException("sequence exists for " + keyClass);
 		}
 		long lnSeries = System.identityHashCode(keyClass.getReferencedClass());
-		SimpleSequencer sequencer = new SimpleSequencer(lnSeries);
+		LongSequenceSource sequencer = new LongSequenceSimple(lnSeries, 0L);
 		_mapClassSequences.put(keyClass, sequencer);
 	}
 
@@ -97,7 +98,7 @@ public class SequenceServiceProvider
 			throw new DuplicateKeyException("sequence exists for " + keyClass);
 		}
 		long lnSeries = System.identityHashCode(keyClass.getReferencedClass());
-		DaySequencer sequencer = new DaySequencer(lnSeries, _endptCalendar.mostRecentDate());
+		DaySequenceSite sequencer = new DaySequenceSite(lnSeries, _endptCalendar.mostRecentDate());
 		_endptCalendar.addLifeCycleListener(sequencer);
 		_endptCalendar.addCalendarListener(sequencer);
 		_mapClassSequences.put(keyClass, sequencer);
@@ -110,7 +111,7 @@ public class SequenceServiceProvider
 			throw new DuplicateKeyException("sequence exists for " + keySequence);
 		}
 		long lnSeries = System.identityHashCode(keySequence.getName());
-		SimpleSequencer sequencer = new SimpleSequencer(lnSeries);
+		LongSequenceSource sequencer = new LongSequenceSimple(lnSeries, 0L);
 		_mapNameKeyedSequences.put(keySequence, sequencer);
 	}
 
@@ -121,30 +122,31 @@ public class SequenceServiceProvider
 			throw new DuplicateKeyException("sequence exists for " + keySequence);
 		}
 		long lnSeries = System.identityHashCode(keySequence.getName());
-		DaySequencer sequencer = new DaySequencer(lnSeries, _endptCalendar.mostRecentDate());
+		DaySequenceSite sequencer = new DaySequenceSite(lnSeries, _endptCalendar.mostRecentDate());
 		_endptCalendar.addLifeCycleListener(sequencer);
 		_endptCalendar.addCalendarListener(sequencer);
 		_mapNameKeyedSequences.put(keySequence, sequencer);
 	}
 
 	@Override
-	public OrderedSequence getSequenceFor(ClassKey keyClass) {
+	public <S extends SequenceSourceCommon> S getSequenceFor(ClassKey keyClass, Class<S> classSource) {
 		Objects.requireNonNull(keyClass, "keyClass");
-		OrderedSequence sequence = _mapClassSequences.get(keyClass);
+		Objects.requireNonNull(classSource, "classSource");
+		SequenceSourceCommon sequence = _mapClassSequences.get(keyClass);
 		if (sequence == null) {
 			throw new NoSuchElementException();
 		}
-		return sequence;
+		return classSource.cast(sequence);
 	}
 
 	@Override
-	public OrderedSequence getSequenceFor(KernelSequenceKey keySequence) {
+	public <S extends SequenceSourceCommon> S getSequenceFor(KernelSequenceKey keySequence, Class<S> classSource) {
 		Objects.requireNonNull(keySequence, "keySequence");
-		OrderedSequence sequence = _mapNameKeyedSequences.get(keySequence);
+		Objects.requireNonNull(classSource, "classSource");
+		SequenceSourceCommon sequence = _mapNameKeyedSequences.get(keySequence);
 		if (sequence == null) {
 			throw new NoSuchElementException();
 		}
-		return sequence;
+		return classSource.cast(sequence);
 	}
-
 }

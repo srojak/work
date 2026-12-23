@@ -36,7 +36,8 @@ import srojak.concurrent.ScheduledFutureWork;
 import srojak.concurrent.WorkHandle;
 import srojak.core.collections.ActiveAndRunnableList;
 import srojak.core.containers.SingletonContainer;
-import srojak.core.field.SetOnce;
+import srojak.core.containers.SingletonLifeCycleContainer;
+import srojak.core.field.SetOnceValue;
 import srojak.kernel.ExecutorServiceHandle;
 import srojak.kernel.KernelCentralStore;
 import srojak.kernel.KernelServiceException;
@@ -66,7 +67,7 @@ import srojak.kernel.services.KernelServiceProviderBase;
 public class ScheduleServiceProvider
 		extends KernelServiceProviderBase 
 		implements KernelScheduleService {
-	private final SetOnce<KernelEndpointHome> _svcEndpoint;
+	private final SetOnceValue<KernelEndpointHome> _svcEndpoint;
 	private final LinkedList<KeyedExecutor> _listExecutors;
 	
 	private final ScheduledExecutorService _poolStrobe;
@@ -87,7 +88,7 @@ public class ScheduleServiceProvider
 	 * 
 	 */
 	public ScheduleServiceProvider() {
-		_svcEndpoint = new SetOnce<KernelEndpointHome>(SetOnce.DEFAULT);
+		_svcEndpoint = new SetOnceValue<KernelEndpointHome>(SetOnceValue.DEFAULT);
 		_listExecutors = new LinkedList<KeyedExecutor>();
 		// TODO: get pool sizes from properties
 		_poolStrobe = Executors.newScheduledThreadPool(2);

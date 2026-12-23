@@ -51,7 +51,7 @@ public class KernelLogManager
 		_writerOut.setShowLocations(true);
 		
 		_writerLog = _writerErr;
-		_collectLog = ObservationCollector.makeInstance();
+		_collectLog = ObservationCollector.create();
 		
 		_listenerClosed = new LogWriterClosedListener();
 	}

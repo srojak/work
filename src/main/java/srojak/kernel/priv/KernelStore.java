@@ -22,8 +22,8 @@ import srojak.concurrent.queues.BlockingRunnableQueue;
 import srojak.concurrent.queues.BlockingRunnableQueueClient;
 import srojak.core.containers.SingletonContainer;
 import srojak.core.impl.CoreCentralStore;
-import srojak.core.logic.OnceFlag;
-import srojak.core.logic.OnceFlagState;
+import srojak.core.logic.BooleanFlag;
+import srojak.core.logic.FlagReadOnly;
 import srojak.core.observe.CoreObservers;
 import srojak.core.observe.ObsLevel;
 import srojak.core.observe.ObservationWriter;
@@ -39,8 +39,8 @@ import srojak.kernel.services.KernelService;
 public class KernelStore
 		implements CoreObservers {
 
-	private static final OnceFlag _fInit;
-	private static final OnceFlag _fShutdown;
+	private static final BooleanFlag _fInit;
+	private static final BooleanFlag _fShutdown;
 	private static final CoreCentralStore _storeCore;
 	private static final ThreadGroup _tgroupSystem;
 	private static final ThreadGroup _tgroupKernel;
@@ -53,8 +53,8 @@ public class KernelStore
 	private static final KernelLogManager LOG_MAN;
 	
 	static {
-		_fInit = new OnceFlag();
-		_fShutdown = new OnceFlag();
+		_fInit = new BooleanFlag();
+		_fShutdown = new BooleanFlag();
 		_services = new KernelServiceProviderTable();
 		_propsKernel = new KernelProperties();
 		_storeCore = CoreCentralStore._instance;
@@ -83,6 +83,7 @@ public class KernelStore
 			
 			KernelServiceWorker worker = new KernelServiceWorker(_queueService);
 			Thread threadWorker = new Thread(_tgroupKernel, worker, "serviceWorker");
+			threadWorker.setDaemon(true);
 			threadWorker.start();
 			_threadKernel.set(threadWorker);
 				
@@ -98,7 +99,7 @@ public class KernelStore
 		
 	}
 	
-	public static OnceFlagState isShutdown() {
+	public static FlagReadOnly isShutdown() {
 		return _fShutdown;
 	}
 	

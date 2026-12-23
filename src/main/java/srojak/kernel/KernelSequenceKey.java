@@ -26,6 +26,6 @@ public interface KernelSequenceKey
 		extends NameEquatableKey, Comparable<KernelSequenceKey> {
 
 	public static KernelSequenceKey create(String strName) {
-		return new KernelSequenceKeyObj(strName);
+		return new KernelSequenceKeyValue(strName);
 	}
 }

@@ -16,14 +16,14 @@
  */
 package srojak.kernel;
 
-import srojak.core.keys.NameEquatableKeyBase;
+import srojak.core.keys.AbstractNameEqKey;
 
 /**
  * @author Stephen
  *
  */
 public class KernelWorkOriginatorObj
-		extends NameEquatableKeyBase
+		extends AbstractNameEqKey
 		implements KernelWorkOriginator {
 	
 	/**

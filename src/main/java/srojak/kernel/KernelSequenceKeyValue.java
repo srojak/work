@@ -16,14 +16,14 @@
  */
 package srojak.kernel;
 
-import srojak.core.keys.NameEquatableKeyBase;
+import srojak.core.keys.AbstractNameEqKey;
 
 /**
  * @author Stephen
  *
  */
-public class KernelSequenceKeyObj 
-		extends NameEquatableKeyBase 
+public class KernelSequenceKeyValue 
+		extends AbstractNameEqKey 
 		implements KernelSequenceKey {
 
 	/**
@@ -35,7 +35,7 @@ public class KernelSequenceKeyObj
 	/**
 	 * @param strName
 	 */
-	public KernelSequenceKeyObj(String strName) {
+	public KernelSequenceKeyValue(String strName) {
 		super(strName);
 	}
 

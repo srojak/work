@@ -18,8 +18,9 @@ package srojak.kernel.priv;
 
 import java.lang.reflect.AccessibleObject;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
 
-import srojak.core.observe.ObservationCollector;
+import srojak.core.observe.ObservationCollectorCore;
 import srojak.core.reflect.ReflectoryCommonBase;
 
 /**
@@ -37,46 +38,57 @@ public final class KernelReflectory
 	}
 
 	@Override
-	protected Class<?> getClassFrom(ObservationCollector collObs, String strFullClassName)
+	protected Class<?> getClassFrom(ObservationCollectorCore collObs, String strFullClassName)
 			throws ClassNotFoundException {
 		return Class.forName(strFullClassName);
 	}
 
 	@Override
-	protected Class<?> getClassFrom(ObservationCollector collObs, String strFullClassName, boolean bInitialize,
+	protected Class<?> getClassFrom(ObservationCollectorCore collObs, String strFullClassName, boolean bInitialize,
 			ClassLoader loader) throws ClassNotFoundException {
 		return Class.forName(strFullClassName, bInitialize, loader);
 	}
 
 	@Override
-	protected Class<?> getClassFrom(ObservationCollector collObs, Module module, String strFullClassName)
+	protected Class<?> getClassFrom(ObservationCollectorCore collObs, Module module, String strFullClassName)
 			throws ClassNotFoundException {
 		return Class.forName(module, strFullClassName);
 	}
 
 	@Override
-	protected Constructor<?> getDefaultConstructor(ObservationCollector collObs, Class<?> classImpl)
+	protected Constructor<?> getDefaultConstructor(ObservationCollectorCore collObs, Class<?> classImpl)
 			throws NoSuchMethodException, SecurityException {
 		return classImpl.getConstructor();
 	}
 
 	@Override
-	protected Constructor<?> getConstructor(ObservationCollector collObs, Class<?> classImpl,
+	protected Constructor<?> getConstructor(ObservationCollectorCore collObs, Class<?> classImpl,
 			Class<?>[] parameterTypes) 
 					throws NoSuchMethodException, SecurityException {
 		return classImpl.getConstructor(parameterTypes);
 	}
 	
 	@Override
-	protected void setAccessible(ObservationCollector collObs, String strIdentifier, AccessibleObject obj, boolean bState) 
+	protected void setAccessible(ObservationCollectorCore collObs, String strIdentifier, AccessibleObject obj, boolean bState) 
 			throws SecurityException {
 		obj.setAccessible(bState);
 	}
 
 	@Override
-	protected Object makeInstance(ObservationCollector collObs, Constructor<?> constructor, Object[] args)
+	protected Object makeInstance(ObservationCollectorCore collObs, Constructor<?> constructor, Object[] args)
 			throws Throwable {
 		return constructor.newInstance(args);
 	}
 
+	@Override
+	protected Method getMethod(ObservationCollectorCore collObs, Class<?> classOwner, String strMethodName,
+			Class<?>[] parameterTypes) throws NoSuchMethodException, SecurityException {
+		return classOwner.getMethod(strMethodName, parameterTypes);
+	}
+
+	@Override
+	protected Method getDeclaredMethod(ObservationCollectorCore collObs, Class<?> classOwner, String strMethodName,
+			Class<?>[] parameterTypes) throws NoSuchMethodException, SecurityException {
+		return classOwner.getDeclaredMethod(strMethodName, parameterTypes);
+	}
 }

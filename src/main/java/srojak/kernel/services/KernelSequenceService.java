@@ -17,8 +17,9 @@
 package srojak.kernel.services;
 
 import srojak.core.keys.ClassKey;
-import srojak.core.sequence.OrderedSequence;
 import srojak.kernel.KernelSequenceKey;
+import srojak.numerics.sequence.LongSequenceSource;
+import srojak.numerics.sequence.SequenceSourceCommon;
 
 /**
  * @author Stephen
@@ -33,6 +34,6 @@ public interface KernelSequenceService
 	void assignSequence(KernelSequenceKey keySequence);
 	void assignDatedSequence(KernelSequenceKey keySequence);
 	
-	OrderedSequence getSequenceFor(ClassKey keyClass);
-	OrderedSequence getSequenceFor(KernelSequenceKey keySequence);
+	<S extends SequenceSourceCommon> S getSequenceFor(ClassKey keyClass, Class<S> classSource);
+	<S extends SequenceSourceCommon> S getSequenceFor(KernelSequenceKey keySequence, Class<S> classSource);
 }

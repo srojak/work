@@ -17,7 +17,7 @@
 package srojak.kernel.priv;
 
 import srojak.concurrent.queues.BlockingRunnableQueueServer;
-import srojak.core.logic.OnceFlagState;
+import srojak.core.logic.FlagReadOnly;
 import srojak.core.observe.CoreObservers;
 import srojak.core.observe.ObsLevel;
 import srojak.core.observe.ObservedActivity;
@@ -39,7 +39,7 @@ public class KernelServiceWorker
 
 	@Override
 	public void run() {
-		OnceFlagState fShutdown = KernelStore.isShutdown();
+		FlagReadOnly fShutdown = KernelStore.isShutdown();
 		while (!fShutdown.isSet()) {
 			try {
 				Runnable runnable = _queue.take();
