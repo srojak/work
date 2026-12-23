@@ -16,7 +16,9 @@
  */
 package srojak.mantle.functional;
 
+import srojak.core.excepts.TokenParseException;
 import srojak.mantle.collections.NamedTokenMap;
+import srojak.mantle.io.FileReaderSessionInfo;
 
 /**
  * @author Stephen
@@ -25,5 +27,6 @@ import srojak.mantle.collections.NamedTokenMap;
 @FunctionalInterface
 public interface NamedTokenMapConsumer {
 
-	void accept(int nLine, NamedTokenMap mapTokens);
+	void accept(FileReaderSessionInfo infoSession, NamedTokenMap mapTokens)
+		throws TokenParseException;
 }

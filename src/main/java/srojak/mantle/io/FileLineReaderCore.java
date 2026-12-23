@@ -23,69 +23,61 @@ import java.io.InputStreamReader;
 import java.nio.charset.Charset;
 import java.util.Locale;
 
+import srojak.core.excepts.TokenParseException;
 import srojak.core.functional.IOSupplier;
 import srojak.core.observe.ObservedActivity;
 import srojak.core.result.XResult;
 import srojak.core.result.XResultStatusCarrier;
+import srojak.mantle.io.sessions.FileLineReaderSession;
 
 /**
  * @author Stephen
  *
  */
 public abstract class FileLineReaderCore {
-	private FileLineReaderSessionSite _session;
-
+	FileLineReaderSessionInfoBox _infoSession;
+	
 	public FileLineReaderCore() {
-		_session = null;
+		_infoSession = new FileLineReaderSessionInfoBox();
 	}
 	
-	protected boolean isLineComment(String strLine) {
-		return false;
-	}
-	
-	protected void start(FileReaderSession session) {
-		// base class method does nothing
-	}
-	
-	protected abstract void processLine(FileReaderSession session, 
-			boolean isFirst, String strLine);
-	
-	protected void completed() {
-		// base class method does nothing
-	}
+	protected abstract LineContent processLine(FileReaderSessionInfo info, 
+			FileLineReaderSession session, String strLine)
+				throws TokenParseException;
 	
 	protected XResult readAndProcessLines(ObservedActivity activity, 
-			IOSupplier<InputStream> supplierStream, Locale lcl, Charset charset) {
+			IOSupplier<InputStream> supplierStream, Locale lcl, Charset charset,
+			FileLineReaderSession session) {
 		XResultStatusCarrier result = new XResultStatusCarrier(activity);
-		boolean bFoundFirstLine = false;
 		try (InputStream streamIn = supplierStream.get()) {
 			InputStreamReader readerStream = new InputStreamReader(streamIn, charset);
 			BufferedReader reader = new BufferedReader(readerStream);
-			_session = new FileLineReaderSessionSite(lcl, charset);
-			start(_session);
+			session.start(lcl, charset);
+			loopLines:
 			while (true) {
 				String strLine = reader.readLine();
 				if (strLine == null) {
 					break;
 				}
-				_session.nextLine();
+				_infoSession.nextLine();
 				if (strLine.length() == 0) {
 					continue;
 				}
-				if (isLineComment(strLine)) {
-					continue;
+				if (session.tryProcessFullLine(_infoSession, strLine)) {
+					continue loopLines;
 				}
-				processLine(_session, !bFoundFirstLine, strLine);
-				bFoundFirstLine = true;
+				LineContent content = processLine(_infoSession, session, strLine);
+				_infoSession.lineContent(content);
 			}
 			result.setValid();
 		} catch (IOException exc) {
 			if (!result.isValid()) {
 				result.caughtException(exc);
 			}
+		} catch (TokenParseException exc) {
+			result.caughtException(exc);
 		}
-		_session = null;
-		completed();
+		session.completed();
 		return result;
 	}
 }

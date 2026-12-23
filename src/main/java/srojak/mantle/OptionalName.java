@@ -31,7 +31,7 @@ public class OptionalName
 	public static final OptionalName ANON = new OptionalName();
 	
 	private OptionalName() {
-		_name = null;
+		_name = "";
 	}
 
 	public OptionalName(String strName) {
@@ -49,6 +49,10 @@ public class OptionalName
 	@Override
 	public String getName() {
 		return _name;
+	}
+	
+	public int length() {
+		return _name.length();
 	}
 
 	@Override
@@ -75,7 +79,7 @@ public class OptionalName
 
 	@Override
 	public String toString() {
-		if (_name == null) {
+		if (_name == "") {
 			return "*anon";
 		} else {
 			return _name;

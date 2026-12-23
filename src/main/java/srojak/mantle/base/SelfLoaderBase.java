@@ -18,7 +18,7 @@ package srojak.mantle.base;
 
 import java.nio.file.Path;
 
-import srojak.core.logic.OnceFlag;
+import srojak.core.logic.BooleanFlagSetOnly;
 import srojak.core.main.CoreCentral;
 import srojak.core.main.CoreCollectors;
 import srojak.core.observe.ObservationCollector;
@@ -35,11 +35,11 @@ import srojak.mantle.reflect.Loader;
  */
 public abstract class SelfLoaderBase
 		implements Loader {
-	private final OnceFlag _fLoaded;
+	private final BooleanFlagSetOnly _fLoaded;
 	protected final ObservationCollector _obsKernel;
 	
 	protected SelfLoaderBase() {
-		_fLoaded = new OnceFlag();
+		_fLoaded = new BooleanFlagSetOnly();
 		CoreCollectors outputs = new CoreCollectors();
 		_obsKernel = outputs.log();
 	}

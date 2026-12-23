@@ -25,7 +25,7 @@ import java.util.Locale;
 
 import srojak.core.CommonPrintWriter;
 import srojak.core.Disposable;
-import srojak.core.logic.OnceFlag;
+import srojak.core.logic.BooleanFlagSetOnly;
 
 /**
  * @author Stephen
@@ -37,14 +37,14 @@ class ChannelWriterBuffer
 	private final TextChannelNumber _channel;
 	private final ByteArrayOutputStream _buffer;
 	private final PrintWriter _writer;
-	private final OnceFlag _fDisposed;
+	private final BooleanFlagSetOnly _fDisposed;
 	
 	public ChannelWriterBuffer(TextChannelOutputDestination output, TextChannelNumber channel, int szBufferStart) {
 		_output = output;
 		_channel = channel;
 		_buffer = new ByteArrayOutputStream(szBufferStart);
 		_writer = new PrintWriter(_buffer, true);
-		_fDisposed = new OnceFlag();
+		_fDisposed = new BooleanFlagSetOnly();
 	}
 	
 	private void innerFlush(boolean bImpliedNewline) {

@@ -25,7 +25,7 @@ import java.util.Locale;
 import java.util.Objects;
 
 import srojak.core.CommonPrintWriter;
-import srojak.core.field.SetOnce;
+import srojak.core.field.SetOnceValue;
 import srojak.core.io.ClosableBase;
 
 /**
@@ -35,14 +35,14 @@ import srojak.core.io.ClosableBase;
 public final class PrintStreamOverlay
 		extends ClosableBase 
 		implements CommonClosablePrintWriter {
-	private final SetOnce<PrintStream> _stream;
+	private final SetOnceValue<PrintStream> _stream;
 	
 	/**
 	 * 
 	 */
 	public PrintStreamOverlay() {
 		super();
-		_stream = new SetOnce<PrintStream>(SetOnce.DEFAULT);
+		_stream = new SetOnceValue<PrintStream>(SetOnceValue.DEFAULT);
 		_stream.useActionWhenNotSet(() -> { throw new IllegalStateException("output is not ready"); });
 	}
 	

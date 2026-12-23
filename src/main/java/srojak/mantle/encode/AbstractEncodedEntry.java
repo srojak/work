@@ -14,46 +14,27 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.mantle.io;
+package srojak.mantle.encode;
 
-import java.nio.charset.Charset;
-import java.util.Locale;
 import java.util.Objects;
 
 /**
- * @author Stephen
+ * @author Stephen Rojak
  *
  */
-public class FileLineReaderSessionSite 
-		implements FileReaderSession {
-	private final Locale _locale;
-	private final Charset _charset;
-	private int _nLine;
+public abstract class AbstractEncodedEntry {
+	private final String _descr;
 
-	public FileLineReaderSessionSite(Locale lcl, Charset charset) {
-		Objects.requireNonNull(lcl, "lcl");
-		Objects.requireNonNull(charset, "charset");
-		_locale = lcl;
-		_charset = charset;
-		_nLine = 0;
+	protected AbstractEncodedEntry(String strDescription) {
+		Objects.requireNonNull(strDescription, "strDescription");
+		_descr = strDescription;		
 	}
 	
-	@Override
-	public Locale locale() {
-		return _locale;
+	public String description() {
+		return _descr;
 	}
 	
-	@Override
-	public Charset charset() {
-		return _charset;
-	}
-	
-	@Override
-	public int lineNumber() {
-		return _nLine;
-	}
-	
-	public void nextLine() {
-		_nLine++;
+	public boolean isDescriptionBlank() {
+		return _descr.isBlank();
 	}
 }

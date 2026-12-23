@@ -23,10 +23,12 @@ import java.util.Objects;
 
 import srojak.core.collections.OrderedLinkedList;
 import srojak.core.collections.OrderedMutableList;
+import srojak.core.excepts.TokenParseException;
 import srojak.core.functional.IOSupplier;
 import srojak.core.observe.ObservedActivity;
 import srojak.core.result.XResult;
 import srojak.mantle.functional.LineTokensConsumer;
+import srojak.mantle.io.sessions.FileLineReaderSession;
 import srojak.mantle.text.TextLineTokenizer;
 
 /**
@@ -35,15 +37,6 @@ import srojak.mantle.text.TextLineTokenizer;
  */
 public class FileLineReaderCommon
 		extends AbstractFileLineTokensReader {
-	private LineTokensConsumer _consumerTokens;
-
-	/**
-	 * @param scanner
-	 * @param charComment
-	 */
-	public FileLineReaderCommon(TextLineTokenizer scanner, char charComment) {
-		super(scanner, charComment);
-	}
 
 	/**
 	 * @param scanner
@@ -51,22 +44,14 @@ public class FileLineReaderCommon
 	public FileLineReaderCommon(TextLineTokenizer scanner) {
 		super(scanner);
 	}
-
-	@Override
-	protected void processLine(FileReaderSession session, boolean isFirst, String strLine) {
-		OrderedMutableList<String> listTokens = new OrderedLinkedList<String>();
-		_scanner.reset();
-		if (_scanner.processLine(strLine, isFirst, listTokens)) {
-			_consumerTokens.accept(session, listTokens);
-		}
-	}
+	
 	public XResult readFrom(IOSupplier<InputStream> supplierStream, Locale lcl, 
-			Charset charset, LineTokensConsumer consumerTokens) {
+			Charset charset, FileLineReaderSession session) {
 		Objects.requireNonNull(supplierStream, "supplierStream");
 		Objects.requireNonNull(lcl, "lcl");
 		Objects.requireNonNull(charset, "charset");
-		Objects.requireNonNull(consumerTokens, "consumerTokens");
-		_consumerTokens = consumerTokens;
-		return readAndProcessLines(ObservedActivity.READ_FROM_FILE, supplierStream, lcl, charset);
+		Objects.requireNonNull(session, "session");
+		return readAndProcessLines(ObservedActivity.READ_FROM_FILE, supplierStream,
+					lcl, charset, session);
 	}
 }

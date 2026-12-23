@@ -16,10 +16,12 @@
  */
 package srojak.mantle.io;
 
-import java.nio.charset.Charset;
-import java.util.Locale;
 import java.util.Objects;
 
+import srojak.core.collections.OrderedLinkedList;
+import srojak.core.collections.OrderedMutableList;
+import srojak.core.excepts.TokenParseException;
+import srojak.mantle.io.sessions.FileLineReaderSession;
 import srojak.mantle.text.TextLineTokenizer;
 
 /**
@@ -29,21 +31,22 @@ import srojak.mantle.text.TextLineTokenizer;
 public abstract class AbstractFileLineTokensReader
 		extends FileLineReaderCore {
 	protected final TextLineTokenizer _scanner;
-	private final char _charComment;
 
-	public AbstractFileLineTokensReader(TextLineTokenizer scanner, char charComment) {
+	public AbstractFileLineTokensReader(TextLineTokenizer scanner) {
 		super();
 		Objects.requireNonNull(scanner, "scanner");
 		_scanner = scanner;
-		_charComment = charComment;
-	}
-	
-	public AbstractFileLineTokensReader(TextLineTokenizer scanner) {
-		this(scanner, '#');
 	}
 
 	@Override
-	protected boolean isLineComment(String strLine) {
-		return strLine.charAt(0) == _charComment;
+	protected LineContent processLine(FileReaderSessionInfo infoSession, FileLineReaderSession session,
+			String strLine) throws TokenParseException {
+		OrderedMutableList<String> listTokens = new OrderedLinkedList<String>();
+		_scanner.reset();
+		if (_scanner.processLine(strLine, false, listTokens)) {
+			return session.processLine(infoSession, listTokens);
+		} else {
+			return LineContent.ERROR;
+		}
 	}
 }

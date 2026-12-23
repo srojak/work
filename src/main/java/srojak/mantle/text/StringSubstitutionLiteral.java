@@ -25,16 +25,20 @@ import srojak.core.collections.OrderedMutableList;
  * @author Stephen
  *
  */
-public class StringSubstitutionPair
+public class StringSubstitutionLiteral
+		extends StringSubstCommonBase
 		implements StringSubstitution {
-	String _from;
-	String _to;
+	private final String _from;
+	private final String _to;
+	private final Predicate<String> _matcher;
 	
-	StringSubstitutionPair(String strFrom, String strTo) {
+	StringSubstitutionLiteral(String strFrom, String strTo, boolean bCaseSensitive) {
 		Objects.requireNonNull(strFrom, "strFrom");
 		Objects.requireNonNull(strTo, "strTo");
 		_from = strFrom;
 		_to = strTo;
+		_matcher = bCaseSensitive ? s -> _from.equals(s)
+				: s -> _from.equalsIgnoreCase(s);
 	}
 
 	@Override
@@ -43,22 +47,13 @@ public class StringSubstitutionPair
 	}
 
 	@Override
-	public String to() {
-		return _to;
+	protected boolean matches(String strText) {
+		return _matcher.test(strText);
 	}
 
 	@Override
-	public boolean applyTo(OrderedMutableList<String> list, boolean bCaseSensitive) {
-		Objects.requireNonNull(list, "list");
-		Predicate<String> finder = bCaseSensitive ? s -> _from.equals(s)
-				: s -> _from.equalsIgnoreCase(s);
-		int index = list.indexWhere(finder);
-		if (index >= 0) {
-			list.replace(index, _to);
-			return true;
-		} else {
-			return false;
-		}
+	protected String substitute() {
+		return _to;
 	}
 
 	@Override

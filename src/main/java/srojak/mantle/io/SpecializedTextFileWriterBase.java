@@ -16,7 +16,7 @@
  */
 package srojak.mantle.io;
 
-import java.io.FileOutputStream;
+import java.io.OutputStream;
 import java.io.PrintWriter;
 
 import srojak.core.observe.ObservedActivity;
@@ -39,7 +39,7 @@ public abstract class SpecializedTextFileWriterBase
 	protected abstract boolean writeTextContent(PrintWriter writer);
 
 	@Override
-	protected final XResult writeContent(FileOutputStream streamOut) {
+	protected final XResult writeContent(OutputStream streamOut) {
 		XResultStatusCarrier result = new XResultStatusCarrier(ObservedActivity.WRITE_TO_FILE);
 		PrintWriter writer = new PrintWriter(streamOut);
 		if (writeTextContent(writer));

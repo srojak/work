@@ -30,9 +30,11 @@ module srojak.mantle {
 	exports srojak.mantle.base;
 	exports srojak.mantle.collections;
 	exports srojak.mantle.decorated;
+	exports srojak.mantle.encode;
 	exports srojak.mantle.functional;
 	exports srojak.mantle.impl to srojak.utest.mantle;
 	exports srojak.mantle.io;
+	exports srojak.mantle.io.sessions;
 	exports srojak.mantle.nvalues;
 	exports srojak.mantle.outcome;
 	exports srojak.mantle.quants;

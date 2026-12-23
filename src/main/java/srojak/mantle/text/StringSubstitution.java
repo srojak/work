@@ -25,10 +25,10 @@ import srojak.core.collections.OrderedMutableList;
 public interface StringSubstitution {
 
 	String from();
-	String to();
-	boolean applyTo(OrderedMutableList<String> list, boolean bCaseSensitive);
+	String applyTo(String strText);
+	boolean applyTo(OrderedMutableList<String> list);
 	
-	static StringSubstitution pair(String strFrom, String strTo) {
-		return new StringSubstitutionPair(strFrom, strTo);
+	static StringSubstitution literal(String strFrom, String strTo, boolean bCaseSensitive) {
+		return new StringSubstitutionLiteral(strFrom, strTo, bCaseSensitive);
 	}
 }

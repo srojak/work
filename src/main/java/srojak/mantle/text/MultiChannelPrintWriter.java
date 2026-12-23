@@ -18,8 +18,6 @@ package srojak.mantle.text;
 
 import java.util.Locale;
 
-import srojak.core.CommonPrintWriter;
-
 /**
  * @author Stephen
  *

@@ -17,7 +17,8 @@
 package srojak.mantle.functional;
 
 import srojak.core.collections.OrderedList;
-import srojak.mantle.io.FileReaderSession;
+import srojak.core.excepts.TokenParseException;
+import srojak.mantle.io.FileReaderSessionInfo;
 
 /**
  * @author Stephen
@@ -26,5 +27,6 @@ import srojak.mantle.io.FileReaderSession;
 @FunctionalInterface
 public interface LineTokensConsumer {
 
-	void accept(FileReaderSession session, OrderedList<String> listTokens);
+	void accept(FileReaderSessionInfo session, OrderedList<String> listTokens)
+		throws TokenParseException;
 }

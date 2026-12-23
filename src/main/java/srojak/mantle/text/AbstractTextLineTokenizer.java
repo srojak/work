@@ -27,6 +27,7 @@ public abstract class AbstractTextLineTokenizer
 	protected boolean _bEscaped;
 	protected boolean _bQuoted;
 	protected boolean _bContinued;
+	protected boolean _bCollectRemaining;
 
 	/**
 	 * 
@@ -36,6 +37,7 @@ public abstract class AbstractTextLineTokenizer
 		_bEscaped = false;
 		_bQuoted = false;
 		_bContinued = false;
+		_bCollectRemaining = false;
 	}
 
 	@Override
@@ -43,6 +45,7 @@ public abstract class AbstractTextLineTokenizer
 		_bEscaped = false;
 		_bQuoted = false;
 		_bContinued = false;
+		_bCollectRemaining = false;
 	}
 
 	@Override
@@ -56,6 +59,10 @@ public abstract class AbstractTextLineTokenizer
 	
 	protected boolean isInProtectedToken() {
 		return _bQuoted;
+	}
+	
+	protected void startingToken(int nCompletedTokens) {
+		// base class method does nothing
 	}
 	
 	protected abstract boolean isUnescapedDelimiter(char c);
@@ -79,6 +86,11 @@ public abstract class AbstractTextLineTokenizer
 			}
 			if (c == '\\') {
 				_bEscaped = true;
+				continue;
+			}
+			
+			if (_bCollectRemaining) {
+				work.addToToken(c);
 				continue;
 			}
 			
@@ -128,17 +140,23 @@ public abstract class AbstractTextLineTokenizer
 			_bHeadings = bAsHeadings;
 		}
 		
+		public int completedTokens() {
+			return _listTokens.size();
+		}
+		
 		public boolean isActiveToken() {
 			return _sbCurrent != null;
 		}
 		
 		public void startToken() {
 			_sbCurrent = new StringBuilder();
+			startingToken(_listTokens.size());
 		}
 		
 		public void startTokenIfNotActive() {
 			if (_sbCurrent == null) {
 				_sbCurrent = new StringBuilder();
+				startingToken(_listTokens.size());
 			}
 		}
 		

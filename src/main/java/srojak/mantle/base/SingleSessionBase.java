@@ -14,21 +14,29 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.mantle.io;
+package srojak.mantle.base;
 
-import java.nio.charset.Charset;
-import java.util.Locale;
+import srojak.core.logic.BooleanFlagSetOnly;
 
 /**
- * @author Stephen
+ * @author Stephen Rojak
  *
  */
-public interface FileReaderSession {
-
-	Locale locale();
-
-	Charset charset();
-
-	int lineNumber();
-
+public abstract class SingleSessionBase {
+	private final BooleanFlagSetOnly _fHasRun;
+	
+	protected SingleSessionBase() {
+		_fHasRun = new BooleanFlagSetOnly();
+	}
+	
+	public boolean hasRun() {
+		return _fHasRun.isSet();
+	}
+	
+	protected void start() {
+		if (_fHasRun.isSet()) {
+			throw new IllegalStateException("has already run");
+		}
+		_fHasRun.set();
+	}
 }

@@ -14,19 +14,8 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.mantle.functional;
-
-import java.nio.charset.Charset;
-import java.util.Locale;
-
-import srojak.core.collections.OrderedMutableList;
-
 /**
- * @author Stephen
+ * @author Stephen Rojak
  *
  */
-@FunctionalInterface
-public interface HeadingListPostProcessor {
-
-	void postProcess(Locale lcl, Charset charset, OrderedMutableList<String> list);
-}
+package srojak.mantle.io.sessions;

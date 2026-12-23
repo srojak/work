@@ -20,6 +20,10 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.OpenOption;
+import java.nio.file.Path;
 import java.util.Objects;
 
 import srojak.core.observe.ObservedActivity;
@@ -36,7 +40,7 @@ public abstract class SpecializedFileWriterBase {
 		
 	}
 	
-	protected abstract XResult writeContent(FileOutputStream streamOut);
+	protected abstract XResult writeContent(OutputStream streamOut);
 	
 	public XResult writeFile(File fileWrite) {
 		Objects.requireNonNull(fileWrite, "fileWrite");
@@ -50,5 +54,19 @@ public abstract class SpecializedFileWriterBase {
 			result.caughtException(e);
 		}
 		return result;
+	}
+	
+	public XResult writeFile(Path pathWrite, OpenOption... options) {
+		Objects.requireNonNull(pathWrite, "pathWrite");
+		XResultStatusCarrier result = new XResultStatusCarrier(ObservedActivity.WRITE_TO_FILE);
+		try (OutputStream streamOut = Files.newOutputStream(pathWrite, options)) {
+			return writeContent(streamOut);
+		} catch (FileNotFoundException exc) {
+			result.caughtException(exc);
+		} catch (IOException e) {
+			// catches the possible exception closing streamOut
+			result.caughtException(e);
+		}
+		return result;		
 	}
 }
