@@ -16,27 +16,9 @@
  */
 package srojak.xml.stream;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
-import java.util.Objects;
-
-import javax.xml.transform.stream.StreamSource;
-import javax.xml.validation.Schema;
-import javax.xml.validation.SchemaFactory;
-
-import org.xml.sax.SAXException;
-
-import srojak.core.field.SetOnce;
-import srojak.core.io.ResourceStreamProvider;
 import srojak.core.observe.ObsLevel;
-import srojak.core.observe.ObservationCollector;
-import srojak.core.observe.ObservedActivity;
-import srojak.core.result.XResultInt;
-import srojak.core.result.XResultIntCarrier;
+import srojak.core.result.XResult;
+import srojak.core.result.XResultStatusCarrier;
 import srojak.xml.stream.factories.XmlStreamInputFactory;
 import srojak.xml.stream.factories.XmlStreamParserFactory;
 import srojak.xml.stream.parse.XmlStreamParser;
@@ -55,24 +37,30 @@ public abstract class XmlStreamContentValidatingReaderBase<P extends XmlStreamPa
 		super(factory);
 		super.setValidating(true);
 	}
+	
+	public XmlStreamContentValidatingReaderBase(P parser) {
+		super(parser);
+		super.setValidating(true);
+	}
 
 	@Override
-	protected XmlStreamAdapter createAdapter(XmlStreamInputFactory factoryInput, XResultIntCarrier resultCreate) {
+	protected XmlStreamAdapter createAdapter(XmlStreamInputFactory factoryInput, XResultStatusCarrier resultCreate) {
 		// check for schema
 		if (_schema.isEmpty()) {
-			XResultInt resultSchema = tryLoadSchema();
+			XResult resultSchema = tryLoadSchema();
 			resultCreate.copyFrom(resultSchema);
 			if (!resultSchema.isValid()) {
-				_collectObs.write(ObsLevel.ERROR, "failed to load schema");
+				_collectObs.record(ObsLevel.ERROR, "failed to load schema");
 				return null;
 			}
 		} else {
-			resultCreate.setResult(NO_ACTION_TAKEN);
+			resultCreate.setValid();
+			resultCreate.setModifierFlag(MOD_NO_ACTION_REQD);
 		}
 		return new XmlStreamValidatingReadAdapter(factoryInput, _schema.get(), _parser);
 	}
 	
-	public XResultInt loadSchema() {
+	public XResult loadSchema() {
 		return tryLoadSchema();
 	}
 }

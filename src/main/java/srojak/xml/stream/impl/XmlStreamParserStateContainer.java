@@ -125,7 +125,9 @@ public class XmlStreamParserStateContainer
 		int nSeq = 0;
 		while (!_queuePendingText.isEmpty()) {
 			String strText = _queuePendingText.dequeue();
-			strText = filterText.interpretText(_nameCurrent, strText, nSeq++, this);
+			if (filterText != null) {
+				strText = filterText.interpretText(_nameCurrent, strText, nSeq++, this);
+			}
 			sbText.append(strText);
 		}
 	}

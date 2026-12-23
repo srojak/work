@@ -59,7 +59,7 @@ public abstract class XmlStreamReaderParserBase
 	protected XmlStreamReaderParserBase() {
 		_state = new StreamParserStateBasicCtnr();
 		_reader = new SingletonContainer<XMLStreamReader>();
-		_collectObs = ObservationCollector.makeInstance();
+		_collectObs = ObservationCollector.create();
 	}
 	
 	protected final XmlStreamParserState getParserState() {
@@ -111,7 +111,7 @@ public abstract class XmlStreamReaderParserBase
 		Objects.requireNonNull(reader, "reader");
 		_reader.set(reader);
 		_state.start();
-		_collectObs.write(ObsLevel.TRACE, "entering parse");
+		_collectObs.record(ObsLevel.TRACE, "entering parse");
 		parseInit();
 			while (reader.hasNext()) {
 				int nEvent = reader.next();
@@ -129,12 +129,12 @@ public abstract class XmlStreamReaderParserBase
 				QName nameCurrent;
 				switch (nEvent) {
 				case START_DOCUMENT:
-					_collectObs.write(ObsLevel.DEBUG, "start document");
+					_collectObs.record(ObsLevel.DEBUG, "start document");
 					break;
 					
 				case END_DOCUMENT:
 					_state.clearAtElementStart();
-					_collectObs.write(ObsLevel.DEBUG, "end document");
+					_collectObs.record(ObsLevel.DEBUG, "end document");
 					parseEndDocument();
 					break;
 					
@@ -146,12 +146,12 @@ public abstract class XmlStreamReaderParserBase
 					{
 						_state.startElement(nameCurrent);
 						StreamElementAttribute[] attribs = XmlParseMethods.getAttributes(reader);
-						_collectObs.buildAndWrite(ObsLevel.DEBUG, sb -> {
-							sb.append("start element ");
-							sb.append(nameCurrent);
-							sb.append(", ");
-							sb.append(attribs.length);
-							sb.append(" attributes");
+						_collectObs.observe(ObsLevel.DEBUG, cb -> {
+							cb.appendContent("start element ");
+							cb.appendContent(nameCurrent);
+							cb.appendContent(", ");
+							cb.appendContent(attribs.length);
+							cb.appendContent(" attributes");
 						});
 						parseStartElement(nameCurrent, attribs);
 					}
@@ -160,9 +160,9 @@ public abstract class XmlStreamReaderParserBase
 				case END_ELEMENT:
 					nameCurrent = reader.getName();
 					_state.endElement(nameCurrent);
-					_collectObs.buildAndWrite(ObsLevel.DEBUG, sb -> {
-						sb.append("end element ");
-						sb.append(nameCurrent);
+					_collectObs.observe(ObsLevel.DEBUG, cb -> {
+						cb.appendContent("end element ");
+						cb.appendContent(nameCurrent);
 					});
 					parseEndElement(nameCurrent);			
 					break;
@@ -187,7 +187,7 @@ public abstract class XmlStreamReaderParserBase
 		
 		_reader.clear();
 		_state.reset();
-		_collectObs.write(ObsLevel.TRACE, "returning from parse");
+		_collectObs.record(ObsLevel.TRACE, "returning from parse");
 	}
 	
 	public final XResult tryParse(XMLStreamReader reader) {

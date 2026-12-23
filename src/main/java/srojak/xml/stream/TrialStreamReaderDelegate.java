@@ -28,6 +28,7 @@ import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 import javax.xml.stream.util.StreamReaderDelegate;
 
+import srojak.core.io.IONodeIdentifier;
 import srojak.core.observe.ObsLevel;
 import srojak.core.observe.ObservationCollector;
 import srojak.core.observe.ObservationWriter;
@@ -65,8 +66,8 @@ public class TrialStreamReaderDelegate
 		_state = new XmlStreamParserStateContainer();
 		_setNamesWithText = new HashSet<QName>();
 		_listAttribs = new LinkedList<StreamElementAttribute>();
-		_collectObs = ObservationCollector.makeInstance();
-		ObservationWriter writer = new ObservationWriterPrintStream(System.out);
+		_collectObs = ObservationCollector.create();
+		ObservationWriter writer = new ObservationWriterPrintStream(IONodeIdentifier.STDOUT, System.out);
 		_collectObs.addWriter(writer);
 		_nEventLast = -1;
 		_nEventPending = -1;
@@ -81,8 +82,8 @@ public class TrialStreamReaderDelegate
 		_state = new XmlStreamParserStateContainer();
 		_setNamesWithText = new HashSet<QName>();
 		_listAttribs = new LinkedList<StreamElementAttribute>();
-		_collectObs = ObservationCollector.makeInstance();
-		ObservationWriter writer = new ObservationWriterPrintStream(System.out);
+		_collectObs = ObservationCollector.create();
+		ObservationWriter writer = new ObservationWriterPrintStream(IONodeIdentifier.STDOUT, System.out);
 		_collectObs.addWriter(writer);
 		_nEventLast = -1;
 		_nEventPending = -1;
@@ -109,7 +110,7 @@ public class TrialStreamReaderDelegate
 	@Override
 	public int getEventType() {
 		if (_nEventLast >= 1) {
-			_collectObs.write(ObsLevel.NOTICE, "sending event type " + DICT_EVENTS.getNameForCode(_nEventLast));
+			_collectObs.record(ObsLevel.NOTICE, "sending event type " + DICT_EVENTS.getNameForCode(_nEventLast));
 			return _nEventLast;
 		}
 		return super.getEventType();
@@ -128,7 +129,7 @@ public class TrialStreamReaderDelegate
 			int nEvent = _nEventPending;
 			_nEventPending = -1;
 			_nEventLast = -1;
-			_collectObs.write(ObsLevel.NOTICE, "pending event " + DICT_EVENTS.getNameForCode(nEvent));
+			_collectObs.record(ObsLevel.NOTICE, "pending event " + DICT_EVENTS.getNameForCode(nEvent));
 			return nEvent;
 		}
 		int n = super.next();
@@ -172,7 +173,7 @@ public class TrialStreamReaderDelegate
 			}
 			if (!_bDoneOnce) {
 				Class<?> classLoc = loc.getClass();
-				_collectObs.write(ObsLevel.INFO, "locator class is " + classLoc.getName());
+				_collectObs.record(ObsLevel.INFO, "locator class is " + classLoc.getName());
 			}
 			break;
 			
@@ -216,18 +217,18 @@ public class TrialStreamReaderDelegate
 			}
 			break;
 		}
-		_collectObs.write(ObsLevel.INFO, sbNode.toString());
+		_collectObs.record(ObsLevel.INFO, sbNode.toString());
 		if (!_listAttribs.isEmpty()) {
-			_collectObs.buildAndWrite(ObsLevel.DETAIL, sb -> {
-				sb.append("attributes:");
+			_collectObs.observe(ObsLevel.DETAIL, cb -> {
+				cb.appendContent("attributes:");
 				for (StreamElementAttribute attr : _listAttribs) {
-					sb.append("\n  ");
-					sb.append(attr.getName());
+					cb.appendContent("\n  ");
+					cb.appendContent(attr.getName());
 				}
 			});
 		}
 		if (strSecondMessage != null) {
-			_collectObs.write(ObsLevel.DETAIL, strSecondMessage);
+			_collectObs.record(ObsLevel.DETAIL, strSecondMessage);
 		}
 		return n;
 	}

@@ -26,13 +26,15 @@ import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 
-import srojak.core.InvalidOperationException;
 import srojak.core.containers.SingletonContainer;
 import srojak.core.data.DataErrorSeverity;
+import srojak.core.excepts.InvalidOperationException;
+import srojak.core.io.IONodeIdentifier;
 import srojak.core.logic.FlagsInt;
 import srojak.core.logic.FlagsIntTest;
-import srojak.core.observe.HasSingleChangeableObservationCollector;
+import srojak.core.observe.HasReplaceableObservationCollector;
 import srojak.core.observe.ObservationCollector;
+import srojak.core.observe.ObservationCollectorCore;
 import srojak.core.observe.TraceLevel;
 import srojak.core.observe.writers.ObservationWriterBase;
 import srojak.core.observe.writers.ObservationWriterPrintStream;
@@ -48,12 +50,12 @@ import srojak.xml.stream.impl.StreamParserStateBasicCtnr;
  *
  */
 public abstract class XmlStreamParserCommonBase 
-		implements XMLStreamConstants, HasSingleChangeableObservationCollector {
+		implements XMLStreamConstants, HasReplaceableObservationCollector {
 	private final StreamParserStateBasicCtnr _state;
 	private final FlagsInt _flags;
 	private final SingletonContainer<XMLStreamReader> _reader;
 	private final LinkedList<XmlStreamParseErrorDescr> _listErrors;
-	private ObservationCollector _collectObs;	
+	private ObservationCollectorCore _collectObs;	
 	
 	public static final int FLAGS_RECORD_COMMENTS = 0x1;
 	public static final int FLAGS_REMOVE_LEADING_WS = 0x2;
@@ -74,20 +76,21 @@ public abstract class XmlStreamParserCommonBase
 		_flags = new FlagsInt();
 		_reader = new SingletonContainer<XMLStreamReader>();
 		_listErrors = new LinkedList<XmlStreamParseErrorDescr>();	
-		_collectObs = ObservationCollector.makeInstance();
+		_collectObs = ObservationCollector.create();
 		if (!bDefaultToNullWriter) {
-			ObservationWriterBase writer = new ObservationWriterPrintStream(System.err);
-			_collectObs.addWriterPermanent(writer);
+			// TODO fix this 
+			ObservationWriterBase writer = new ObservationWriterPrintStream(IONodeIdentifier.STDERR, System.err);
+			//_collectObs.addWriterPermanent(writer);
 		}
 	}
 
 	@Override
-	public ObservationCollector getObservationCollector() {
+	public ObservationCollectorCore getObservationCollector() {
 		return _collectObs;
 	}
 	
 	@Override
-	public void setObservationCollector(ObservationCollector collector) {
+	public void setObservationCollector(ObservationCollectorCore collector) {
 		Objects.requireNonNull(collector, "collector");
 		_collectObs = collector;
 	}
@@ -151,7 +154,7 @@ public abstract class XmlStreamParserCommonBase
 
 	public final void start(XMLStreamReader reader) {
 		Objects.requireNonNull(reader, "reader");
-		_collectObs.writeTraceEnter(TraceLevel.HIGH, this);
+		_collectObs.traceEnterObject(TraceLevel.HIGH, this);
 		_reader.set(reader);
 		_state.start();
 		_listErrors.clear();
@@ -206,7 +209,7 @@ public abstract class XmlStreamParserCommonBase
 	public final void completed() {
 		_state.reset();
 		_reader.clear();
-		_collectObs.writeTraceReturn(TraceLevel.HIGH, this, () -> "parse completed");
+		_collectObs.traceReturnObject(TraceLevel.HIGH, this, "parse completed");
 	}
 	
 }

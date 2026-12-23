@@ -17,6 +17,7 @@
 package srojak.xml.stream.factories;
 
 import java.io.OutputStream;
+import java.util.Objects;
 
 import javax.xml.stream.XMLEventWriter;
 import javax.xml.stream.XMLOutputFactory;
@@ -25,6 +26,7 @@ import javax.xml.stream.XMLStreamWriter;
 
 import srojak.core.observe.ObsLevel;
 import srojak.core.observe.ObservationCollector;
+import srojak.core.observe.ObservationCollectorCore;
 
 /**
  * @author Stephen
@@ -33,16 +35,22 @@ import srojak.core.observe.ObservationCollector;
 public class XmlStreamOutputFactory 
 		implements XmlStreamFactory {
 	private final XMLOutputFactory _factory;
-	private ObservationCollector _collectObs;
+	private ObservationCollectorCore _collectObs;
 	
 	public XmlStreamOutputFactory() {
 		_factory = XMLOutputFactory.newInstance();
-		_collectObs = ObservationCollector.makeInstance();
+		_collectObs = ObservationCollector.create();
 	}
 
 	@Override
-	public ObservationCollector getObservationCollector() {
+	public ObservationCollectorCore getObservationCollector() {
 		return _collectObs;
+	}
+
+	@Override
+	public void setObservationCollector(ObservationCollectorCore collector) {
+		Objects.requireNonNull(collector, "collector");
+		_collectObs = collector;
 	}
 
 	@Override
@@ -57,13 +65,13 @@ public class XmlStreamOutputFactory
 
 	public XMLStreamWriter createWriter(OutputStream stream) 
 			throws XMLStreamException {
-		_collectObs.write(ObsLevel.TRACE, "creating stream writer");
+		_collectObs.record(ObsLevel.TRACE, "creating stream writer");
 		return _factory.createXMLStreamWriter(stream);
 	}
 	
 	public XMLEventWriter createEventWriter(OutputStream stream)
 			throws XMLStreamException {
-		_collectObs.write(ObsLevel.TRACE, "creating event writer");
+		_collectObs.record(ObsLevel.TRACE, "creating event writer");
 		return _factory.createXMLEventWriter(stream);
 	}
 }

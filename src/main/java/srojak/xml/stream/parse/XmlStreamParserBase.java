@@ -50,7 +50,7 @@ public abstract class XmlStreamParserBase
 		super(DEFAULT_TO_NULL_WRITER);
 		_mapWork = new XmlStreamWorkItemMap();
 		_collectText = new XmlPendingTextCollector();
-		_collectObs = ObservationCollector.makeInstance();
+		_collectObs = ObservationCollector.create();
 	}
 
 	@Override
@@ -136,7 +136,7 @@ public abstract class XmlStreamParserBase
 		case END_ELEMENT:
 			if (!_collectText.isEmpty()) {
 				strElementText = _collectText.getContent();
-				writerObs.write(ObsLevel.DEBUG, "pending text " + strElementText.length() + " chars");
+				writerObs.record(ObsLevel.DEBUG, "pending text " + strElementText.length() + " chars");
 			}
 			ctnrState.endElement(nameCurrent);
 			parseEndElement(nameCurrent, _mapWork, strElementText);			
@@ -145,7 +145,7 @@ public abstract class XmlStreamParserBase
 		case COMMENT:
 			segment = getCharacterSegment();
 			if (recordComments()) {
-				writerObs.write(ObsLevel.INFO, "at " + XmlStreamMethods.format(loc) 
+				writerObs.record(ObsLevel.INFO, "at " + XmlStreamMethods.format(loc) 
 						+ " comment: " + StringMethods.encloseInQuotes(segment.toString()));
 			}
 			parseComment(segment);

@@ -21,6 +21,8 @@ import java.util.Objects;
 import javax.xml.namespace.QName;
 import javax.xml.stream.Location;
 
+import srojak.core.logic.BooleanFlagSetOnly;
+
 /**
  * @author Stephen
  *
@@ -28,12 +30,14 @@ import javax.xml.stream.Location;
 public abstract class StreamElementDeferredProductBase {
 	private final QName _nameElement;
 	private final Location _locStart;
+	private final BooleanFlagSetOnly _fErrors;
 	
 	public StreamElementDeferredProductBase(QName nameElement, Location locStartElement) {
 		Objects.requireNonNull(nameElement, "nameElement");
 		Objects.requireNonNull(locStartElement, "locStartElement");
 		_nameElement = nameElement;
 		_locStart = locStartElement;
+		_fErrors = new BooleanFlagSetOnly();
 	}
 	
 	public QName getElementName() {
@@ -42,5 +46,13 @@ public abstract class StreamElementDeferredProductBase {
 	
 	public Location getStartLocation() {
 		return _locStart;
+	}
+	
+	public boolean hasErrors() {
+		return _fErrors.isSet();
+	}
+	
+	public void setError() {
+		_fErrors.set();
 	}
 }

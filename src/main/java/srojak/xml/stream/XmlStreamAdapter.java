@@ -20,7 +20,7 @@ import java.io.InputStream;
 
 import srojak.core.functional.IOSupplier;
 import srojak.core.observe.ObservedActivity;
-import srojak.core.result.XResultInt;
+import srojak.core.result.XResult;
 
 /**
  * @author Stephen
@@ -28,5 +28,5 @@ import srojak.core.result.XResultInt;
  */
 public interface XmlStreamAdapter {
 
-	XResultInt openAndRead(ObservedActivity activity, boolean bPermissive, IOSupplier<InputStream> supplierStream);
+	XResult openAndRead(ObservedActivity activity, boolean bPermissive, IOSupplier<InputStream> supplierStream);
 }

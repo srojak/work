@@ -16,8 +16,6 @@
  */
 package srojak.xml.stream.errors;
 
-import java.util.Objects;
-
 import org.xml.sax.ErrorHandler;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
@@ -25,10 +23,10 @@ import org.xml.sax.SAXParseException;
 import srojak.core.data.DataErrorSeverity;
 import srojak.core.events.SingleEventListenerList;
 import srojak.core.events.SingleEventListenerStore;
+import srojak.core.observe.CoreObservers;
 import srojak.core.observe.HasSingleObservationCollector;
 import srojak.core.observe.ObsLevel;
 import srojak.core.observe.ObservationCollector;
-import srojak.core.observe.writers.ObservationWriterPrintStream;
 import srojak.xml.stream.XmlStreamLocationSnap;
 
 /**
@@ -42,9 +40,7 @@ public class XmlStreamErrorHandler
 	
 	public XmlStreamErrorHandler() {
 		_listeners = new SingleEventListenerList<XmlStreamErrorListener>();
-		_collectObs = ObservationCollector.makeInstance();
-		ObservationWriterPrintStream writer = new ObservationWriterPrintStream(System.err);
-		_collectObs.addWriter(writer);
+		_collectObs = CoreObservers.OBS_LOG;
 	}
 	
 	@Override
@@ -59,7 +55,7 @@ public class XmlStreamErrorHandler
 
 	@Override
 	public void warning(SAXParseException exception) throws SAXException {
-		_collectObs.write(ObsLevel.WARN, createMessage(exception));
+		_collectObs.record(ObsLevel.WARN, createMessage(exception));
 		XmlStreamLocationSnap location = new XmlStreamLocationSnap(exception);
 		XmlStreamErrorEvent event = new XmlStreamErrorEvent(this, location, DataErrorSeverity.WARN, exception.getMessage());
 		_listeners.forEach(ls -> ls.receive(event));
@@ -67,7 +63,7 @@ public class XmlStreamErrorHandler
 
 	@Override
 	public void error(SAXParseException exception) throws SAXException {
-		_collectObs.write(ObsLevel.ERROR, createMessage(exception));
+		_collectObs.record(ObsLevel.ERROR, createMessage(exception));
 		XmlStreamLocationSnap location = new XmlStreamLocationSnap(exception);
 		XmlStreamErrorEvent event = new XmlStreamErrorEvent(this, location, DataErrorSeverity.ERROR, exception.getMessage());
 		_listeners.forEach(ls -> ls.receive(event));
@@ -75,7 +71,7 @@ public class XmlStreamErrorHandler
 
 	@Override
 	public void fatalError(SAXParseException exception) throws SAXException {
-		_collectObs.write(ObsLevel.ALERT, createMessage(exception));
+		_collectObs.record(ObsLevel.ALERT, createMessage(exception));
 		XmlStreamLocationSnap location = new XmlStreamLocationSnap(exception);
 		XmlStreamErrorEvent event = new XmlStreamErrorEvent(this, location, DataErrorSeverity.FATAL, exception.getMessage());
 		_listeners.forEach(ls -> ls.receive(event));

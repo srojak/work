@@ -22,9 +22,8 @@ import java.util.Objects;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 
-import srojak.core.io.IOResultQualifiers;
-import srojak.core.observe.ObservationCollector;
-import srojak.core.result.XResultIntCarrier;
+import srojak.core.observe.ObservationCollectorCore;
+import srojak.core.result.XResultStatusCarrier;
 import srojak.xml.stream.factories.XmlStreamInputFactory;
 import srojak.xml.stream.parse.XmlStreamParser;
 
@@ -34,7 +33,7 @@ import srojak.xml.stream.parse.XmlStreamParser;
  */
 public class XmlStreamReadAdapter 
 		extends XmlStreamReadAdapterBase
-		implements XmlStreamAdapter, IOResultQualifiers {
+		implements XmlStreamAdapter {
 	private final XmlStreamParser _parser;
 	
 	public XmlStreamReadAdapter(XmlStreamInputFactory factory, XmlStreamParser parser) {
@@ -44,12 +43,12 @@ public class XmlStreamReadAdapter
 	}
 	
 	@Override
-	protected ObservationCollector getObservationCollector() {
+	protected ObservationCollectorCore getObservationCollector() {
 		return _parser.getObservationCollector();
 	}
 
 	@Override
-	protected void readCore(InputStream streamIn, XResultIntCarrier result) {
+	protected void readCore(InputStream streamIn, XResultStatusCarrier result) {
 		try {
 			XMLStreamReader reader = createStreamReader(result.getActivity(), streamIn);
 			_parser.start(reader);
@@ -58,7 +57,7 @@ public class XmlStreamReadAdapter
 				_parser.interpret(nEvent);
 			}
 			_parser.completed();
-			result.setResult(COMPLETED);
+			result.setValid();
 		} catch (XMLStreamException exc) {
 			result.caughtException(exc);
 		}

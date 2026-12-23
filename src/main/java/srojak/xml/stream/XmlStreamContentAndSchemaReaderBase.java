@@ -18,6 +18,7 @@ package srojak.xml.stream;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
@@ -30,13 +31,14 @@ import javax.xml.validation.SchemaFactory;
 
 import org.xml.sax.SAXException;
 
-import srojak.core.field.SetOnce;
+import srojak.core.field.SetOnceValue;
 import srojak.core.io.ResourceStreamProvider;
 import srojak.core.observe.ObsLevel;
 import srojak.core.observe.ObservedActivity;
 import srojak.core.observe.TraceLevel;
-import srojak.core.result.XResultInt;
-import srojak.core.result.XResultIntCarrier;
+import srojak.core.observe.code.CodeValueMethods;
+import srojak.core.result.XResult;
+import srojak.core.result.XResultStatusCarrier;
 import srojak.xml.stream.factories.XmlStreamParserFactory;
 import srojak.xml.stream.parse.XmlStreamParser;
 
@@ -46,7 +48,7 @@ import srojak.xml.stream.parse.XmlStreamParser;
  */
 public abstract class XmlStreamContentAndSchemaReaderBase<P extends XmlStreamParser>
 		extends XmlStreamContentReaderBase<P> {
-	protected final SetOnce<Schema> _schema;
+	protected final SetOnceValue<Schema> _schema;
 	private final SchemaFactory _factorySchema;
 
 	/**
@@ -54,47 +56,62 @@ public abstract class XmlStreamContentAndSchemaReaderBase<P extends XmlStreamPar
 	 */
 	public XmlStreamContentAndSchemaReaderBase(XmlStreamParserFactory<P> factory) {
 		super(factory);
-		_schema = new SetOnce<Schema>(SetOnce.DEFAULT);
+		_schema = new SetOnceValue<Schema>(SetOnceValue.DEFAULT);
 		_factorySchema = SchemaFactory.newDefaultInstance();
 	}
 	
-	protected void readSchemaCore(XResultIntCarrier result, InputStream streamIn) {
+	public XmlStreamContentAndSchemaReaderBase(P parser) {
+		super(parser);
+		_schema = new SetOnceValue<Schema>(SetOnceValue.DEFAULT);
+		_factorySchema = SchemaFactory.newDefaultInstance();
+	}
+	
+	public XmlStreamContentAndSchemaReaderBase(Class<P> classParser) 
+			throws NoSuchMethodException, SecurityException, InstantiationException, 
+				IllegalAccessException, IllegalArgumentException, InvocationTargetException {
+		super(classParser);
+		_schema = new SetOnceValue<Schema>(SetOnceValue.DEFAULT);
+		_factorySchema = SchemaFactory.newDefaultInstance();
+	}
+	
+	protected void readSchemaCore(XResultStatusCarrier result, InputStream streamIn) {
 		Schema schema;
 		try {
 			schema = _factorySchema.newSchema(new StreamSource(streamIn));
 			_schema.set(schema);
-			result.setResult(COMPLETED);
+			result.setValid();
 		} catch (SAXException exc) {
 			result.caughtException(exc);
 		}
 	}
 	
-	protected XResultInt readSchemaFrom(ObservedActivity activityGetSchema, ResourceStreamProvider resource) {
+	protected XResult readSchemaFrom(ObservedActivity activityGetSchema, ResourceStreamProvider resource) {
 		Objects.requireNonNull(activityGetSchema, "activityGetSchema");
 		Objects.requireNonNull(resource, "resource");
-		_collectObs.writeTraceEnter(TraceLevel.HIGH, this, "resource = " + resource.getResourceName());
-		XResultIntCarrier result = new XResultIntCarrier(activityGetSchema);
-		_collectObs.write(ObsLevel.DETAIL, "reading schema from resource " + resource.getResourceName());
+		_collectObs.traceEnterObject(TraceLevel.HIGH, this, "resource = " + resource.getResourceName());
+		XResultStatusCarrier result = new XResultStatusCarrier(activityGetSchema);
+		_collectObs.record(ObsLevel.DETAIL, "reading schema from resource " + resource.getResourceName());
 		try (InputStream streamIn = resource.getResourceStream()) {
 			readSchemaCore(result, streamIn);
 		} catch (IOException exc) {
 			if (result.isValid()) {
 				// the exception must have been thrown on close
-				result.setResult(EXCEPT_ON_CLOSE);
+				result.setModifierFlag(MOD_EXCEPT_ON_CLOSE);
 			} else {
 				result.caughtException(exc);
 			}
 		}
-		_collectObs.writeTraceReturnValue(TraceLevel.HIGH, this, result);
+		_collectObs.traceReturnObjectValue(TraceLevel.HIGH, this,
+				CodeValueMethods.captureObject(CodeValueMethods.NAME_RETURN, result));
 		return result;
 	}
 	
-	protected XResultInt readSchemaFrom(ObservedActivity activityGetSchema, Path pathFile) {
+	protected XResult readSchemaFrom(ObservedActivity activityGetSchema, Path pathFile) {
 		Objects.requireNonNull(activityGetSchema, "activityGetSchema");
 		Objects.requireNonNull(pathFile, "pathFile");
-		_collectObs.writeTraceEnter(TraceLevel.HIGH, this, "path = " + pathFile);
-		XResultIntCarrier result = new XResultIntCarrier(activityGetSchema);
-		_collectObs.write(ObsLevel.DETAIL, "reading schema from file " + pathFile);
+		_collectObs.traceEnterObject(TraceLevel.HIGH, this, "path = " + pathFile);
+		XResultStatusCarrier result = new XResultStatusCarrier(activityGetSchema);
+		_collectObs.record(ObsLevel.DETAIL, "reading schema from file " + pathFile);
 		try (InputStream streamIn = Files.newInputStream(pathFile, StandardOpenOption.READ)) {
 			readSchemaCore(result, streamIn);
 		} catch (NoSuchFileException exc) {
@@ -102,14 +119,15 @@ public abstract class XmlStreamContentAndSchemaReaderBase<P extends XmlStreamPar
 		} catch (IOException exc) {
 			if (result.isValid()) {
 				// the exception must have been thrown on close
-				result.setResult(EXCEPT_ON_CLOSE);
+				result.setModifierFlag(MOD_EXCEPT_ON_CLOSE);
 			} else {
 				result.caughtException(exc);
 			}
 		}
-		_collectObs.writeTraceReturnValue(TraceLevel.HIGH, this, result);
+		_collectObs.traceReturnObjectValue(TraceLevel.HIGH, this,
+				CodeValueMethods.captureObject(CodeValueMethods.NAME_RETURN, result));
 		return result;
 	}
 	
-	protected abstract XResultInt tryLoadSchema();
+	protected abstract XResult tryLoadSchema();
 }

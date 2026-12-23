@@ -26,6 +26,7 @@ import javax.xml.stream.XMLStreamReader;
 
 import srojak.core.observe.ObsLevel;
 import srojak.core.observe.ObservationCollector;
+import srojak.core.observe.ObservationCollectorCore;
 import srojak.core.observe.ObservedActivity;
 
 /**
@@ -35,17 +36,23 @@ import srojak.core.observe.ObservedActivity;
 public class XmlStreamInputFactory
 		implements XmlStreamFactory {
 	private final XMLInputFactory _factory;
-	private ObservationCollector _collectObs;
+	private ObservationCollectorCore _collectObs;
 	
 	public XmlStreamInputFactory(boolean bNamespaceAware) {
 		_factory = XMLInputFactory.newFactory();
-		_collectObs = ObservationCollector.makeInstance();
+		_collectObs = ObservationCollector.create();
 		_factory.setProperty(XMLInputFactory.IS_NAMESPACE_AWARE, Boolean.valueOf(bNamespaceAware));
 	}
 
 	@Override
-	public ObservationCollector getObservationCollector() {
+	public ObservationCollectorCore getObservationCollector() {
 		return _collectObs;
+	}
+
+	@Override
+	public void setObservationCollector(ObservationCollectorCore collector) {
+		Objects.requireNonNull(collector, "collector");
+		_collectObs = collector;
 	}
 
 	@Override
@@ -66,14 +73,14 @@ public class XmlStreamInputFactory
 	public XMLStreamReader createStreamReader(ObservedActivity activity, InputStream stream)
 			throws XMLStreamException {
 		Objects.requireNonNull(activity, "activity");
-		_collectObs.write(ObsLevel.TRACE, "creating stream reader for " + activity.describe());
+		_collectObs.record(ObsLevel.TRACE, "creating stream reader for " + activity.describe());
 		return _factory.createXMLStreamReader(stream);
 	}
 	
 	public XMLEventReader createEventReader(ObservedActivity activity, InputStream stream) 
 			throws XMLStreamException {
 		Objects.requireNonNull(activity, "activity");
-		_collectObs.write(ObsLevel.TRACE, "creating event reader for " + activity.describe());
+		_collectObs.record(ObsLevel.TRACE, "creating event reader for " + activity.describe());
 		return _factory.createXMLEventReader(stream);
 	}
 }

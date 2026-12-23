@@ -16,6 +16,7 @@
  */
 package srojak.xml.stream;
 
+import java.lang.reflect.InvocationTargetException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -23,18 +24,19 @@ import java.util.List;
 import java.util.Objects;
 
 import srojak.core.io.FileExistence;
-import srojak.core.io.IOResultQualifiers;
 import srojak.core.io.ResourceStreamProvider;
 import srojak.core.logic.FlagsInt;
 import srojak.core.observe.HasSingleObservationCollector;
-import srojak.core.observe.ObsLevel;
 import srojak.core.observe.ObservationCollector;
 import srojak.core.observe.ObservedActivity;
 import srojak.core.observe.SourceLocation;
 import srojak.core.observe.TraceLevel;
 import srojak.core.observe.activity.SingleActivity;
-import srojak.core.result.XResultInt;
-import srojak.core.result.XResultIntCarrier;
+import srojak.core.observe.code.CodeValueMethods;
+import srojak.core.reflect.GenericFactory;
+import srojak.core.result.XResult;
+import srojak.core.result.XResultModifierFlags;
+import srojak.core.result.XResultStatusCarrier;
 import srojak.xml.stream.errors.XmlStreamParseErrorDescr;
 import srojak.xml.stream.factories.XmlStreamInputFactory;
 import srojak.xml.stream.factories.XmlStreamParserFactory;
@@ -46,7 +48,8 @@ import srojak.xml.stream.parse.XmlStreamParserOptions;
  *
  */
 public abstract class XmlStreamContentReaderBase<P extends XmlStreamParser> 
-		implements HasSingleObservationCollector, XmlStreamParserOptions, IOResultQualifiers {
+		implements HasSingleObservationCollector, XmlStreamParserOptions,
+				CollectsStreamParseErrors, XResultModifierFlags {
 	protected final P _parser;
 	protected final ObservationCollector _collectObs;
 	private final Class<?> _classParser;
@@ -61,7 +64,23 @@ public abstract class XmlStreamContentReaderBase<P extends XmlStreamParser>
 	public XmlStreamContentReaderBase(XmlStreamParserFactory<P> factory) {
 		_parser = factory.create();
 		_classParser = factory.getProductClass();
-		_collectObs = ObservationCollector.makeInstance();
+		_collectObs = ObservationCollector.create();
+		_flags = new FlagsInt();
+	}
+	
+	public XmlStreamContentReaderBase(P parser) {
+		_parser = parser;
+		_classParser = _parser.getClass();
+		_collectObs = ObservationCollector.create();
+		_flags = new FlagsInt();
+	}
+	
+	public XmlStreamContentReaderBase(Class<P> classParser) 
+			throws NoSuchMethodException, SecurityException, InstantiationException, IllegalAccessException, 
+				IllegalArgumentException, InvocationTargetException {
+		_parser = GenericFactory.createInstanceRaw(classParser);
+		_classParser = classParser;
+		_collectObs = ObservationCollector.create();
 		_flags = new FlagsInt();
 	}
 	
@@ -114,10 +133,12 @@ public abstract class XmlStreamContentReaderBase<P extends XmlStreamParser>
 		_parser.setRemoveLeadingWhiteSpace(bState);
 	}
 
+	@Override
 	public boolean hasParseErrors() {
 		return _parser.hasParseErrors();
 	}
 	
+	@Override
 	public List<XmlStreamParseErrorDescr> getParseErrors() {
 		return _parser.getParseErrors();
 	}
@@ -138,59 +159,63 @@ public abstract class XmlStreamContentReaderBase<P extends XmlStreamParser>
 		return result;
 	}
 	
-	protected XmlStreamAdapter createAdapter(XmlStreamInputFactory factoryInput, XResultIntCarrier resultCreate) {
+	protected XmlStreamAdapter createAdapter(XmlStreamInputFactory factoryInput, XResultStatusCarrier resultCreate) {
 		XmlStreamAdapter adapter = new XmlStreamReadAdapter(factoryInput, _parser);
-		resultCreate.setResult(NO_ACTION_TAKEN);
+		resultCreate.setValid();
+		resultCreate.setModifierFlag(MOD_NO_ACTION_REQD);
 		return adapter;
 	}
 	
-	public XResultInt parseFromFile(XmlStreamInputFactory factoryInput, ObservedActivity activityRead, 
+	public XResult parseFromFile(XmlStreamInputFactory factoryInput, ObservedActivity activityRead, 
 			Path pathFile, FileExistence exists) {
 		Objects.requireNonNull(factoryInput, "factoryInput");
 		Objects.requireNonNull(activityRead, "activityRead");
 		Objects.requireNonNull(pathFile, "pathFile");
 		Objects.requireNonNull(exists, "exists");
-		_collectObs.writeTraceEnter(TraceLevel.HIGH, this, "path = " + pathFile);
-		XResultIntCarrier resultPrepare = new XResultIntCarrier(SourceLocation.here(), ACTIVITY_PREPARE_ADAPTER);
+		_collectObs.traceEnterObject(TraceLevel.HIGH, this, "path = " + pathFile);
+		XResultStatusCarrier resultPrepare = new XResultStatusCarrier(SourceLocation.here(), ACTIVITY_PREPARE_ADAPTER);
 		XmlStreamAdapter adapter = createAdapter(factoryInput, resultPrepare);
 		if (!resultPrepare.isValid()) {
 			return resultPrepare;
 		}
-		XResultInt result = adapter.openAndRead(activityRead, exists != FileExistence.MustExist, 
+		XResult result = adapter.openAndRead(activityRead, exists != FileExistence.MustExist, 
 				() -> Files.newInputStream(pathFile, StandardOpenOption.READ));
-		_collectObs.writeTraceReturnValue(TraceLevel.HIGH, this, result);
+		_collectObs.traceReturnObjectValue(TraceLevel.HIGH, this,
+				CodeValueMethods.captureObject(CodeValueMethods.NAME_RETURN, result));
 		return result;
 	}
 	
-	public XResultInt parseFromFile(XmlStreamInputFactory factoryInput, ObservedActivity activityRead, 
+	public XResult parseFromFile(XmlStreamInputFactory factoryInput, ObservedActivity activityRead, 
 			String strPath, FileExistence exists) {
 		Objects.requireNonNull(factoryInput, "factoryInput");
 		Objects.requireNonNull(activityRead, "activityRead");
 		Objects.requireNonNull(strPath, "strPath");
 		Objects.requireNonNull(exists, "exists");
-		_collectObs.writeTraceEnter(TraceLevel.HIGH, this, "path = " + strPath);
+		_collectObs.traceEnterObject(TraceLevel.HIGH, this, "path = " + strPath);
 		Path pathFile = Path.of(strPath);
-		XResultIntCarrier resultPrepare = new XResultIntCarrier(SourceLocation.here(), ACTIVITY_PREPARE_ADAPTER);
+		XResultStatusCarrier resultPrepare = new XResultStatusCarrier(SourceLocation.here(), ACTIVITY_PREPARE_ADAPTER);
 		XmlStreamAdapter adapter = createAdapter(factoryInput, resultPrepare);
 		if (!resultPrepare.isValid()) {
 			return resultPrepare;
 		}
-		XResultInt result = adapter.openAndRead(activityRead, exists != FileExistence.MustExist, 
+		XResult result = adapter.openAndRead(activityRead, exists != FileExistence.MustExist, 
 				() -> Files.newInputStream(pathFile, StandardOpenOption.READ));
-		_collectObs.writeTraceReturnValue(TraceLevel.HIGH, this, result);
+		_collectObs.traceReturnObjectValue(TraceLevel.HIGH, this,
+				CodeValueMethods.captureObject(CodeValueMethods.NAME_RETURN, result));
 		return result;
 	}
 	
-	public XResultInt parseFromResource(XmlStreamInputFactory factoryInput, ObservedActivity activityRead, ResourceStreamProvider resource) {
+	public XResult parseFromResource(XmlStreamInputFactory factoryInput, ObservedActivity activityRead, ResourceStreamProvider resource) {
 		Objects.requireNonNull(resource, "resource");
-		_collectObs.writeTraceEnter(TraceLevel.HIGH, this, "resource = " + resource.getResourceName());
-		XResultIntCarrier resultPrepare = new XResultIntCarrier(SourceLocation.here(), ACTIVITY_PREPARE_ADAPTER);
+		_collectObs.traceEnterObject(TraceLevel.HIGH, this, "resource = " + resource.getResourceName());
+		XResultStatusCarrier resultPrepare = new XResultStatusCarrier(SourceLocation.here(), ACTIVITY_PREPARE_ADAPTER);
 		XmlStreamAdapter adapter = createAdapter(factoryInput, resultPrepare);
 		if (!resultPrepare.isValid()) {
 			return resultPrepare;
 		}
-		XResultInt result = adapter.openAndRead(activityRead, false, () -> resource.getResourceStream());
-		_collectObs.writeTraceReturnValue(TraceLevel.HIGH, this, result);
+		XResult result = adapter.openAndRead(activityRead, false, () -> resource.getResourceStream());
+		_collectObs.traceReturnObjectValue(TraceLevel.HIGH, this,
+				CodeValueMethods.captureObject(CodeValueMethods.NAME_RETURN, result));
 		return result;
 	}
 }

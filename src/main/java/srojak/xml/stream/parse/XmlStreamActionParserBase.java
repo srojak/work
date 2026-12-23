@@ -70,7 +70,7 @@ public abstract class XmlStreamActionParserBase
 		_reader = new SingletonContainer<XMLStreamReader>();
 		_collectText = new XmlPendingTextCollector();
 		_listErrors = new LinkedList<XmlStreamParseErrorDescr>();
-		_collectObs = ObservationCollector.makeInstance();
+		_collectObs = ObservationCollector.create();
 		_bRecordComments = false;
 	}
 	
@@ -235,7 +235,7 @@ public abstract class XmlStreamActionParserBase
 		case END_ELEMENT:
 			if (!_collectText.isEmpty()) {
 				strElementText = gatherElementText(nameCurrent);
-				_collectObs.write(ObsLevel.DEBUG, "pending text " + strElementText.length() + " chars");
+				_collectObs.record(ObsLevel.DEBUG, "pending text " + strElementText.length() + " chars");
 			}
 			_state.endElement(nameCurrent);
 			parseEndElement(nameCurrent, _mapWork, strElementText);			
@@ -244,7 +244,7 @@ public abstract class XmlStreamActionParserBase
 		case COMMENT:
 			segment = getCharacterSegment();
 			if (_bRecordComments) {
-				_collectObs.write(ObsLevel.INFO, "at " + XmlStreamMethods.format(loc) 
+				_collectObs.record(ObsLevel.INFO, "at " + XmlStreamMethods.format(loc) 
 						+ " comment: " + StringMethods.encloseInQuotes(segment.copySegment()));
 			}
 			parseComment(segment.copySegment());
@@ -279,6 +279,6 @@ public abstract class XmlStreamActionParserBase
 	public final void completed() {
 		_state.reset();
 		_reader.clear();
-		_collectObs.write(ObsLevel.TRACE, "parse completed");
+		_collectObs.record(ObsLevel.TRACE, "parse completed");
 	}
 }

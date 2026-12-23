@@ -16,12 +16,11 @@
  */
 package srojak.xml.stream.parse;
 
-import java.util.List;
-
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 
 import srojak.core.observe.HasSingleObservationCollector;
+import srojak.xml.stream.CollectsStreamParseErrors;
 import srojak.xml.stream.errors.XmlStreamParseErrorDescr;
 
 /**
@@ -29,13 +28,12 @@ import srojak.xml.stream.errors.XmlStreamParseErrorDescr;
  *
  */
 public interface XmlStreamParser 
-		extends HasSingleObservationCollector, XmlStreamParserOptions {
+		extends HasSingleObservationCollector, XmlStreamParserOptions,
+			CollectsStreamParseErrors {
 
 	void start(XMLStreamReader reader);
 	void interpret(int nEvent)
 			throws XMLStreamException;
 	void writeError(XmlStreamParseErrorDescr error);
 	void completed();
-	boolean hasParseErrors();
-	List<XmlStreamParseErrorDescr> getParseErrors();
 }

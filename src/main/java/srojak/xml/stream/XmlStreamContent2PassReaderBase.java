@@ -34,8 +34,9 @@ import srojak.core.observe.ObsLevel;
 import srojak.core.observe.ObservedActivity;
 import srojak.core.observe.SourceLocation;
 import srojak.core.observe.TraceLevel;
-import srojak.core.result.XResultInt;
-import srojak.core.result.XResultIntCarrier;
+import srojak.core.observe.code.CodeValueMethods;
+import srojak.core.result.XResult;
+import srojak.core.result.XResultStatusCarrier;
 import srojak.xml.stream.errors.XmlStreamErrorHandler;
 import srojak.xml.stream.factories.XmlStreamInputFactory;
 import srojak.xml.stream.factories.XmlStreamParserFactory;
@@ -57,37 +58,38 @@ public abstract class XmlStreamContent2PassReaderBase<P extends XmlStreamParser>
 	}
 
 	@Override
-	protected XmlStreamAdapter createAdapter(XmlStreamInputFactory factoryInput, XResultIntCarrier resultCreate) {
+	protected XmlStreamAdapter createAdapter(XmlStreamInputFactory factoryInput, XResultStatusCarrier resultCreate) {
 		// check for schema
 		if (_schema.isEmpty()) {
-			XResultInt resultSchema = tryLoadSchema();
+			XResult resultSchema = tryLoadSchema();
 			resultCreate.copyFrom(resultSchema);
 			if (!resultSchema.isValid()) {
-				_collectObs.write(ObsLevel.ERROR, "failed to load schema");
+				_collectObs.record(ObsLevel.ERROR, "failed to load schema");
 				return null;
 			}
 		} else {
-			resultCreate.setResult(NO_ACTION_TAKEN);
+			resultCreate.setValid();
+			resultCreate.setModifierFlag(MOD_NO_ACTION_REQD);
 		}
 		// TODO: determine how 2-pass read will work
 		// should there be a 2-pass reader?
 		return new XmlStreamReadAdapter(factoryInput, _parser);
 	}
 	
-	private XResultInt validate(IOSupplier<InputStream> supplierStream) {
-		XResultIntCarrier result = new XResultIntCarrier(ObservedActivity.VALIDATE);
+	private XResult validate(IOSupplier<InputStream> supplierStream) {
+		XResultStatusCarrier result = new XResultStatusCarrier(ObservedActivity.VALIDATE);
 		Validator validator = _schema.get().newValidator();
 		validator.setErrorHandler(new XmlStreamErrorHandler());
 		// TODO: route errors: see XmlStreamValidatingReadAdapter
 		try (InputStream streamIn = supplierStream.get()) {
 			validator.validate(new StreamSource(streamIn));
-			result.setResult(COMPLETED);
+			result.setValid();
 		} catch (SAXException exc) {
 			result.caughtException(exc);
 		} catch (IOException exc) {
 			if (result.isValid()) {
 				// the exception must have been thrown on close
-				result.setResult(EXCEPT_ON_CLOSE);
+				result.setModifierFlag(MOD_EXCEPT_ON_CLOSE);
 			} else {
 				result.caughtException(exc);
 			}
@@ -96,28 +98,29 @@ public abstract class XmlStreamContent2PassReaderBase<P extends XmlStreamParser>
 	}
 
 	@Override
-	public XResultInt parseFromFile(XmlStreamInputFactory factoryInput, ObservedActivity activityRead, Path pathFile,
+	public XResult parseFromFile(XmlStreamInputFactory factoryInput, ObservedActivity activityRead, Path pathFile,
 			FileExistence exists) {
 		Objects.requireNonNull(factoryInput, "factoryInput");
 		Objects.requireNonNull(activityRead, "activityRead");
 		Objects.requireNonNull(pathFile, "pathFile");
 		Objects.requireNonNull(exists, "exists");
-		_collectObs.writeTraceEnter(TraceLevel.HIGH, this, "path = " + pathFile);
-		XResultIntCarrier resultPrepare = new XResultIntCarrier(SourceLocation.here(), ACTIVITY_PREPARE_ADAPTER);
+		_collectObs.traceEnterObject(TraceLevel.HIGH, this, "path = " + pathFile);
+		XResultStatusCarrier resultPrepare = new XResultStatusCarrier(SourceLocation.here(), ACTIVITY_PREPARE_ADAPTER);
 		XmlStreamAdapter adapter = createAdapter(factoryInput, resultPrepare);
 		if (!resultPrepare.isValid()) {
 			return resultPrepare;
 		}
-		XResultInt resultValidate = validate(() -> Files.newInputStream(pathFile, StandardOpenOption.READ));
+		XResult resultValidate = validate(() -> Files.newInputStream(pathFile, StandardOpenOption.READ));
 		// TODO: act on above
-		XResultInt result = adapter.openAndRead(activityRead, exists != FileExistence.MustExist, 
+		XResult result = adapter.openAndRead(activityRead, exists != FileExistence.MustExist, 
 				() -> Files.newInputStream(pathFile, StandardOpenOption.READ));
-		_collectObs.writeTraceReturnValue(TraceLevel.HIGH, this, result);
+		_collectObs.traceReturnObjectValue(TraceLevel.HIGH, this,
+				CodeValueMethods.captureObject(CodeValueMethods.NAME_RETURN, result));
 		return result;
 	}
 
 	@Override
-	public XResultInt parseFromFile(XmlStreamInputFactory factoryInput, ObservedActivity activityRead, String strPath,
+	public XResult parseFromFile(XmlStreamInputFactory factoryInput, ObservedActivity activityRead, String strPath,
 			FileExistence exists) {
 		// TODO Auto-generated method stub
 		return super.parseFromFile(factoryInput, activityRead, strPath, exists);

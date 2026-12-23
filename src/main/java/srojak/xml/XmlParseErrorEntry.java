@@ -35,6 +35,7 @@ public class XmlParseErrorEntry
 	public XmlParseErrorEntry(QName nameElement, DataErrorSeverity severity, String strText) {
 		Objects.requireNonNull(nameElement, "nameElement");
 		Objects.requireNonNull(severity, "severity");
+		Objects.requireNonNull(strText, "strText");
 		_element = nameElement;
 		_severity = severity;
 		_text = strText;
@@ -42,6 +43,7 @@ public class XmlParseErrorEntry
 	
 	public XmlParseErrorEntry(DataErrorSeverity severity, String strText) {
 		Objects.requireNonNull(severity, "severity");
+		Objects.requireNonNull(strText, "strText");
 		_element = null;
 		_severity = severity;
 		_text = strText;

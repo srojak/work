@@ -29,13 +29,14 @@ import javax.xml.stream.XMLStreamReader;
 
 import srojak.core.functional.IOSupplier;
 import srojak.core.io.FileExistence;
-import srojak.core.io.IOResultQualifiers;
 import srojak.core.observe.ObsLevel;
 import srojak.core.observe.ObservationCollector;
+import srojak.core.observe.ObservationCollectorCore;
 import srojak.core.observe.ObservedActivity;
 import srojak.core.observe.activity.SingleActivity;
-import srojak.core.result.XResultInt;
-import srojak.core.result.XResultIntCarrier;
+import srojak.core.result.XResult;
+import srojak.core.result.XResultModifierFlags;
+import srojak.core.result.XResultStatusCarrier;
 import srojak.xml.stream.factories.XmlStreamInputFactory;
 
 /**
@@ -43,7 +44,7 @@ import srojak.xml.stream.factories.XmlStreamInputFactory;
  *
  */
 public abstract class XmlStreamReadAdapterBase 
-		implements IOResultQualifiers, XmlStreamAdapter {
+		implements XResultModifierFlags, XmlStreamAdapter {
 	private final XmlStreamInputFactory _factoryInput;
 
 	protected static final ObservedActivity ACTIVITY_READ_STREAM = new SingleActivity("read stream");
@@ -53,34 +54,35 @@ public abstract class XmlStreamReadAdapterBase
 		_factoryInput = factoryInput;
 	}
 	
-	protected abstract ObservationCollector getObservationCollector();
+	protected abstract ObservationCollectorCore getObservationCollector();
 	
 	protected XMLStreamReader createStreamReader(ObservedActivity activity, InputStream streamIn) 
 			throws XMLStreamException {
 		return _factoryInput.createStreamReader(activity, streamIn);
 	}
 	
-	protected abstract void readCore(InputStream streamIn, XResultIntCarrier result);
+	protected abstract void readCore(InputStream streamIn, XResultStatusCarrier result);
 	
 	@Deprecated
-	public XResultInt readStream(ObservedActivity activity, InputStream streamIn) {
+	public XResult readStream(ObservedActivity activity, InputStream streamIn) {
 		Objects.requireNonNull(activity, "activity");
-		XResultIntCarrier result = new XResultIntCarrier(activity);
+		XResultStatusCarrier result = new XResultStatusCarrier(activity);
 		readCore(streamIn, result);
 		return result;
 	}
 	
 	@Override
-	public XResultInt openAndRead(ObservedActivity activity, boolean bPermissive, IOSupplier<InputStream> supplierStream) {
+	public XResult openAndRead(ObservedActivity activity, boolean bPermissive, IOSupplier<InputStream> supplierStream) {
 		Objects.requireNonNull(activity, "activity");
 		Objects.requireNonNull(supplierStream, "supplierStream");
-		XResultIntCarrier result = new XResultIntCarrier(activity);
+		XResultStatusCarrier result = new XResultStatusCarrier(activity);
 		try (InputStream streamIn = supplierStream.get()) {
 			readCore(streamIn, result);
 		} catch (NoSuchFileException exc) {
 			if (bPermissive) {
 				// for example, a file that may not exist
-				result.setResult(NO_FILE_TO_READ);
+				result.setValid();
+				result.setModifierFlag(MOD_NO_FILE_TO_READ);
 				return result;
 			} else {
 				result.caughtException(exc);
@@ -88,7 +90,7 @@ public abstract class XmlStreamReadAdapterBase
 		} catch (IOException exc) {
 			if (result.isValid()) {
 				// the exception must have been thrown on close
-				result.setResult(EXCEPT_ON_CLOSE);
+				result.setModifierFlag(MOD_EXCEPT_ON_CLOSE);
 			} else {
 				result.caughtException(exc);
 			}
@@ -96,46 +98,45 @@ public abstract class XmlStreamReadAdapterBase
 		return result;
 	}
 
-	protected XResultInt openAndReadCore(Path pathFile, FileExistence exists, XResultIntCarrier result) {
+	protected void openAndReadCore(Path pathFile, FileExistence exists, XResultStatusCarrier result) {
 		try (InputStream streamIn = Files.newInputStream(pathFile, StandardOpenOption.READ)) {
 			readCore(streamIn, result);
 		} catch (NoSuchFileException exc) {
 			if (exists.equals(FileExistence.MustExist)) {
-				ObservationCollector writer = getObservationCollector();
-				writer.write(ObsLevel.ERROR, pathFile.getFileName() + " does not exist");
+				ObservationCollectorCore writer = getObservationCollector();
+				writer.record(ObsLevel.ERROR, pathFile.getFileName() + " does not exist");
 				result.caughtException(exc);
 			} else {
-				result.setResult(NO_FILE_TO_READ);
-				return result;
+				result.setValid();
+				result.setModifierFlag(MOD_NO_FILE_TO_READ);
 			}
 		} catch (IOException exc) {
 			if (result.isValid()) {
 				// the exception must have been thrown on close
-				result.setResult(EXCEPT_ON_CLOSE);
+				result.setValid();
+				result.setModifierFlag(MOD_EXCEPT_ON_CLOSE);
 			} else {
 				result.caughtException(exc);
 			}
 		}
-		return result;
 	}
 	
-
 	@Deprecated
-	public XResultInt readFrom(ObservedActivity activity, Path pathFile, FileExistence exists) {
+	public XResult readFrom(ObservedActivity activity, Path pathFile, FileExistence exists) {
 		Objects.requireNonNull(activity, "activity");
 		Objects.requireNonNull(pathFile, "pathFile");
 		Objects.requireNonNull(exists, "exists");
-		XResultIntCarrier result = new XResultIntCarrier(activity);
+		XResultStatusCarrier result = new XResultStatusCarrier(activity);
 		openAndReadCore(pathFile, exists, result);
 		return result;
 	}
 
 	@Deprecated
-	public XResultInt readFrom(ObservedActivity activity, String strPath, FileExistence exists) {
+	public XResult readFrom(ObservedActivity activity, String strPath, FileExistence exists) {
 		Objects.requireNonNull(activity, "activity");
 		Objects.requireNonNull(strPath, "strPath");
 		Objects.requireNonNull(exists, "exists");
-		XResultIntCarrier result = new XResultIntCarrier(activity);
+		XResultStatusCarrier result = new XResultStatusCarrier(activity);
 		Path pathFile = Path.of(strPath);
 		openAndReadCore(pathFile, exists, result);
 		return result;

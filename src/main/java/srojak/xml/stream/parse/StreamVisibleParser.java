@@ -47,18 +47,18 @@ public class StreamVisibleParser
 	protected void parseStartElement(QName nameElement, XmlStreamWorkItemMap mapWork, StreamElementAttributeSet attribs)
 			throws XMLStreamException {
 		ObservationCollector writer = getObservationCollector();
-		writer.write(ObsLevel.INFO, "start element " + nameElement + ", " + attribs.size() + " attributes");
+		writer.record(ObsLevel.INFO, "start element " + nameElement + ", " + attribs.size() + " attributes");
 		attribs.forEach(a -> {
-			writer.buildAndWrite(ObsLevel.DETAIL, sb -> {
-				sb.append("attribute ");
-				sb.append(a.getName());
+			writer.observe(ObsLevel.DETAIL, cb -> {
+				cb.appendContent("attribute ");
+				cb.appendContent(a.getName());
 				if (a.hasValue()) {
-					sb.append(" value=\"");
-					sb.append(a.getValue());
-					sb.append("\"");
+					cb.appendContent(" value=\"");
+					cb.appendContent(a.getValue());
+					cb.appendContent("\"");
 				}
 				if (!a.isSpecified()) {
-					sb.append(", not specified");
+					cb.appendContent(", not specified");
 				}
 			});
 		});
@@ -67,16 +67,16 @@ public class StreamVisibleParser
 	@Override
 	protected void parseEndElement(QName nameElement, XmlStreamWorkItemMap mapWork, String strElementText) {
 		ObservationCollector writer = getObservationCollector();
-		writer.write(ObsLevel.INFO, "end element " + nameElement);
+		writer.record(ObsLevel.INFO, "end element " + nameElement);
 		if (strElementText != null) {
-			writer.write(ObsLevel.DETAIL, "text length=" + strElementText.length());
+			writer.record(ObsLevel.DETAIL, "text length=" + strElementText.length());
 		}
 	}
 
 	@Override
 	protected void parseComment(String strText) {
 		ObservationCollector writer = getObservationCollector();
-		writer.write(ObsLevel.DETAIL, "comment = \"" + strText + "\"");
+		writer.record(ObsLevel.DETAIL, "comment = \"" + strText + "\"");
 	}
 
 }

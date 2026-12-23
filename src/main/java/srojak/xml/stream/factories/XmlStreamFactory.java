@@ -16,14 +16,14 @@
  */
 package srojak.xml.stream.factories;
 
-import srojak.core.observe.HasSingleObservationCollector;
+import srojak.core.observe.HasReplaceableObservationCollector;
 
 /**
  * @author Stephen
  *
  */
 public interface XmlStreamFactory
-		extends HasSingleObservationCollector {
+		extends HasReplaceableObservationCollector {
 
 	Object getFactoryProperty(String name);
 	void setFactoryProperty(String name, Object value);

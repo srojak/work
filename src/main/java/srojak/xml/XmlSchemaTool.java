@@ -38,6 +38,7 @@ import srojak.core.result.XResultOf;
  * @author Stephen
  *
  */
+@Deprecated(forRemoval = true)
 public class XmlSchemaTool {
 	private SchemaFactory _factory;
 	
@@ -50,7 +51,7 @@ public class XmlSchemaTool {
 		return _factory.newSchema(source);
 	}
 	
-	public XResultOf<Schema> readSchema(StreamSource source) {
+	public XResultOf<Schema> tryReadSchema(StreamSource source) {
 		XResultCarrierOf<Schema> result = new XResultCarrierOf<Schema>(ObservedActivity.READ_SCHEMA);
 		try {
 			result.setResult(_factory.newSchema(source));

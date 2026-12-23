@@ -27,10 +27,12 @@ import javax.xml.validation.Schema;
 import javax.xml.validation.Validator;
 
 import org.xml.sax.SAXException;
+import org.xml.sax.SAXParseException;
 
-import srojak.core.io.IOResultQualifiers;
-import srojak.core.observe.ObservationCollector;
-import srojak.core.result.XResultIntCarrier;
+import srojak.core.observe.ObsLevel;
+import srojak.core.observe.ObservationCollectorCore;
+import srojak.core.result.XResultModifierFlags;
+import srojak.core.result.XResultStatusCarrier;
 import srojak.xml.stream.errors.XmlStreamErrorEvent;
 import srojak.xml.stream.errors.XmlStreamErrorHandler;
 import srojak.xml.stream.errors.XmlStreamErrorListener;
@@ -44,7 +46,7 @@ import srojak.xml.stream.parse.XmlStreamParser;
  */
 public class XmlStreamValidatingReadAdapter
 		extends XmlStreamReadAdapterBase
-		implements XmlStreamAdapter, IOResultQualifiers {
+		implements XmlStreamAdapter, XResultModifierFlags {
 	private final Schema _schema;
 	private final XmlStreamParser _parser;
 	private final XmlStreamErrorHandler _handlerErrors;
@@ -71,7 +73,7 @@ public class XmlStreamValidatingReadAdapter
 	}
 	
 	@Override
-	protected ObservationCollector getObservationCollector() {
+	protected ObservationCollectorCore getObservationCollector() {
 		return _parser.getObservationCollector();
 	}
 	
@@ -80,7 +82,7 @@ public class XmlStreamValidatingReadAdapter
 	}
 	
 	@Override
-	protected void readCore(InputStream streamIn, XResultIntCarrier result) {
+	protected void readCore(InputStream streamIn, XResultStatusCarrier result) {
 		Validator validator = _schema.newValidator();
 		validator.setErrorHandler(_handlerErrors);
 		try {
@@ -89,9 +91,13 @@ public class XmlStreamValidatingReadAdapter
 			_parser.start(reader);
 			validator.validate(new StAXSource(reader));
 			_parser.completed();
-			result.setResult(COMPLETED);
+			result.setValid();
 		} catch (XMLStreamException exc) {
 			result.caughtException(exc);
+		} catch (SAXParseException exc) {
+			ObservationCollectorCore obsColl = _parser.getObservationCollector();
+			obsColl.record(ObsLevel.ERROR, "parse error on line " + exc.getLineNumber());
+			result.caughtThrowable(exc);
 		} catch (SAXException exc) {
 			result.caughtException(exc);
 		} catch (IOException exc) {
