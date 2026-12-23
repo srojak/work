@@ -16,7 +16,7 @@
  */
 package srojak.debug.config;
 
-import srojak.core.field.SetOnce;
+import srojak.core.field.SetOnceValue;
 import srojak.core.io.FileExistence;
 import srojak.core.main.CoreCollectors;
 import srojak.core.main.CoreOperations;
@@ -31,14 +31,14 @@ import srojak.debug.DebugConfigFileReader;
  */
 public class DebugConfigStart
 		extends CoreOperations {
-	private final SetOnce<DebugConfigFileReader> _reader;
+	private final SetOnceValue<DebugConfigFileReader> _reader;
 
 	/**
 	 * @param reflectApp
 	 */
 	public DebugConfigStart(ClassReflector reflectApp) {
 		super(reflectApp);
-		_reader = new SetOnce<DebugConfigFileReader>(SetOnce.DEFAULT);
+		_reader = new SetOnceValue<DebugConfigFileReader>(SetOnceValue.DEFAULT);
 	}
 
 	/**
@@ -46,7 +46,7 @@ public class DebugConfigStart
 	 */
 	public DebugConfigStart(Class<?> classApp) {
 		super(classApp);
-		_reader = new SetOnce<DebugConfigFileReader>(SetOnce.DEFAULT);
+		_reader = new SetOnceValue<DebugConfigFileReader>(SetOnceValue.DEFAULT);
 	}
 
 	/**
@@ -54,7 +54,7 @@ public class DebugConfigStart
 	 */
 	public DebugConfigStart(Object app) {
 		super(app);
-		_reader = new SetOnce<DebugConfigFileReader>(SetOnce.DEFAULT);
+		_reader = new SetOnceValue<DebugConfigFileReader>(SetOnceValue.DEFAULT);
 	}
 
 	@Override

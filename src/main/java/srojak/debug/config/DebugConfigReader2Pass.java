@@ -40,6 +40,7 @@ import srojak.core.observe.activity.SingleActivity;
 import srojak.core.result.XResult;
 import srojak.core.result.XResultStatusCarrier;
 import srojak.debug.DebugConfigSchema;
+import srojak.xml.XmlSchemaReader;
 import srojak.xml.XmlSchemaTool;
 import srojak.xml.stream.errors.XmlStreamErrorHandler;
 import srojak.xml.stream.factories.XmlStreamInputFactory;
@@ -56,12 +57,11 @@ public class DebugConfigReader2Pass {
 	private static Schema _schema = null;
 	
 	public DebugConfigReader2Pass() 
-			throws SAXException {
+			throws SAXException, IOException {
 		if (_schema == null) {
 			DebugConfigSchema sourceSchema = new DebugConfigSchema();
-			InputStream stream = sourceSchema.getResourceStream();
-			XmlSchemaTool toolSchema = new XmlSchemaTool();
-			_schema = toolSchema.readSchemaDirect(new StreamSource(stream));
+			XmlSchemaReader reader = new XmlSchemaReader();
+			_schema = reader.readSchemaFrom(() -> sourceSchema.getResourceStream());
 		}
 		_factoryStream = new XmlStreamInputFactory(true);
 		_handlerErrors = new XmlStreamErrorHandler();

@@ -62,7 +62,7 @@ public class DebugNexus
 		Objects.requireNonNull(levelNew, "levelNew");
 		BooleanFlag bIsNew = new BooleanFlag(false);
 		DebugSwitchContent swDebug = fetchSwitch(key, bIsNew);
-		if (bIsNew.getState()) {
+		if (bIsNew.isSet()) {
 			swDebug.setObsLevel(levelNew);
 			swDebug.setShowSourceLocations(bShowSource);
 		}

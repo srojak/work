@@ -16,6 +16,7 @@
  */
 package srojak.debug.config;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.List;
@@ -24,7 +25,9 @@ import java.util.Objects;
 import javax.xml.transform.stream.StreamSource;
 import javax.xml.validation.Schema;
 
-import srojak.core.field.SetOnce;
+import org.xml.sax.SAXException;
+
+import srojak.core.field.SetOnceValue;
 import srojak.core.io.FileExistence;
 import srojak.core.io.IONodeIdentifier;
 import srojak.core.observe.CoreObservers;
@@ -36,6 +39,7 @@ import srojak.core.observe.ObservedActivity;
 import srojak.core.observe.activity.SingleActivity;
 import srojak.core.observe.writers.ObservationWriterPrintStream;
 import srojak.core.result.XResult;
+import srojak.core.result.XResultCarrierOf;
 import srojak.core.result.XResultInt;
 import srojak.core.result.XResultIntCarrier;
 import srojak.core.result.XResultOf;
@@ -55,7 +59,7 @@ import srojak.xml.stream.factories.XmlStreamInputFactory;
 @Deprecated
 public final class DebugConfigFileReader26Aug
 		implements HasSingleObservationCollector {
-	private final SetOnce<Schema> _schema;
+	private final SetOnceValue<Schema> _schema;
 	private final DebugConfigParser _parser;
 	private final XmlStreamInputFactory _factoryInput;
 	private ObservationCollector _collectObs;
@@ -66,7 +70,7 @@ public final class DebugConfigFileReader26Aug
 	public static final ObservedActivity ACTIVITY_READ = new SingleActivity("reading debug config");
 	
 	public DebugConfigFileReader26Aug() {
-		_schema = new SetOnce<Schema>(SetOnce.DEFAULT);
+		_schema = new SetOnceValue<Schema>(SetOnceValue.DEFAULT);
 		_parser = new DebugConfigParser();
 		_factoryInput = new XmlStreamInputFactory(true);
 		_collectObs = ObservationCollector.create();
@@ -95,9 +99,17 @@ public final class DebugConfigFileReader26Aug
 	
 	private XResultOf<Schema> readSchema() {
 		DebugConfigSchema sourceSchema = new DebugConfigSchema();
-		InputStream stream = sourceSchema.getResourceStream();
 		XmlSchemaTool toolSchema = new XmlSchemaTool();
-		return toolSchema.readSchema(new StreamSource(stream));
+		XResultCarrierOf<Schema> result = new XResultCarrierOf<Schema>(ObservedActivity.READ_SCHEMA);
+		try (InputStream stream = sourceSchema.getResourceStream()) {
+			Schema schema = toolSchema.readSchemaDirect(new StreamSource(stream));
+			result.setResult(schema);
+		} catch (IOException exc) {
+			result.caughtThrowable(exc);
+		} catch (SAXException exc) {
+			result.caughtThrowable(exc);
+		}
+		return result;
 	}
 	
 	public XResult initialize() {

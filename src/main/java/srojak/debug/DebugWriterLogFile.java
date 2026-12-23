@@ -74,7 +74,7 @@ public class DebugWriterLogFile
 		assignPrintStream(writesTo, _print);
 		_print.println("Java version " + EnvTool.getJavaVersion());
 		_print.println("log created for " + _strAppName + " on "
-				+ ObservationCommon.FORMAT_TIME_STAMP.format(dtNow));
+				+ ObservationCommon.FORMAT_DATE_TIME_STAMP.get().format(dtNow));
 		// TODO functionally organize, create a writer for the announcement
 		CoreObservers.OBS_OUT.record(ObsLevel.INFO, "Created log file " + _pathFile);
 	}

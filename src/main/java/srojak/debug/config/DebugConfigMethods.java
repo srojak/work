@@ -58,6 +58,8 @@ public class DebugConfigMethods {
 			result.setResult(reader);
 		} catch (SAXException exc) {
 			result.caughtException(exc);
+		} catch (IOException exc) {
+			result.caughtException(exc);
 		}
 		return result;
 	}
