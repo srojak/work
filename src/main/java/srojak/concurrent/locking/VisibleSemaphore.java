@@ -36,7 +36,6 @@ public class VisibleSemaphore
 		extends Semaphore 
 		implements HasSingleObservationCollector {
 	private ObservationCollectorCore _collectObs;
-	// TODO finish putting tracing in all the methods
 	
 	/**
 	 * 
@@ -85,11 +84,14 @@ public class VisibleSemaphore
 		_collectObs.traceCodeEnter(TraceLevel.HIGH, cb -> {
 			cb.appendContent("thread ");
 			cb.appendContent(ThreadMethods.identifyCurrentThread());
-			cb.addNamedValue(CodeValueMethods.capture("permits", super.availablePermits()));
+			cb.addNamedValue(CodeValueMethods.capture("s_permits", super.availablePermits()));
 		});
 		try {
 			super.acquire();
-			_collectObs.traceReturn(TraceLevel.HIGH);
+			_collectObs.traceCodeReturn(TraceLevel.HIGH, cb -> {
+				cb.appendContent("thread ");
+				cb.appendContent(ThreadMethods.identifyCurrentThread());
+			});
 		} catch (InterruptedException exc) {
 			_collectObs.traceThrowing(TraceLevel.HIGH, ACTIVITY_WAIT, exc);
 			throw exc;
@@ -98,20 +100,47 @@ public class VisibleSemaphore
 
 	@Override
 	public void acquireUninterruptibly() {
-		// TODO Auto-generated method stub
+		_collectObs.traceCodeEnter(TraceLevel.HIGH, cb -> {
+			cb.appendContent("thread ");
+			cb.appendContent(ThreadMethods.identifyCurrentThread());
+			cb.addNamedValue(CodeValueMethods.capture("s_permits", super.availablePermits()));
+		});
 		super.acquireUninterruptibly();
+		_collectObs.traceCodeReturn(TraceLevel.HIGH, cb -> {
+			cb.appendContent("thread ");
+			cb.appendContent(ThreadMethods.identifyCurrentThread());
+		});
 	}
 
 	@Override
 	public boolean tryAcquire() {
-		// TODO Auto-generated method stub
-		return super.tryAcquire();
+		_collectObs.traceCodeEnter(TraceLevel.HIGH, cb -> {
+			cb.appendContent("thread ");
+			cb.appendContent(ThreadMethods.identifyCurrentThread());
+			cb.addNamedValue(CodeValueMethods.capture("s_permits", super.availablePermits()));
+		});
+		boolean result = super.tryAcquire();
+		_collectObs.traceReturnValue(TraceLevel.HIGH, CodeValueMethods.capture("result", result));
+		return result;
 	}
 
 	@Override
 	public boolean tryAcquire(long timeout, TimeUnit unit) throws InterruptedException {
-		// TODO Auto-generated method stub
-		return super.tryAcquire(timeout, unit);
+		_collectObs.traceCodeEnter(TraceLevel.HIGH, cb -> {
+			cb.appendContent("thread ");
+			cb.appendContent(ThreadMethods.identifyCurrentThread());
+			cb.addNamedValue(CodeValueMethods.capture("timeout", timeout));
+			cb.addNamedValue(CodeValueMethods.captureEnum("unit", TimeUnit.class, unit));
+			cb.addNamedValue(CodeValueMethods.capture("s_permits", super.availablePermits()));
+		});
+		try {
+			boolean result = super.tryAcquire(timeout, unit);
+			_collectObs.traceReturnValue(TraceLevel.HIGH, CodeValueMethods.capture("result", result));
+			return result;
+		} catch (InterruptedException exc) {
+			_collectObs.traceThrowing(TraceLevel.HIGH, ACTIVITY_WAIT, exc);
+			throw exc;
+		}
 	}
 
 	@Override
@@ -119,38 +148,87 @@ public class VisibleSemaphore
 		_collectObs.traceCodeEnter(TraceLevel.HIGH, cb -> {
 			cb.appendContent("thread ");
 			cb.appendContent(ThreadMethods.identifyCurrentThread());
-			cb.addNamedValue(CodeValueMethods.capture("permits", super.availablePermits()));
+			cb.addNamedValue(CodeValueMethods.capture("s_permits", super.availablePermits()));
 		});
 		super.release();
 	}
 
 	@Override
 	public void acquire(int permits) throws InterruptedException {
-		// TODO Auto-generated method stub
-		super.acquire(permits);
+		_collectObs.traceCodeEnter(TraceLevel.HIGH, cb -> {
+			cb.appendContent("thread ");
+			cb.appendContent(ThreadMethods.identifyCurrentThread());
+			cb.addNamedValue(CodeValueMethods.capture("permits", permits));
+			cb.addNamedValue(CodeValueMethods.capture("s_permits", super.availablePermits()));
+		});
+		try {
+			super.acquire(permits);
+			_collectObs.traceCodeReturn(TraceLevel.HIGH, cb -> {
+				cb.appendContent("thread ");
+				cb.appendContent(ThreadMethods.identifyCurrentThread());
+			});
+		} catch (InterruptedException exc) {
+			_collectObs.traceThrowing(TraceLevel.HIGH, ACTIVITY_WAIT, exc);
+			throw exc;
+		}
 	}
 
 	@Override
 	public void acquireUninterruptibly(int permits) {
-		// TODO Auto-generated method stub
+		_collectObs.traceCodeEnter(TraceLevel.HIGH, cb -> {
+			cb.appendContent("thread ");
+			cb.appendContent(ThreadMethods.identifyCurrentThread());
+			cb.addNamedValue(CodeValueMethods.capture("permits", permits));
+			cb.addNamedValue(CodeValueMethods.capture("s_permits", super.availablePermits()));
+		});
 		super.acquireUninterruptibly(permits);
+		_collectObs.traceCodeReturn(TraceLevel.HIGH, cb -> {
+			cb.appendContent("thread ");
+			cb.appendContent(ThreadMethods.identifyCurrentThread());
+		});
 	}
 
 	@Override
 	public boolean tryAcquire(int permits) {
-		// TODO Auto-generated method stub
-		return super.tryAcquire(permits);
+		_collectObs.traceCodeEnter(TraceLevel.HIGH, cb -> {
+			cb.appendContent("thread ");
+			cb.appendContent(ThreadMethods.identifyCurrentThread());
+			cb.addNamedValue(CodeValueMethods.capture("permits", permits));
+			cb.addNamedValue(CodeValueMethods.capture("s_permits", super.availablePermits()));
+		});
+		boolean result = super.tryAcquire(permits);
+		_collectObs.traceReturnValue(TraceLevel.HIGH, CodeValueMethods.capture("result", result));
+		return result;
 	}
 
 	@Override
 	public boolean tryAcquire(int permits, long timeout, TimeUnit unit) throws InterruptedException {
-		// TODO Auto-generated method stub
-		return super.tryAcquire(permits, timeout, unit);
+		_collectObs.traceCodeEnter(TraceLevel.HIGH, cb -> {
+			cb.appendContent("thread ");
+			cb.appendContent(ThreadMethods.identifyCurrentThread());
+			cb.addNamedValue(CodeValueMethods.capture("permits", permits));
+			cb.addNamedValue(CodeValueMethods.capture("timeout", timeout));
+			cb.addNamedValue(CodeValueMethods.captureEnum("unit", TimeUnit.class, unit));
+			cb.addNamedValue(CodeValueMethods.capture("s_permits", super.availablePermits()));
+		});
+		try {
+			boolean result = super.tryAcquire(permits, timeout, unit);
+			_collectObs.traceReturnValue(TraceLevel.HIGH, CodeValueMethods.capture("result", result));
+			return result;
+		} catch (InterruptedException exc) {
+			_collectObs.traceThrowing(TraceLevel.HIGH, ACTIVITY_WAIT, exc);
+			throw exc;
+		}
 	}
 
 	@Override
 	public void release(int permits) {
-		// TODO Auto-generated method stub
+		_collectObs.traceCodeEnter(TraceLevel.HIGH, cb -> {
+			cb.appendContent("thread ");
+			cb.appendContent(ThreadMethods.identifyCurrentThread());
+			cb.addNamedValue(CodeValueMethods.capture("permits", permits));
+			cb.addNamedValue(CodeValueMethods.capture("s_permits", super.availablePermits()));
+		});
 		super.release(permits);
 	}
 
