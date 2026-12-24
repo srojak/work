@@ -20,6 +20,7 @@ import java.lang.invoke.CallSite;
 import java.lang.invoke.LambdaConversionException;
 import java.lang.invoke.LambdaMetafactory;
 import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandleInfo;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
@@ -83,7 +84,7 @@ public class LambdaBuilder
 			MethodHandle handle = _lookup.unreflect(method);
 			result.setResult(handle);
 		} catch (IllegalAccessException exc) {
-			_collectObs.recordThrowable(ObsLevel.ERROR, ACTIVITY_GET_HANDLE, exc, false);
+			_collectObs.recordThrowable(ObsLevel.ERROR, ACTIVITY_GET_HANDLE, exc);
 			result.caughtThrowable(exc);
 		}
 		return result;
@@ -98,7 +99,7 @@ public class LambdaBuilder
 			MethodHandle handle = _lookup.findStatic(classOwner, strMethodName, typeMethod);
 			result.setResult(handle);
 		} catch (NoSuchMethodException | IllegalAccessException exc) {
-			_collectObs.recordThrowable(ObsLevel.ERROR, ACTIVITY_BUILD_LAMBDA, exc, false);
+			_collectObs.recordThrowable(ObsLevel.ERROR, ACTIVITY_BUILD_LAMBDA, exc);
 			result.caughtThrowable(exc);
 		}
 		return result;
@@ -113,7 +114,7 @@ public class LambdaBuilder
 			MethodHandle handle = _lookup.findVirtual(classOwner, strMethodName, typeMethod);
 			result.setResult(handle);
 		} catch (NoSuchMethodException | IllegalAccessException exc) {
-			_collectObs.recordThrowable(ObsLevel.ERROR, ACTIVITY_BUILD_LAMBDA, exc, false);
+			_collectObs.recordThrowable(ObsLevel.ERROR, ACTIVITY_BUILD_LAMBDA, exc);
 			result.caughtThrowable(exc);
 		}
 		return result;	
@@ -138,13 +139,14 @@ public class LambdaBuilder
 			throw new IllegalArgumentException(classLambda.getSimpleName() + " is not a functional interface");
 		}
 		XResultCarrierOf<T> result = new XResultCarrierOf<T>(ACTIVITY_BUILD_LAMBDA);
+		MethodHandleInfo infoMethod = _lookup.revealDirect(hMethod);
 		MethodType typeIntf = MethodType.methodType(methodIntf.getReturnType(), methodIntf.getParameterTypes());
 		String strIntfMethodName = methodIntf.getName();
-		_collectObs.observe(ObsLevel.DEBUG, cb -> {
-			cb.appendValue("meta.", CodeValueMethods.capture("classLambda", classLambda.getSimpleName()));
-			cb.appendValue("meta.", CodeValueMethods.capture("methodName", strIntfMethodName));
-			cb.appendValue("meta.", CodeValueMethods.capture("typeIntf", typeIntf));
-			cb.appendValue("meta.", CodeValueMethods.capture("typeImpl", typeImpl));
+		_collectObs.observeWithValues(ObsLevel.DEBUG, cb -> {
+			cb.addNamedValue(CodeValueMethods.capture("classLambda", classLambda.getSimpleName()));
+			cb.addNamedValue(CodeValueMethods.capture("hMethod.name", infoMethod.getName()));
+			cb.addNamedValue(CodeValueMethods.capture("typeIntf", typeIntf));
+			cb.addNamedValue(CodeValueMethods.capture("typeImpl", typeImpl));
 		});
 		
 		CallSite site = null;
@@ -162,8 +164,8 @@ public class LambdaBuilder
 		}
 		
 		MethodType typeSite = site.type();
-		_collectObs.observe(ObsLevel.DEBUG, cb -> {
-			cb.appendValue("site.", CodeValueMethods.capture("mtype", typeSite));
+		_collectObs.observeWithValues(ObsLevel.DEBUG, cb -> {
+			cb.addNamedValue(CodeValueMethods.capture("site.mtype", typeSite));
 		});
 		
 		try {
@@ -189,6 +191,7 @@ public class LambdaBuilder
 		XResultCarrierOf<T> result = new XResultCarrierOf<T>(ACTIVITY_BUILD_LAMBDA);
 		MethodType typeIntf = MethodType.methodType(methodIntf.getReturnType(), methodIntf.getParameterTypes());
 		String strIntfMethodName = methodIntf.getName();
+		MethodHandleInfo infoMethod = _lookup.revealDirect(hMethod);
 		
 		CallSite site = null;
 		try {
@@ -205,8 +208,9 @@ public class LambdaBuilder
 		}
 		
 		MethodType typeSite = site.type();
-		_collectObs.observe(ObsLevel.DEBUG, cb -> {
-			cb.appendValue("site.", CodeValueMethods.capture("mtype", typeSite));
+		_collectObs.observeWithValues(ObsLevel.DEBUG, cb -> {
+			cb.addNamedValue(CodeValueMethods.capture("site.mtype", typeSite));
+			cb.addNamedValue(CodeValueMethods.capture("method.name", infoMethod.getName()));
 		});
 		
 		MethodHandle hClosure = site.getTarget();		
@@ -230,6 +234,7 @@ public class LambdaBuilder
 			throw new IllegalArgumentException(classLambda.getSimpleName() + " is not a functional interface");
 		}
 		XResultCarrierOf<T> result = new XResultCarrierOf<T>(ACTIVITY_BUILD_LAMBDA);
+		MethodHandleInfo infoMethod = _lookup.revealDirect(hMethod);
 		MethodType typeIntf = MethodType.methodType(methodIntf.getReturnType(), methodIntf.getParameterTypes());
 		String strIntfMethodName = methodIntf.getName();
 		
@@ -248,8 +253,9 @@ public class LambdaBuilder
 		}
 		
 		MethodType typeSite = site.type();
-		_collectObs.observe(ObsLevel.DEBUG, cb -> {
-			cb.appendValue("site.", CodeValueMethods.capture("mtype", typeSite));
+		_collectObs.observeWithValues(ObsLevel.DEBUG, cb -> {
+			cb.addNamedValue(CodeValueMethods.capture("site.mtype", typeSite));
+			cb.addNamedValue(CodeValueMethods.capture("method.name", infoMethod.getName()));
 		});
 		
 		try {
