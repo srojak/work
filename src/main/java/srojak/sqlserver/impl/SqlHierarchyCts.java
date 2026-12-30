@@ -14,24 +14,25 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.sqlserver.data;
+package srojak.sqlserver.impl;
 
 import srojak.numerics.nullable.AbstractNullableCts;
+import srojak.sqlserver.data.SqlHierarchy;
 
 /**
  * @author Stephen
  *
  */
-public final class SqlGeographyCts 
+public final class SqlHierarchyCts 
 		extends AbstractNullableCts {
 
-	public SqlGeographyCts() {
-		super(SqlGeography.class);
+	public SqlHierarchyCts() {
+		super(SqlHierarchy.class);
 	}
 
 	@Override
 	public Class<?> valueClass() {
-		return com.microsoft.sqlserver.jdbc.Geography.class;
+		return byte[].class;
 	}
 
 	@Override
@@ -41,7 +42,7 @@ public final class SqlGeographyCts
 
 	@Override
 	public boolean isComparable() {
-		return false;
+		return true;
 	}
 
 	@Override
@@ -56,7 +57,7 @@ public final class SqlGeographyCts
 
 	@Override
 	public String getNonNullDefaultText() {
-		return "POINT(3 40 5 6)";
+		return "'/1/'";
 	}
 
 }

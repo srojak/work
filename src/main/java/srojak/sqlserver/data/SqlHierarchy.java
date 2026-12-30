@@ -28,7 +28,7 @@ import srojak.numerics.nullable.NullableGenericComparator;
 public interface SqlHierarchy
 		extends NullableComparable<SqlHierarchy> {
 
-	byte[] value();
+	String value();
 	
 	default Comparator<SqlHierarchy> getComparator() {
 		return new NullableGenericComparator<SqlHierarchy>();

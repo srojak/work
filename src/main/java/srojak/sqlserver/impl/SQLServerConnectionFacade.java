@@ -24,6 +24,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Objects;
 
+import srojak.core.observe.SourceLocation;
 import srojak.mantle.OptionalName;
 import srojak.sql.DatabaseAction;
 import srojak.sql.DatabaseTransaction;
@@ -68,7 +69,7 @@ public class SQLServerConnectionFacade
 	public long getSessionID() throws SQLException {
 		if (_idSession < 0L) {
 			try (Statement stmt = _connectBase.createStatement()) {
-				SQLLogger.logSQL(DatabaseAction.QUERY, STR_SELECT_SPID);
+				SQLLogger.logSQL(SourceLocation.here(), DatabaseAction.QUERY, STR_SELECT_SPID);
 				ResultSet rset = stmt.executeQuery(STR_SELECT_SPID);
 				rset.next();
 				_idSession = rset.getLong(1);
@@ -89,7 +90,7 @@ public class SQLServerConnectionFacade
 			throw new IllegalArgumentException("strIdentifier is blank");
 		}
 		
-		SQLLogger.logSQL(DatabaseAction.CONTROL, STR_SET_CONTEXT_INFO);
+		SQLLogger.logSQL(SourceLocation.here(), DatabaseAction.CONTROL, STR_SET_CONTEXT_INFO);
 		try (PreparedStatement pstmt = _connectBase.prepareStatement(STR_SET_CONTEXT_INFO)) {
 			byte[] bytes = strIdentifier.getBytes(StandardCharsets.UTF_16LE);
 			pstmt.setBytes(1, bytes);

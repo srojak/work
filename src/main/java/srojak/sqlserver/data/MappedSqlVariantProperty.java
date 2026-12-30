@@ -23,7 +23,6 @@ import java.sql.SQLException;
 import srojak.core.logic.FlagsIntTest;
 import srojak.numerics.NullableValue;
 import srojak.sql.ValueBindingException;
-import srojak.sql.elements.FullyQualifiedColumnName;
 import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
 import srojak.sql.mapobj.properties.AbstractMappedObjectDataSourceProperty;

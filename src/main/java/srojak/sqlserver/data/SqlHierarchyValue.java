@@ -19,7 +19,6 @@ package srojak.sqlserver.data;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Arrays;
-import java.util.HexFormat;
 import java.util.Objects;
 
 import srojak.core.excepts.IncommensurableValuesException;
@@ -29,6 +28,8 @@ import srojak.numerics.OrderedComparison;
 import srojak.numerics.nullable.AbstractNullableComparableValue;
 import srojak.numerics.nullable.NullableBoolean;
 import srojak.numerics.nullable.NullablePropertyClassCts;
+import srojak.sqlserver.impl.HierarchyEncoderDecoder;
+import srojak.sqlserver.impl.SqlHierarchyCts;
 
 /**
  * @author Stephen
@@ -37,12 +38,12 @@ import srojak.numerics.nullable.NullablePropertyClassCts;
 public final class SqlHierarchyValue 
 		extends AbstractNullableComparableValue 
 		implements SqlHierarchy {
-	private final byte[] _value;
+	private final String _value;
 	
 	private static final NullablePropertyClassCts N_HIERARCHY
 		= new SqlHierarchyCts();
 	
-	SqlHierarchyValue(byte[] value) {
+	SqlHierarchyValue(String value) {
 		super(false);
 		Objects.requireNonNull(value, "value");
 		_value = value;
@@ -50,7 +51,7 @@ public final class SqlHierarchyValue
 
 	public SqlHierarchyValue() {
 		super(true);
-		_value = new byte[0];
+		_value = "";
 	}
 
 	@Override
@@ -64,7 +65,7 @@ public final class SqlHierarchyValue
 	 * @throws NullValueException if the object is {@code null}.
 	 */
 	@Override
-	public byte[] value() {
+	public String value() {
 		if (_isNull) {
 			throw new NullValueException("value is null");
 		}
@@ -78,7 +79,7 @@ public final class SqlHierarchyValue
 		if (_isNull || other.isNull()) {
 			return NullableBoolean.fromNull();
 		} else {
-			boolean bCompar = comparison.evaluate(Arrays.compare(_value, other.value()));
+			boolean bCompar = comparison.evaluate(_value.compareTo(other.value()));
 			return NullableBoolean.from(bCompar);
 		}
 	}
@@ -100,7 +101,7 @@ public final class SqlHierarchyValue
 		if (_isNull || o.isNull()) {
 			throw new NullValueException("at least one operand in comparison is null");
 		} else {
-			return Arrays.compare(_value, o.value());
+			return _value.compareTo(o.value());
 		}
 	}
 
@@ -123,7 +124,7 @@ public final class SqlHierarchyValue
 	@Override
 	protected int compareToNonNull(NullableComparableValue other) {
 		if (other instanceof SqlHierarchy other2) {
-			return Arrays.compare(_value, other2.value());
+			return _value.compareTo(other2.value());
 		} else {
 			throw new IncommensurableValuesException(getClass(), other.getClass(), "objects cannot be compared");
 		}
@@ -136,7 +137,7 @@ public final class SqlHierarchyValue
 	 */
 	@Override
 	public int hashCode() {
-		return Arrays.hashCode(_value);
+		return _value.hashCode();
 	}
 
 	/**
@@ -172,8 +173,7 @@ public final class SqlHierarchyValue
 		if (_isNull) {
 			return STR_NULL;
 		} else {
-			String fmt = HexFormat.ofDelimiter(":").formatHex(_value);
-			return fmt;
+			return _value;
 		}
 	}
 	
@@ -184,7 +184,8 @@ public final class SqlHierarchyValue
 		if (rset.wasNull()) {
 			return new SqlHierarchyValue();			
 		} else {
-			return new SqlHierarchyValue(value);
+			String strValue = HierarchyEncoderDecoder.toPathString(value);
+			return new SqlHierarchyValue(strValue);
 		}
 	}
 	
@@ -196,7 +197,8 @@ public final class SqlHierarchyValue
 		if (rset.wasNull()) {
 			return new SqlHierarchyValue();			
 		} else {
-			return new SqlHierarchyValue(value);
+			String strValue = HierarchyEncoderDecoder.toPathString(value);
+			return new SqlHierarchyValue(strValue);
 		}
 	}
 }

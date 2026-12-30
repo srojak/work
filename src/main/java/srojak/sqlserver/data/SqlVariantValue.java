@@ -24,6 +24,7 @@ import srojak.core.excepts.NullValueException;
 import srojak.numerics.nullable.NullObject;
 import srojak.numerics.nullable.NullablePropertyClassCts;
 import srojak.numerics.nullable.NullableValueBase;
+import srojak.sqlserver.impl.SqlVariantCts;
 
 /**
  * @author Stephen

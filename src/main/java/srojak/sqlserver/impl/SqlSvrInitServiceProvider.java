@@ -26,9 +26,19 @@ import srojak.core.excepts.InitializationCheckedException;
 import srojak.core.keys.InterfaceKey;
 import srojak.core.modules.AbstractModuleInitServiceProvider;
 import srojak.core.modules.ModuleName;
+import srojak.numerics.nullable.NullableDateTime;
+import srojak.numerics.nullable.NullableDateTimeOffset;
+import srojak.numerics.nullable.NullableDecimal;
+import srojak.numerics.nullable.NullableUUID;
 import srojak.sql.SQLCommon;
 import srojak.sql.connect.ConnectionSource;
+import srojak.sql.elements.SQLDataType;
+import srojak.sql.elements.SQLDataTypeDefn;
+import srojak.sql.elements.SQLDataTypeTable;
 import srojak.sqlserver.collate.CollationNameStore;
+import srojak.sqlserver.data.SqlGeography;
+import srojak.sqlserver.data.SqlGeometry;
+import srojak.sqlserver.data.SqlVariant;
 
 /**
  * @author Stephen
@@ -55,6 +65,8 @@ public class SqlSvrInitServiceProvider
 		InterfaceKey keyConnect = new InterfaceKey(ISQLServerConnection.class);
 		ConnectionSource.registerImplementation(keyConnect, 
 				c -> new SQLServerConnectionFacade(c));
+		
+		loadDataTypes();
 	}
 
 	private Set<String> createReservedWordSet() {
@@ -81,5 +93,27 @@ public class SqlSvrInitServiceProvider
 			"TRY_CONVERT", "TSEQUAL", "UNPIVOT", "UPDATETEXT", "USE", "WAITFOR", "WHILE", "WITHIN GROUP", "WRITETEXT"));	
 		
 		return setWords;
+	}
+	
+	private void loadDataTypes() {
+		SQLDataType[] vendorDataTypes = {
+				new SQLDataTypeDefn(microsoft.sql.Types.DATETIMEOFFSET, "DATETIMEOFFSET", 
+						NullableDateTimeOffset.class),
+				new SQLDataTypeDefn(microsoft.sql.Types.STRUCTURED, "STRUCTURED", null),
+				new SQLDataTypeDefn(microsoft.sql.Types.DATETIME, "DATETIME", 			NullableDateTime.class),
+				new SQLDataTypeDefn(microsoft.sql.Types.SMALLDATETIME, "SMALLDATETIME", NullableDateTime.class),
+				new SQLDataTypeDefn(microsoft.sql.Types.MONEY, "MONEY", 				NullableDecimal.class),
+				new SQLDataTypeDefn(microsoft.sql.Types.SMALLMONEY, "SMALLMONEY", 		NullableDecimal.class),
+				new SQLDataTypeDefn(microsoft.sql.Types.GUID, "GUID", 					NullableUUID.class),
+				new SQLDataTypeDefn(microsoft.sql.Types.SQL_VARIANT, "SQL_VARIANT", 	SqlVariant.class),
+				new SQLDataTypeDefn(microsoft.sql.Types.GEOMETRY, "GEOMETRY", 			SqlGeometry.class),
+				new SQLDataTypeDefn(microsoft.sql.Types.GEOGRAPHY, "GEOGRAPHY", 		SqlGeography.class),
+				new SQLDataTypeDefn(microsoft.sql.Types.VECTOR, "VECTOR", null),
+				new SQLDataTypeDefn(microsoft.sql.Types.JSON, "JSON", null)
+		};
+		
+		for (SQLDataType dt : vendorDataTypes) {
+			SQLDataTypeTable.define(dt);
+		}
 	}
 }

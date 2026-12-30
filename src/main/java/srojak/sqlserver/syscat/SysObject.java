@@ -22,13 +22,14 @@ import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.MappedObjectTyped;
 import srojak.sql.mapobj.ObjectMapping;
 import srojak.sql.mapobj.annots.SingleTableSource;
+import srojak.sql.mapobj.annots.SourceWhere;
 
 /**
  * @author Stephen
  *
  */
-@SingleTableSource(name = "objects", schema = "sys",
-					restriction = "NOT type IN ( 'S' )")
+@SingleTableSource(name = "objects", schema = "sys")
+@SourceWhere("NOT type IN ( 'S' )")
 public class SysObject 
 		extends SysObjectCommon
 		implements MappedObjectTyped<SysObject> {

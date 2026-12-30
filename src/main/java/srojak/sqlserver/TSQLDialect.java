@@ -14,49 +14,29 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.sqlserver.data;
+package srojak.sqlserver;
 
-import srojak.numerics.nullable.AbstractNullableCts;
+import srojak.sql.query.AbstractSQLDialect92Based;
+import srojak.sql.query.SQLDialect;
 
 /**
- * @author Stephen
+ * @author Stephen Rojak
  *
  */
-public final class SqlHierarchyCts 
-		extends AbstractNullableCts {
+public class TSQLDialect
+		extends AbstractSQLDialect92Based 
+		implements SQLDialect {
 
-	public SqlHierarchyCts() {
-		super(SqlHierarchy.class);
+	/**
+	 * 
+	 */
+	public TSQLDialect() {
+		super();
 	}
 
 	@Override
-	public Class<?> valueClass() {
-		return byte[].class;
-	}
-
-	@Override
-	public boolean isNullable() {
+	public boolean supportsCTEs() {
 		return true;
-	}
-
-	@Override
-	public boolean isComparable() {
-		return true;
-	}
-
-	@Override
-	public boolean canStoreInRDB() {
-		return true;
-	}
-
-	@Override
-	public boolean containsPrimitiveValue() {
-		return false;
-	}
-
-	@Override
-	public String getNonNullDefaultText() {
-		return "'/1/'";
 	}
 
 }
