@@ -21,6 +21,8 @@ import srojak.collate.CollationWithAttribs;
 /**
  * @author Stephen
  *
+ * Modules that provide this service can implement {@code CollationLongName} names
+ *  and relate them to collations with a strength-of-fit measure.
  */
 public interface CollationLongNameLookupService {
 

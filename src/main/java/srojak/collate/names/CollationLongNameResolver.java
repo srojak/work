@@ -30,6 +30,8 @@ import srojak.core.tools.ServiceLoaderMethods;
 /**
  * @author Stephen
  *
+ * Finds collations for long names.
+ * Uses the {@code CollationLongNameLookupService}.
  */
 public class CollationLongNameResolver {
 	private final List<CollationLongNameLookupService> _listServices;
