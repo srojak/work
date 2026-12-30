@@ -124,7 +124,7 @@ public final class NullableDateValue
 
 	@Override
 	public boolean isEqualTo(LocalDate dtValue) {
-		Objects.requireNonNull(dtValue, "zdtValue");
+		Objects.requireNonNull(dtValue, "dtValue");
 		if (_isNull) {
 			return false;
 		} else {
@@ -135,7 +135,7 @@ public final class NullableDateValue
 	@Override
 	public NullableBoolean compareTo(OrderedComparison comparison, LocalDate dtValue) {
 		Objects.requireNonNull(comparison, "comparison");
-		Objects.requireNonNull(dtValue, "zdtValue");
+		Objects.requireNonNull(dtValue, "dtValue");
 		if (_isNull) {
 			return new NullableBooleanValue();
 		} else {

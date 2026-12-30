@@ -62,6 +62,8 @@ public sealed interface NullableDuration
 	
 	NullableLong toChronoUnit(ChronoUnit unit);
 	
+	NullableDuration truncatedTo(TemporalUnit unit);
+	
 	NullableDuration plus(Duration dur);
 	
 	NullableDuration plus(NullableDuration operand);

@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Objects;
 
 import srojak.core.excepts.IncommensurableValuesException;
+import srojak.core.excepts.NullValueException;
 import srojak.numerics.NullableComparableValue;
 import srojak.numerics.OrderedComparison;
 import srojak.numerics.nullable.chrstcs.NullableCts;
@@ -94,50 +95,72 @@ public final class NullableDurationValue
 
 	@Override
 	public int compareTo(NullableDuration o) {
-		// TODO Auto-generated method stub
-		return 0;
+		Objects.requireNonNull(o, "o");
+		if (_isNull || o.isNull()) {
+			throw new NullValueException("at least one operand in comparison is null");
+		} else {
+			return _value.compareTo(o.value());
+		}
 	}
 
 	@Override
 	public Duration value() {
-		// TODO Auto-generated method stub
-		return null;
+		if (_isNull) {
+			throw new NullValueException("value is null");
+		}
+		return _value;
 	}
 
 	@Override
 	public List<TemporalUnit> getUnits() {
-		// TODO Auto-generated method stub
-		return null;
+		if (_isNull) {
+			return List.of();
+		}
+		return _value.getUnits();
 	}
 
 	@Override
 	public boolean isNegative() {
-		// TODO Auto-generated method stub
-		return false;
+		return !_isNull && _value.isNegative();
 	}
 
 	@Override
 	public boolean isZero() {
-		// TODO Auto-generated method stub
-		return false;
+		return !_isNull && _value.isZero();
 	}
 
 	@Override
 	public boolean isEqualTo(Duration dur) {
-		// TODO Auto-generated method stub
-		return false;
+		Objects.requireNonNull(dur, "dur");
+		if (_isNull) {
+			return false;
+		} else {
+			return _value.equals(dur);
+		}
 	}
 
 	@Override
 	public NullableBoolean compareTo(OrderedComparison comparison, Duration dur) {
-		// TODO Auto-generated method stub
-		return null;
+		Objects.requireNonNull(comparison, "comparison");
+		Objects.requireNonNull(dur, "dur");
+		if (_isNull) {
+			return new NullableBooleanValue();
+		} else {
+			boolean bCompar = comparison.evaluate(_value.compareTo(dur));
+			return new NullableBooleanValue(bCompar);
+		}
 	}
 
 	@Override
 	public NullableBoolean compareTo(OrderedComparison comparison, NullableDuration other) {
-		// TODO Auto-generated method stub
-		return null;
+		Objects.requireNonNull(comparison, "comparison");
+		Objects.requireNonNull(other, "other");
+		if (_isNull || other.isNull()) {
+			return new NullableBooleanValue();
+		} else {
+			boolean bCompar = comparison.evaluate(_value.compareTo(other.value()));
+			return new NullableBooleanValue(bCompar);
+		}
 	}
 
 	@Override
@@ -187,69 +210,121 @@ public final class NullableDurationValue
 	}
 
 	@Override
+	public NullableDuration truncatedTo(TemporalUnit unit) {
+		Objects.requireNonNull(unit, "unit");
+		if (_isNull) {
+			return new NullableDurationValue();
+		} else {
+			return new NullableDurationValue(_value.truncatedTo(unit));
+		}
+	}
+
+	@Override
 	public NullableDuration plus(Duration dur) {
-		// TODO Auto-generated method stub
-		return null;
+		Objects.requireNonNull(dur, "dur");
+		if (_isNull) {
+			return new NullableDurationValue();
+		} else {
+			return new NullableDurationValue(_value.plus(dur));
+		}
 	}
 
 	@Override
 	public NullableDuration plus(NullableDuration operand) {
-		// TODO Auto-generated method stub
-		return null;
+		Objects.requireNonNull(operand, "operand");
+		if (_isNull || operand.isNull()) {
+			return new NullableDurationValue();
+		} else {
+			return new NullableDurationValue(_value.plus(operand.value()));
+		}
 	}
 
 	@Override
 	public NullableDuration plus(long lnAmount, TemporalUnit unit) {
-		// TODO Auto-generated method stub
-		return null;
+		Objects.requireNonNull(unit, "unit");
+		if (_isNull) {
+			return new NullableDurationValue();
+		} else {
+			return new NullableDurationValue(_value.plus(lnAmount, unit));
+		}
 	}
 
 	@Override
 	public NullableDuration minus(Duration dur) {
-		// TODO Auto-generated method stub
-		return null;
+		Objects.requireNonNull(dur, "dur");
+		if (_isNull) {
+			return new NullableDurationValue();
+		} else {
+			return new NullableDurationValue(_value.minus(dur));
+		}
 	}
 
 	@Override
 	public NullableDuration minus(NullableDuration operand) {
-		// TODO Auto-generated method stub
-		return null;
+		Objects.requireNonNull(operand, "operand");
+		if (_isNull || operand.isNull()) {
+			return new NullableDurationValue();
+		} else {
+			return new NullableDurationValue(_value.minus(operand.value()));
+		}
 	}
 
 	@Override
 	public NullableDuration minus(long lnAmount, TemporalUnit unit) {
-		// TODO Auto-generated method stub
-		return null;
+		Objects.requireNonNull(unit, "unit");
+		if (_isNull) {
+			return new NullableDurationValue();
+		} else {
+			return new NullableDurationValue(_value.minus(lnAmount, unit));
+		}
 	}
 
 	@Override
 	public NullableDuration subtractFrom(Duration dur) {
-		// TODO Auto-generated method stub
-		return null;
+		Objects.requireNonNull(dur, "dur");
+		if (_isNull) {
+			return new NullableDurationValue();
+		} else {
+			return new NullableDurationValue(dur.minus(_value));
+		}
 	}
 
 	@Override
 	public NullableDuration multipledBy(NullableLong operand) {
-		// TODO Auto-generated method stub
-		return null;
+		Objects.requireNonNull(operand, "operand");
+		if (_isNull || operand.isNull()) {
+			return new NullableDurationValue();
+		} else {
+			return new NullableDurationValue(_value.multipliedBy(operand.value()));
+		}
 	}
 
 	@Override
 	public NullableDuration dividedBy(NullableLong operand) {
-		// TODO Auto-generated method stub
-		return null;
+		Objects.requireNonNull(operand, "operand");
+		if (_isNull || operand.isNull()) {
+			return new NullableDurationValue();
+		} else {
+			return new NullableDurationValue(_value.dividedBy(operand.value()));
+		}
 	}
 
 	@Override
 	public NullableDuration abs() {
-		// TODO Auto-generated method stub
-		return null;
+		if (_isNull) {
+			return new NullableDurationValue();
+		} else {
+			return new NullableDurationValue(_value.abs());
+		}
 	}
 
 	@Override
 	public NullableDuration negate() {
-		// TODO Auto-generated method stub
-		return null;
+		if (_isNull) {
+			return new NullableDurationValue();
+		} else {
+			return new NullableDurationValue(_value.negated());
+		}
 	}
 
 }
