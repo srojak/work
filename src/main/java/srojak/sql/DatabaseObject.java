@@ -16,6 +16,11 @@
  */
 package srojak.sql;
 
+import srojak.sql.names.DatabaseObjectSimpleName;
+import srojak.sql.names.DatabaseSchemaObjectName;
+import srojak.sql.names.SQLNamePart;
+import srojak.sql.names.SchemaObjectName;
+
 /**
  * @author Stephen
  *
@@ -23,4 +28,18 @@ package srojak.sql;
 public interface DatabaseObject {
 
 	String fullName();
+	
+	static DatabaseObject of(String strObject) {
+		return new DatabaseObjectSimpleName(SQLNamePart.interpret(strObject));
+	}
+	
+	static DatabaseObject of(String strSchema, String strObject) {
+		return new SchemaObjectName(SQLNamePart.interpret(strSchema), 
+				SQLNamePart.interpret(strObject));
+	}
+	
+	static DatabaseObject of(String strDatabase, String strSchema, String strObject) {
+		return new DatabaseSchemaObjectName(SQLNamePart.interpret(strDatabase), 
+				SQLNamePart.interpret(strSchema), SQLNamePart.interpret(strObject));
+	}
 }

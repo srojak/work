@@ -56,7 +56,7 @@ class TransactionData {
 	}
 	
 	static void recordThrowable(ObservedActivity activity, Throwable exc) {
-		_swDebugClass.recordThrowable(ObsLevel.ERROR, activity, exc, true);
+		_swDebugClass.recordThrowable(ObsLevel.ERROR, activity, exc);
 	}
 	
 	public TransactionData() {

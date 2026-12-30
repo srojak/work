@@ -35,6 +35,7 @@ module srojak.sql {
 	exports srojak.sql.meta;
 	exports srojak.sql.names;
 	exports srojak.sql.pstmt;
+	exports srojak.sql.query;
 	exports srojak.sql.transact;
 	exports srojak.sql.valbind;
 	provides srojak.core.modules.ModuleInitService

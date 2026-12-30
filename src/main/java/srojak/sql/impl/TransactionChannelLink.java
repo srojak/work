@@ -23,6 +23,7 @@ import java.util.Objects;
 
 import srojak.core.logic.FlagsShort;
 import srojak.core.logic.FlagsShortTest;
+import srojak.core.observe.SourceLocation;
 import srojak.mantle.OptionalName;
 import srojak.sql.DatabaseAction;
 import srojak.sql.SQLLogger;
@@ -112,7 +113,7 @@ public class TransactionChannelLink
 			throw new IllegalStateException("transaction is not valid");
 		}
 		try (Statement stmt = _connectBase.createStatement()) {
-			SQLLogger.logSQL(DatabaseAction.CONTROL, strStatement);
+			SQLLogger.logSQL(SourceLocation.caller(), DatabaseAction.CONTROL, strStatement);
 			stmt.execute(strStatement);
 		}
 	}

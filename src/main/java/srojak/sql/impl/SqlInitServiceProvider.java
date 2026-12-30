@@ -24,7 +24,24 @@ import srojak.core.excepts.InitializationCheckedException;
 import srojak.core.faults.ExceptionFormatter;
 import srojak.core.faults.FaultMethods;
 import srojak.core.modules.AbstractModuleInitServiceProvider;
+import srojak.numerics.nullable.NullableBoolean;
+import srojak.numerics.nullable.NullableDate;
+import srojak.numerics.nullable.NullableDateTime;
+import srojak.numerics.nullable.NullableDecimal;
+import srojak.numerics.nullable.NullableDouble;
+import srojak.numerics.nullable.NullableDuration;
+import srojak.numerics.nullable.NullableFloat;
+import srojak.numerics.nullable.NullableInt;
+import srojak.numerics.nullable.NullableLong;
+import srojak.numerics.nullable.NullableSmallint;
+import srojak.numerics.nullable.NullableTinyint;
+import srojak.numerics.nullable.NullableUUID;
+import srojak.sql.NullableCollatedString;
+import srojak.sql.NullableXML;
 import srojak.sql.SQLCommon;
+import srojak.sql.elements.SQLDataType;
+import srojak.sql.elements.SQLDataTypeDefn;
+import srojak.sql.elements.SQLDataTypeTable;
 
 /**
  * @author Stephen
@@ -47,6 +64,8 @@ public class SqlInitServiceProvider
 		
 		// load the SQL-92 reserved words
 		SQLCommon.importReservedWordSet(createReservedWordSet());
+		
+		loadDataTypes();
 	}
 
 	private Set<String> createReservedWordSet() {
@@ -107,5 +126,55 @@ public class SqlInitServiceProvider
           , "WHEN", "WHENEVER", "WHERE", "WITH", "WORK", "WRITE", "YEAR", "ZONE" ));
 		
 		return setWords;
+	}
+	
+	private void loadDataTypes() {
+		SQLDataType[] commonDataTypes = {
+			new SQLDataTypeDefn(java.sql.Types.BIT, "BIT",				NullableBoolean.class),
+			new SQLDataTypeDefn(java.sql.Types.TINYINT, "TINYINT",		NullableTinyint.class),
+			new SQLDataTypeDefn(java.sql.Types.SMALLINT, "SMALLINT",	NullableSmallint.class),
+			new SQLDataTypeDefn(java.sql.Types.INTEGER, "INTEGER",		NullableInt.class),
+			new SQLDataTypeDefn(java.sql.Types.BIGINT, "BIGINT",		NullableLong.class),
+			new SQLDataTypeDefn(java.sql.Types.FLOAT, "FLOAT",			NullableDouble.class),
+			new SQLDataTypeDefn(java.sql.Types.REAL, "REAL",			NullableFloat.class),
+			new SQLDataTypeDefn(java.sql.Types.DOUBLE, "DOUBLE",		NullableDouble.class),
+			new SQLDataTypeDefn(java.sql.Types.NUMERIC, "NUMERIC",		NullableDecimal.class),
+			new SQLDataTypeDefn(java.sql.Types.DECIMAL, "DECIMAL",		NullableDecimal.class),
+			new SQLDataTypeDefn(java.sql.Types.CHAR, "CHAR",			NullableCollatedString.class),
+			new SQLDataTypeDefn(java.sql.Types.VARCHAR, "VARCHAR",		NullableCollatedString.class),
+			new SQLDataTypeDefn(java.sql.Types.LONGVARCHAR, "LONGVARCHAR", 
+					NullableCollatedString.class),
+			new SQLDataTypeDefn(java.sql.Types.DATE, "DATE", 			NullableDate.class),
+			new SQLDataTypeDefn(java.sql.Types.TIME, "TIME", 			NullableDuration.class),
+			new SQLDataTypeDefn(java.sql.Types.TIMESTAMP, "TIMESTAMP", 	NullableDateTime.class),
+			new SQLDataTypeDefn(java.sql.Types.BINARY, "BINARY", null),
+			new SQLDataTypeDefn(java.sql.Types.VARBINARY, "VARBINARY", null),
+			new SQLDataTypeDefn(java.sql.Types.LONGVARBINARY, "LONGVARBINARY", null),
+			new SQLDataTypeDefn(java.sql.Types.NULL, "null", null),
+			new SQLDataTypeDefn(java.sql.Types.OTHER, "OTHER", null),
+			new SQLDataTypeDefn(java.sql.Types.JAVA_OBJECT, "JAVA_OBJECT", null),
+			new SQLDataTypeDefn(java.sql.Types.DISTINCT, "DISTINCT", null),
+			new SQLDataTypeDefn(java.sql.Types.STRUCT, "STRUCT", null),
+			new SQLDataTypeDefn(java.sql.Types.ARRAY, "ARRAY", null),
+			new SQLDataTypeDefn(java.sql.Types.BLOB, "BLOB", null),
+			new SQLDataTypeDefn(java.sql.Types.CLOB, "CLOB", null),
+			new SQLDataTypeDefn(java.sql.Types.REF, "REF", null),
+			new SQLDataTypeDefn(java.sql.Types.DATALINK, "DATALINK", null),
+			new SQLDataTypeDefn(java.sql.Types.BOOLEAN, "BOOLEAN", null),
+			new SQLDataTypeDefn(java.sql.Types.ROWID, "ROWID", 			NullableUUID.class),
+			new SQLDataTypeDefn(java.sql.Types.NCHAR, "NCHAR", 			NullableCollatedString.class),
+			new SQLDataTypeDefn(java.sql.Types.NVARCHAR, "NVARCHAR", 	NullableCollatedString.class),
+			new SQLDataTypeDefn(java.sql.Types.LONGNVARCHAR, "LONGNVARCHAR", 
+					NullableCollatedString.class),
+			new SQLDataTypeDefn(java.sql.Types.NCLOB, "NCLOB", null),
+			new SQLDataTypeDefn(java.sql.Types.SQLXML, "SQLXML", 		NullableXML.class),
+			new SQLDataTypeDefn(java.sql.Types.REF_CURSOR, "REF_CURSOR", null),
+			new SQLDataTypeDefn(java.sql.Types.TIME_WITH_TIMEZONE, "TIME_WITH_TIMEZONE", null),
+			new SQLDataTypeDefn(java.sql.Types.TIMESTAMP_WITH_TIMEZONE, "TIMESTAMP_WITH_TIMEZONE", null),
+		};
+		
+		for (SQLDataType dt : commonDataTypes) {
+			SQLDataTypeTable.define(dt);
+		}
 	}
 }

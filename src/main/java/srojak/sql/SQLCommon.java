@@ -24,6 +24,9 @@ import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import srojak.sql.query.SQLDialect;
+import srojak.sql.query.SQLDialectS92;
+
 /**
  * @author Stephen
  *
@@ -37,6 +40,7 @@ public class SQLCommon {
 	private static Set<String> _setReservedWords
 			= new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
 	private static int[] _concurrencyValues;
+	private static SQLDialect _dialect = new SQLDialectS92();
 	
 	static {
 		_concurrencyValues = new int[] {
@@ -118,5 +122,14 @@ public class SQLCommon {
 	public static void setServerZone(ZoneId idZone) {
 		Objects.requireNonNull(idZone);
 		_zoneServer = idZone;
+	}
+	
+	public static SQLDialect getPreferredDialect() {
+		return _dialect;
+	}
+	
+	public static void setPreferredDialect(SQLDialect dialect) {
+		Objects.requireNonNull(dialect);
+		_dialect = dialect;
 	}
 }

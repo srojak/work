@@ -14,27 +14,19 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.sql.pstmt;
+package srojak.sql.query;
 
 import java.util.Objects;
 
 import srojak.core.collections.OrderedLinkedList;
 import srojak.core.excepts.TextLineParseException;
-import srojak.mantle.text.CommentRemover;
+import srojak.mantle.text.StringWalk;
 
 /**
  * @author Stephen Rojak
  *
  */
-public class QueryStatementFactory {
-	
-	private static final CharSequence _seqLineComment = "--";
-	private static final CommentRemover _removerCmts
-		= new CommentRemover(_seqLineComment);
-	
-	public QueryStatementFactory() {
-		
-	}
+public class QueryProcessingMethods {
 	
 	private static boolean isIdentifierFirstCharacter(char c) {
 		return c == '_' || Character.isLetter(c);
@@ -43,50 +35,47 @@ public class QueryStatementFactory {
 	private static boolean isIdentifierCharacter(char c) {
 		return c == '_' || Character.isLetterOrDigit(c);
 	}
-	
-	public QueryStatementAndNamedParameters parseParameterizedQuery(String strInput) {
+
+	public static String extractParameterNames(String strInput, OrderedLinkedList<String> listNames) {
 		Objects.requireNonNull(strInput, "strInput");
-		if (strInput.isBlank()) {
-			throw new IllegalArgumentException("strInput is blank");
-		}
-		String strPreproc = _removerCmts.removeCommentsFrom(strInput);
-		OrderedLinkedList<String> listNames = new OrderedLinkedList<String>();
+		Objects.requireNonNull(listNames, "listNames");
 		StringBuilder sbQuery = new StringBuilder();
 		StringBuilder sbName = null;
-		int nLine = 1;
-		for (int idx = 0; idx < strPreproc.length(); idx++) {
-			char c = strPreproc.charAt(idx);
-			if (c == '\n') {
-				sbQuery.append(c);
-				nLine++;
-			} else if (c == '?') {
-				sbQuery.append(c);
-				char ci = strPreproc.charAt(++idx);
-				if (isIdentifierFirstCharacter(ci)) {
+		StringWalk sw = new StringWalk(strInput);
+		boolean bExpectIdentifier = false;
+		while (sw.more()) {
+			char c = sw.next();
+			if (bExpectIdentifier) {
+				if (isIdentifierFirstCharacter(c)) {
 					sbName = new StringBuilder();
-					do {
-						sbName.append(ci);
-						ci = strPreproc.charAt(++idx);
-						if (!isIdentifierCharacter(ci)) {
+					sbName.append(c);
+					while (sw.more()) {
+						c = sw.next();
+						if (!isIdentifierCharacter(c)) {
 							// put it back, conceptually
-							idx--;
+							sw.back();
 							break;
 						}
-					} while (idx < strPreproc.length());
+						sbName.append(c);
+					}
 					String strName = sbName.toString();
 					if (strName.equals("_")) {
 						// I'm doing you a favor by excluding this
-						throw new TextLineParseException(nLine, "_ is not an allowable name");
+						throw new TextLineParseException(sw.lineNumber(), "_ is not an allowable name");
 					}
 					listNames.add(sbName.toString());
 					sbName = null;
+					bExpectIdentifier = false;
 				} else {
-					throw new TextLineParseException(nLine, "parameter has no name");
+					throw new TextLineParseException(sw.lineNumber(), "parameter has no name");
 				}
+			} else if (c == '?') {
+				sbQuery.append(c);
+				bExpectIdentifier = true;
 			} else {
 				sbQuery.append(c);
 			}
 		}
-		return new QueryStatementAndNamedParameters(sbQuery.toString(), listNames);
+		return sbQuery.toString();
 	}
 }

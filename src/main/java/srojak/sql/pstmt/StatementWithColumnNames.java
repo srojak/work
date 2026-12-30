@@ -16,14 +16,10 @@
  */
 package srojak.sql.pstmt;
 
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
 import java.util.stream.Stream;
 
 import srojak.sql.DatabaseAction;
 import srojak.sql.DatabaseObject;
-import srojak.sql.ValueBindingException;
-import srojak.sql.collections.JdbcValueBindingList;
 import srojak.sql.names.SQLNamePart;
 
 /**

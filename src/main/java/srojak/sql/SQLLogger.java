@@ -19,6 +19,7 @@ package srojak.sql;
 import java.util.Objects;
 
 import srojak.core.observe.ObsLevel;
+import srojak.core.observe.SourceLocation;
 import srojak.debug.DebugAccessConsFlags;
 import srojak.debug.DebugNexus;
 import srojak.debug.DebugSwitch;
@@ -46,32 +47,33 @@ public class SQLLogger {
 		_swDebugExec = debug.getSwitch(DebugSwitchTool.makeClassSubjectKey(classThis, "Exec"));
 	}
 	
-	public static void logSQL(DatabaseAction action, String strStatement) {
+	public static void logSQL(SourceLocation locOrigin, DatabaseAction action, String strStatement) {
+		Objects.requireNonNull(locOrigin, "locOrigin");
 		Objects.requireNonNull(action, "action");
 		Objects.requireNonNull(strStatement, "strStatement");
 		switch (action) {
 		case QUERY:
-			_swDebugClass.record(ObsLevel.DEBUG, () -> action.name() + ": " + strStatement);
+			_swDebugClass.recordAt(ObsLevel.DEBUG, locOrigin, () -> action.name() + ": " + strStatement);
 			break;
 			
 		case INSERT:
 		case UPDATE:
 		case DELETE:
-			_swDebugDataModify.record(ObsLevel.DEBUG, () -> action.name() + ": " + strStatement);
+			_swDebugDataModify.recordAt(ObsLevel.DEBUG, locOrigin, () -> action.name() + ": " + strStatement);
 			break;
 			
 		case EXECUTE:
-			_swDebugExec.record(ObsLevel.DEBUG, () -> action.name() + ": " + strStatement);
+			_swDebugExec.recordAt(ObsLevel.DEBUG, locOrigin, () -> action.name() + ": " + strStatement);
 			break;
 			
 		case CREATE:
 		case ALTER:
 		case DROP:
-			_swDebugDataDefine.record(ObsLevel.DEBUG, () -> action.name() + ": " + strStatement);
+			_swDebugDataDefine.recordAt(ObsLevel.DEBUG, locOrigin, () -> action.name() + ": " + strStatement);
 			break;
 			
 		default:
-			_swDebugControl.record(ObsLevel.DEBUG, () -> action.name() + ": " + strStatement);
+			_swDebugControl.recordAt(ObsLevel.DEBUG, locOrigin, () -> action.name() + ": " + strStatement);
 			break;
 		}
 	}
