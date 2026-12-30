@@ -80,12 +80,12 @@ public class ReflectTool {
 				try {
 					objField = fx.get(objOwner);
 				} catch (IllegalArgumentException exc) {
-					_swDebug.recordException(ObsLevel.ERROR, activity, exc, true);
+					_swDebug.recordException(ObsLevel.ERROR, activity, exc);
 					return false;
 				} catch (IllegalAccessException exc) {
 					_swDebug.record(ObsLevel.ALERT, () -> "illegal access to "
 						+ f.getName() + " in class " + classOwner.getName());
-					_swDebug.recordException(ObsLevel.ERROR, activity, exc, false);
+					_swDebug.recordException(ObsLevel.ERROR, activity, exc);
 					return false;
 				}
 				@SuppressWarnings("unchecked")

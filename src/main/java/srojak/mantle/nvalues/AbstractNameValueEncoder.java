@@ -70,7 +70,7 @@ public abstract class AbstractNameValueEncoder {
 			try {
 				objValue = field.get(null);
 			} catch (IllegalArgumentException | IllegalAccessException exc) {
-				CoreObservers.OBS_LOG.recordThrowable(ObsLevel.ERROR, ObservedActivity.INIT, exc, false);
+				CoreObservers.OBS_LOG.recordThrowable(ObsLevel.ERROR, ObservedActivity.INIT, exc);
 				continue;
 			}
 			consumer.accept(strName, objValue);
