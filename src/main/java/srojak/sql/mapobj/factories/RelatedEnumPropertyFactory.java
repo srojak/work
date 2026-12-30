@@ -16,6 +16,7 @@
  */
 package srojak.sql.mapobj.factories;
 
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.factories.EnumFactory;
 import srojak.core.keys.ClassKey;
 import srojak.sql.mapobj.MappedObjectException;
@@ -36,19 +37,22 @@ public class RelatedEnumPropertyFactory
 		super();
 	}
 	
-	private <E extends Enum<E>> MappedRelatedEnumProperty<E> createProperty(Class<?> classGeneric) {
+	private <E extends Enum<E>> MappedRelatedEnumProperty<E> 
+			createProperty(Class<?> classGeneric, DiagnosticBehavior diag) {
 		@SuppressWarnings("unchecked")
 		Class<E> classEnum = (Class<E>) classGeneric;
 		EnumFactory<E> factoryEnum = new EnumFactory<E>(classEnum);
 		MappedRelatedEnumProperty<E> property
 			= new MappedRelatedEnumProperty<>(_field, _nameSymbolic, _flags, _keyDataClass, factoryEnum);
+		observeCreatedProperty(diag, property);
 		return property;
 	}
 
 	@Override
-	public MappedObjectRelatedProperty create(ClassKey keyForObject) throws MappedObjectException {
+	public MappedObjectRelatedProperty create(ClassKey keyForObject, DiagnosticBehavior diag)
+				throws MappedObjectException {
 		Class<? extends Enum<?>> classExt = (Class<? extends Enum<?>>) _classEnum;
-		return createProperty(classExt);
+		return createProperty(classExt, diag);
 	}
 
 }

@@ -32,5 +32,4 @@ public @interface SingleTableSource {
 	
 	String name();
 	String schema() default "dbo";
-	String restriction() default "";
 }

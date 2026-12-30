@@ -32,6 +32,7 @@ import java.util.stream.Stream;
 import srojak.change.ObjectPropertyValue;
 import srojak.core.collections.OrderedList;
 import srojak.core.data.DataErrorSeverity;
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.excepts.KeyNotFoundException;
 import srojak.core.keys.ClassKey;
 import srojak.core.logic.FlagsInt;
@@ -83,6 +84,7 @@ public class ObjectMappingCarrier
 	private final FlagsInt _flags;
 	private final List<ObjectMappingIssue> _listIssues;
 	private final MappedObjectPropertyStore _properties;
+	private final DiagnosticBehavior _bhvDiag;
 	private AbstractMappedObjectDataSource _objSource;
 	private Constructor<?> _constr;
 	
@@ -94,12 +96,14 @@ public class ObjectMappingCarrier
 		_swDebugClass = debug.getSwitch(DebugSwitchTool.makeClassKey(classThis));
 	}
 	
-	public ObjectMappingCarrier(Class<?> classMappedObject) {
+	public ObjectMappingCarrier(Class<?> classMappedObject, DiagnosticBehavior diag) {
 		Objects.requireNonNull(classMappedObject, "classMappedObject");
+		Objects.requireNonNull(diag, "diag");
 		_classMapped = new ClassKey(classMappedObject);
 		_flags = new FlagsInt();
 		_listIssues = new LinkedList<ObjectMappingIssue>();
 		_properties = new MappedObjectPropertyStore();
+		_bhvDiag = diag;
 	}
 
 	@Override
@@ -215,19 +219,19 @@ public class ObjectMappingCarrier
 		try {
 			return constructor.newInstance(this);
 		} catch (InstantiationException exc) {
-			_swDebugClass.recordThrowable(ObsLevel.ERROR, getProcessActivity(), exc, false);
+			_swDebugClass.recordThrowable(ObsLevel.ERROR, getProcessActivity(), exc);
 			throw new InvalidMappedObjectException(_classMapped.getReferencedClass(), 
 					"constructor instantiation", exc);
 		} catch (IllegalAccessException exc) {
-			_swDebugClass.recordThrowable(ObsLevel.ERROR, getProcessActivity(), exc, false);
+			_swDebugClass.recordThrowable(ObsLevel.ERROR, getProcessActivity(), exc);
 			throw new InvalidMappedObjectException(_classMapped.getReferencedClass(), 
 					"constructor access", exc);
 		} catch (IllegalArgumentException exc) {
-			_swDebugClass.recordThrowable(ObsLevel.ERROR, getProcessActivity(), exc, false);
+			_swDebugClass.recordThrowable(ObsLevel.ERROR, getProcessActivity(), exc);
 			throw new InvalidMappedObjectException(_classMapped.getReferencedClass(), 
 					"constructor argument", exc);
 		} catch (InvocationTargetException exc) {
-			_swDebugClass.recordThrowable(ObsLevel.ERROR, getProcessActivity(), exc, false);
+			_swDebugClass.recordThrowable(ObsLevel.ERROR, getProcessActivity(), exc);
 			throw new InvalidMappedObjectException(_classMapped.getReferencedClass(), 
 					"constructor invocation", exc);
 		}
@@ -242,7 +246,7 @@ public class ObjectMappingCarrier
 		
 		processor.findFields();
 		
-		processor.evaluateFields();
+		processor.evaluateFields(_bhvDiag);
 		
 		processor.applyProperties(_properties);
 		
@@ -342,7 +346,7 @@ public class ObjectMappingCarrier
 
 	@Override
 	public <M extends MappedObject> void replacePropertyValuesFrom(M instance, 
-			List<ObjectPropertyValue> listValues) {
+			List<ObjectPropertyValue> listValues, boolean bRaisePropertyChange) {
 		Objects.requireNonNull(instance, "instance");
 		Objects.requireNonNull(listValues, "listValues");
 		checkValidity();
@@ -350,7 +354,8 @@ public class ObjectMappingCarrier
 			Optional<MappedObjectProperty> optProperty
 				= _properties.getPropertyWhere(p -> p.fieldNameEquals(opv.getName()));
 			if (optProperty.isPresent()) {
-				optProperty.get().setFieldValue(instance, opv.value());
+				optProperty.get().setFieldValue(instance, opv.value(), 
+						bRaisePropertyChange);
 			}
 		}
 	}
@@ -381,7 +386,7 @@ public class ObjectMappingCarrier
 			MappedObjectDataSourceProperty property = opt.get();
 			String strToken = listTokens.get(idx);
 			try {
-				property.setFieldValue(instance, nnp.read(strToken));
+				property.setFieldValue(instance, nnp.read(strToken), false);
 			} catch (Exception exc) {
 				throw new PropertyTokenParseException(property.fieldName(), 
 						strToken, "caught exception during parse", exc);
@@ -404,7 +409,7 @@ public class ObjectMappingCarrier
 			MappedObjectDataSourceProperty property = opt.get();
 			String strToken = mapTokens.get(nnp.getName());
 			try {
-				property.setFieldValue(instance, nnp.read(strToken));
+				property.setFieldValue(instance, nnp.read(strToken), false);
 			} catch (Exception exc) {
 				throw new PropertyTokenParseException(property.fieldName(), 
 						strToken, "caught exception during parse", exc);

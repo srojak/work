@@ -16,6 +16,7 @@
  */
 package srojak.sql.mapobj.propext;
 
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.keys.ClassKey;
 import srojak.core.logic.FlagsIntTest;
 import srojak.core.logic.FlagsShortTest;
@@ -51,6 +52,6 @@ public interface MappedObjectDataSourcePropertyFactory
 			throws MappedObjectException;
 	void apply(ClassKey keyForObject, ParseFormat annotFormat)
 			throws MappedObjectException;
-	MappedObjectDataSourceProperty create(ClassKey keyForObject) 
+	MappedObjectDataSourceProperty create(ClassKey keyForObject, DiagnosticBehavior diag) 
 			throws MappedObjectException;
 }

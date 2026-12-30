@@ -16,6 +16,7 @@
  */
 package srojak.sql.mapobj.factories;
 
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.keys.ClassKey;
 import srojak.numerics.nullable.NullableFloat;
 import srojak.sql.elements.SelectColumn;
@@ -35,10 +36,12 @@ public class NullableFloatPropertyFactory
 	}
 
 	@Override
-	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
+	public MappedObjectDataSourceProperty create(ClassKey keyForObject, DiagnosticBehavior diag) 
+			throws MappedObjectException {
 		SelectColumn columnSelect = formSelectColumn();
 		MappedFloatProperty property = new MappedFloatProperty(_field, _nameColumn, columnSelect, _flags);
 		applyCommonDataSource(property);
+		observeCreatedProperty(diag, property);
 		return property;
 	}
 

@@ -37,6 +37,7 @@ import srojak.collate.CollationDefinition;
 import srojak.collate.CollationWithAttribs;
 import srojak.collate.names.CollationLongName;
 import srojak.collate.names.CollationLongNameResolver;
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.keys.ClassKey;
 import srojak.core.observe.ObsLevel;
 import srojak.core.observe.ObservedActivity;
@@ -58,11 +59,13 @@ import srojak.sql.mapobj.annots.KeyColumn;
 import srojak.sql.mapobj.annots.MappedObjectBase;
 import srojak.sql.mapobj.annots.NonQuerySource;
 import srojak.sql.mapobj.annots.ParseFormat;
+import srojak.sql.mapobj.annots.PrimaryTableSource;
 import srojak.sql.mapobj.annots.QuerySourceClass;
 import srojak.sql.mapobj.annots.RelatedEnum;
 import srojak.sql.mapobj.annots.RelatedMappedObject;
 import srojak.sql.mapobj.annots.SingleTableSource;
 import srojak.sql.mapobj.annots.SourceDataModification;
+import srojak.sql.mapobj.annots.SourceWhere;
 import srojak.sql.mapobj.annots.TextColumnSource;
 import srojak.sql.mapobj.annots.UseCollation;
 import srojak.sql.mapobj.annots.UseNamedCollation;
@@ -77,7 +80,8 @@ import srojak.sql.mapobj.sources.AbstractMappedObjectDataSource;
 import srojak.sql.mapobj.sources.MappedObjectNonQuerySource;
 import srojak.sql.mapobj.sources.MappedObjectQuerySource;
 import srojak.sql.mapobj.sources.MappedObjectQuerySourceEnvelope;
-import srojak.sql.mapobj.sources.MappedObjectSingleTableSource;
+import srojak.sql.mapobj.sources.SourceAnnotationInterpreter;
+import srojak.sql.query.QueryPartsProvider;
 
 /**
  * @author Stephen
@@ -114,14 +118,14 @@ public class ObjectMappingProcessor {
 		_resolverCollations = new CollationLongNameResolver();
 	}
 	
-	private Object createInstanceOf(Class<?> classObject) {
-		Constructor<?> constr;
+	private <T> T createInstanceOf(Class<T> classObject) {
+		Constructor<T> constr;
 		try {
 			constr = classObject.getDeclaredConstructor();
 			return constr.newInstance();
 		} catch (InstantiationException | IllegalAccessException | IllegalArgumentException
 				| InvocationTargetException | NoSuchMethodException | SecurityException exc) {
-			_swDebugClass.recordThrowable(ObsLevel.ERROR, ObservedActivity.INIT, exc, false);
+			_swDebugClass.recordThrowable(ObsLevel.ERROR, ObservedActivity.INIT, exc);
 		}
 		return null;
 	}
@@ -131,13 +135,33 @@ public class ObjectMappingProcessor {
 		IntegerCounter errors = new IntegerCounter();
 		AbstractMappedObjectDataSource sourceMapped = null;
 		SourceDataModification annotModif = null;
+		SourceAnnotationInterpreter interpreter = new SourceAnnotationInterpreter();
 		Annotation[] annots = _classMapped.getAnnotations();
+		SourceWhere[] annotsWhere = _classMapped.getAnnotationsByType(SourceWhere.class);
 		for (Annotation annot : annots) {
 			if (annot instanceof SingleTableSource a) {
 				if (sourceMapped != null) {
 					_mapping.recordError(errors, "multiple definining annotations");
 				} else {
-					sourceMapped = new MappedObjectSingleTableSource(a);
+					sourceMapped = interpreter.interpret(a, annotsWhere);
+				}
+			} else if (annot instanceof PrimaryTableSource a) {
+				if (sourceMapped != null) {
+					_mapping.recordError(errors, "multiple definining annotations");
+				} else {
+					Class<?> classQueryForm = a.queryProviderClass();
+					if (!QueryPartsProvider.class.isAssignableFrom(classQueryForm)) {
+						_mapping.recordError(errors, classQueryForm.getName() 
+								+ "does not implment the QueryPartsProvider interface");
+					} else {
+						QueryPartsProvider provider = (QueryPartsProvider) createInstanceOf(classQueryForm);
+						if (provider == null) {
+							_mapping.recordError(errors, "could not create an instance of " 
+									+ classQueryForm.getName());
+						} else {
+							sourceMapped = interpreter.interpret(a, annotsWhere, provider);
+						}
+					}
 				}
 			} else if (annot instanceof QuerySourceClass a) {
 				if (sourceMapped != null) {
@@ -145,7 +169,8 @@ public class ObjectMappingProcessor {
 				} else {
 					Class<?> classQuery = a.value();
 					if (!MappedObjectQuerySource.class.isAssignableFrom(classQuery)) {
-						_mapping.recordError(errors, classQuery.getName() + "does not implment the MappedObjectQuerySource interface");
+						_mapping.recordError(errors, classQuery.getName() 
+								+ "does not implment the MappedObjectQuerySource interface");
 					} else {
 						MappedObjectQuerySource sourceQuery = (MappedObjectQuerySource) createInstanceOf(classQuery);
 						if (sourceQuery == null) {
@@ -210,11 +235,12 @@ public class ObjectMappingProcessor {
 		}
 	}
 	
-	public void evaluateFields()  
+	public void evaluateFields(DiagnosticBehavior diag)  
 			throws MappedObjectException {
 		IntegerCounter errors = new IntegerCounter();
 		Set<String> setColumns = new HashSet<String>();
 		Set<String> setSymbols = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+		diag.record(() -> "processing fields for " + _classMapped.getSimpleName());
 		loopFields:
 		for (Field field : _mapFields.values()) {
 			KeyColumn kc = field.getAnnotation(KeyColumn.class);
@@ -251,7 +277,7 @@ public class ObjectMappingProcessor {
 						factory.apply(_classMapped, tzc);
 					}
 				}
-				MappedObjectDataSourceProperty property = factory.create(_classMapped);
+				MappedObjectDataSourceProperty property = factory.create(_classMapped, diag);
 				_listColumns.add(property);
 				setColumns.add(property.columnName());
 				continue loopFields;
@@ -311,7 +337,7 @@ public class ObjectMappingProcessor {
 						collation = cwa.collation();
 					}
 					factoryText.setCollation(collation);
-					MappedObjectDataSourceProperty property = factoryText.create(_classMapped);
+					MappedObjectDataSourceProperty property = factoryText.create(_classMapped, diag);
 					_listColumns.add(property);
 					setColumns.add(property.columnName());
 				} else {
@@ -343,7 +369,7 @@ public class ObjectMappingProcessor {
 					if (ccalc != null) {
 						factoryDec.apply(_classMapped, ccalc);
 					}
-					MappedObjectDataSourceProperty property = factoryDec.create(_classMapped);
+					MappedObjectDataSourceProperty property = factoryDec.create(_classMapped, diag);
 					_listColumns.add(property);
 					setColumns.add(property.columnName());
 				} else {
@@ -367,7 +393,7 @@ public class ObjectMappingProcessor {
 				factory.setField(field);
 				field.setAccessible(true);
 				factory.apply(_classMapped, annotRelated);
-				MappedObjectRelatedProperty property = factory.create(_classMapped);
+				MappedObjectRelatedProperty property = factory.create(_classMapped, diag);
 				_listRelated.add(property);
 				setSymbols.add(property.symbolicName());
 				continue loopFields;
@@ -388,7 +414,7 @@ public class ObjectMappingProcessor {
 				factory.setField(field);
 				field.setAccessible(true);
 				factory.apply(_classMapped, annotRelEnum);
-				MappedObjectRelatedProperty property = factory.create(_classMapped);
+				MappedObjectRelatedProperty property = factory.create(_classMapped, diag);
 				_listRelated.add(property);
 				setSymbols.add(property.symbolicName());
 				continue loopFields;
@@ -418,10 +444,10 @@ public class ObjectMappingProcessor {
 		try {
 			constructor = _classMapped.getReferencedClass().getDeclaredConstructor(ObjectMapping.class);
 		} catch (NoSuchMethodException exc) {
-			_swDebugClass.recordThrowable(ObsLevel.ERROR, _mapping.getProcessActivity(), exc, false);
+			_swDebugClass.recordThrowable(ObsLevel.ERROR, _mapping.getProcessActivity(), exc);
 			throw new MappedObjectException(_classMapped, "no mapping constructor", exc);
 		} catch (SecurityException exc) {
-			_swDebugClass.recordThrowable(ObsLevel.ERROR,  _mapping.getProcessActivity(), exc, false);
+			_swDebugClass.recordThrowable(ObsLevel.ERROR,  _mapping.getProcessActivity(), exc);
 			throw new MappedObjectException(_classMapped, "mapping constructor is inaccessible", exc);
 		}
 		return constructor;

@@ -16,6 +16,7 @@
  */
 package srojak.sql.mapobj.factories;
 
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.keys.ClassKey;
 import srojak.numerics.nullable.NullableUUID;
 import srojak.sql.elements.SelectColumn;
@@ -35,10 +36,12 @@ public final class NullableUUIDPropertyFactory
 	}
 
 	@Override
-	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
+	public MappedObjectDataSourceProperty create(ClassKey keyForObject, DiagnosticBehavior diag) 
+			throws MappedObjectException {
 		SelectColumn columnSelect = formSelectColumn();
 		MappedUUIDProperty property = new MappedUUIDProperty(_field, _nameColumn, columnSelect, _flags);
 		applyCommonDataSource(property);
+		observeCreatedProperty(diag, property);
 		return property;
 	}
 

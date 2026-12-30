@@ -30,7 +30,7 @@ import srojak.numerics.nullable.text.NullableTextReaderCommon;
 import srojak.sql.ValueBindingException;
 import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
-import srojak.sql.mapobj.properties.AbstractMappedComparableProperty;
+import srojak.sql.mapobj.properties.AbstractMappedNumericProperty;
 import srojak.sql.mapobj.properties.PropertyReceivesIdentityValue;
 import srojak.sql.valbind.JdbcValueBinding;
 import srojak.sql.valbind.NullableIntValueBinding;
@@ -40,7 +40,7 @@ import srojak.sql.valbind.NullableIntValueBinding;
  *
  */
 public final class MappedIntProperty 
-		extends AbstractMappedComparableProperty
+		extends AbstractMappedNumericProperty
 		implements PropertyReceivesIdentityValue {
 
 	public MappedIntProperty(Field field, String strColumnRefName,
@@ -76,7 +76,7 @@ public final class MappedIntProperty
 	public void setIdentityValueFrom(MappedObject instance, ResultSet rset) 
 			throws SQLException {
 		NullableInt nble = NullableInt.from(rset.getInt(1));
-		setFieldValue(instance, nble);
+		setFieldValue(instance, nble, true);
 	}
 
 	@Override

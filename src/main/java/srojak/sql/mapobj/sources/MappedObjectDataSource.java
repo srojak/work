@@ -17,7 +17,6 @@
 package srojak.sql.mapobj.sources;
 
 import srojak.core.logic.FlagsIntTest;
-import srojak.sql.mapobj.ObjectMapping;
 
 /**
  * @author Stephen Rojak
@@ -26,20 +25,17 @@ import srojak.sql.mapobj.ObjectMapping;
 public interface MappedObjectDataSource {
 
 	FlagsIntTest flags();
-	boolean isSingleTable();
 	boolean canInsert();
 	boolean canUpdate();
 	boolean canDelete();
-	boolean isValid(); 
+	boolean isValid();
 	void markValid();
+	boolean isQueryBuilding();
 	int countKeyColumns();
-	<S extends MappedObjectDataSource> S downcast(Class<S> classToReturn);
-	// This is also transitional
-	String queryColumns(ObjectMapping mapping);
+	<S extends MappedObjectDataSource> S downcastTo(Class<S> classToReturn);
 	
 	static final int FLAGS_VALID = 0x1;
 	static final int FLAGS_CAN_INSERT = 0x2;
 	static final int FLAGS_CAN_UPDATE = 0x4;
 	static final int FLAGS_CAN_DELETE = 0x8;
-	static final int FLAGS_SINGLE = 0x10;
 }

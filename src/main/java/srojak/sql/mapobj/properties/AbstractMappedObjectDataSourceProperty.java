@@ -82,6 +82,16 @@ public abstract class AbstractMappedObjectDataSourceProperty
 	}
 
 	@Override
+	public String publicName() {
+		return _refColumn;
+	}
+
+	@Override
+	public boolean publicNameEquals(String strName) {
+		return _refColumn.equalsIgnoreCase(strName);
+	}
+
+	@Override
 	public SelectColumn getSelectColumn() {
 		return _columnSelect;
 	}
@@ -136,7 +146,7 @@ public abstract class AbstractMappedObjectDataSourceProperty
 	@Override
 	public void setFieldToDefault(MappedObject instance) {
 		NullableValue nble = createTypedDefault();
-		setFieldValue(instance, nble);
+		setFieldValue(instance, nble, false);
 	}
 
 	@Override
@@ -153,7 +163,7 @@ public abstract class AbstractMappedObjectDataSourceProperty
 		Objects.requireNonNull(instance, "instance");
 		Objects.requireNonNull(rset, "rset");
 		NullableValue nble = readFrom(rset);
-		setFieldValue(instance, nble);
+		setFieldValue(instance, nble, false);
 	}
 	
 	protected <T extends NullableValue> T getFieldValueAs(MappedObject instance, Class<T> classData) {

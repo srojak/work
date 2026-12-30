@@ -16,7 +16,9 @@
  */
 package srojak.sql.mapobj.sources;
 
+import srojak.core.excepts.InvalidOperationException;
 import srojak.sql.mapobj.ObjectMapping;
+import srojak.sql.query.QueryBuildSession;
 
 /**
  * @author Stephen

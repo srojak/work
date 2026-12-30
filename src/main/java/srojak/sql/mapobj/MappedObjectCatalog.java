@@ -19,6 +19,7 @@ package srojak.sql.mapobj;
 import java.util.Objects;
 import java.util.Optional;
 
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.keys.ClassKey;
 import srojak.sql.mapobj.impl.MappedObjectStore;
 import srojak.sql.mapobj.impl.ObjectMappingCarrier;
@@ -41,14 +42,17 @@ public class MappedObjectCatalog {
 		return MappedObjectStore.getObjectMappingFor(key);
 	}
 	
-	public static ObjectMapping getOrCreateMappingFor(Class<?> classMapped) 
+	public static ObjectMapping getOrCreateMappingFor(Class<?> classMapped, DiagnosticBehavior diag) 
 			throws MappedObjectException {
 		Objects.requireNonNull(classMapped, "classMapped");
+		Objects.requireNonNull(diag, "diag");
 		ClassKey key = new ClassKey(classMapped);
 		Optional<ObjectMapping> optMapping = MappedObjectStore.getObjectMappingFor(key);
-		if (optMapping.isPresent())
+		if (optMapping.isPresent()) {
+			diag.record(() -> "mapping for " + classMapped.getSimpleName() + " found in catalog");
 			return optMapping.get();
-		ObjectMapping mapping = new ObjectMappingCarrier(key.getReferencedClass());
+		}
+		ObjectMapping mapping = new ObjectMappingCarrier(key.getReferencedClass(), diag);
 		mapping.process();
 		MappedObjectStore.register(key, mapping);
 		return mapping;

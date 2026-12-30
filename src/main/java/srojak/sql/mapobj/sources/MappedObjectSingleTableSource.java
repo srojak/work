@@ -16,94 +16,26 @@
  */
 package srojak.sql.mapobj.sources;
 
+import java.util.List;
 import java.util.Objects;
 
 import srojak.sql.DatabaseObject;
-import srojak.sql.SQLCommon;
-import srojak.sql.mapobj.annots.SingleTableSource;
-import srojak.sql.mapobj.annots.SourceDataModification;
-import srojak.sql.names.DatabaseObjectSimpleName;
-import srojak.sql.names.SQLNamePart;
-import srojak.sql.names.SchemaObjectName;
+import srojak.sql.query.QueryBuildSession;
 
 /**
  * @author Stephen
  *
  */
 public class MappedObjectSingleTableSource 
-		extends AbstractMappedObjectDataSource {
-	private final DatabaseObject _sourceObject;
-	private String _alias;
-	private final String _restrict;
-	private int _keyColumns;
-	
-	public MappedObjectSingleTableSource(SingleTableSource annotSource) {
-		super();
-		Objects.requireNonNull(annotSource, "annotSource");
-		SQLNamePart npName = SQLNamePart.interpret(annotSource.name());
-		if (annotSource.schema().isBlank()) {
-			_sourceObject = new DatabaseObjectSimpleName(npName);
-		} else {
-			SQLNamePart npSchema = SQLNamePart.interpret(annotSource.schema());
-			_sourceObject = new SchemaObjectName(npSchema, npName);
-		}
-		_alias = "";
-		_restrict = annotSource.restriction();
-		_keyColumns = 0;
-	}
+		extends AbstractMappedObjectPrimarySource {
 	
 	MappedObjectSingleTableSource(DatabaseObject dbobj, String strAlias,
-			String strRestriction, int nKeyColumns) {
-		super();
-		Objects.requireNonNull(dbobj, "dbobj");
-		Objects.requireNonNull(strAlias, "strAlias");
-		Objects.requireNonNull(strRestriction, "strRestriction");
-		_sourceObject = dbobj;
-		_alias = strAlias;
-		_restrict = strRestriction;
-		_keyColumns = nKeyColumns;
-	}
-	
-	public DatabaseObject sourceObject() {
-		return _sourceObject;
-	}
-	
-	public String sourceAlias() {
-		return _alias;
-	}
-	
-	public boolean hasRestriction() {
-		return !_restrict.isEmpty();
-	}
-	
-	public String restriction() {
-		return _restrict;
+			int nKeyColumns) {
+		super(dbobj, strAlias, nKeyColumns);
 	}
 
 	@Override
-	public int countKeyColumns() {
-		return _keyColumns;
-	}
-
-	@Override
-	public void applySourceModification(SourceDataModification annotModif) {
-		Objects.requireNonNull(annotModif, "annotModif");
-		super.applySourceModification(annotModif);
-		_alias = annotModif.sourceAlias();
-		if (!_alias.isBlank()) {
-			SQLCommon.validateIdentifier(_alias);
-		}
-		_keyColumns = annotModif.keyColumns();
-		if (annotModif.canInsert()) {
-			_flags.set(FLAGS_CAN_INSERT);
-		}
-		if (_keyColumns > 0) {
-			if (annotModif.canUpdate()) {
-				_flags.set(FLAGS_CAN_UPDATE);
-			}
-			if (annotModif.canDelete()) {
-				_flags.set(FLAGS_CAN_DELETE);
-			}
-		}
+	protected void prepare(QueryBuildSession session) {
+		// no further action required
 	}
 }

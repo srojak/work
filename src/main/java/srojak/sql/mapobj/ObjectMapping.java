@@ -66,7 +66,8 @@ public interface ObjectMapping {
 	ObjectDatabaseSource getDatabaseSourceUsing(MappedObjectDataSourceFactory factorySource);
 	<M extends MappedObject> M createInstance();
 	<M extends MappedObject> void populateDefaults(M instance);
-	<M extends MappedObject> void replacePropertyValuesFrom(M instance, List<ObjectPropertyValue> listValues);
+	<M extends MappedObject> void replacePropertyValuesFrom(M instance, 
+			List<ObjectPropertyValue> listValues, boolean bRaisePropertyChange);
 	<M extends MappedObject> void populateFrom(ResultSet rset, M instance) 
 			throws SQLException;
 	<M extends MappedObject> void populateFrom(MappedObjectParseDescriptor parsers, M instance,

@@ -28,6 +28,7 @@ import srojak.sql.DataObjectException;
 import srojak.sql.DatabaseAction;
 import srojak.sql.DatabaseTransaction;
 import srojak.sql.InvalidSQLOperationException;
+import srojak.sql.SQLCommon;
 import srojak.sql.ValueBindingException;
 import srojak.sql.collections.JdbcValueBindingList;
 import srojak.sql.mapobj.MappedObject;
@@ -38,6 +39,9 @@ import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.pstmt.DeleteStatementAndColumns;
 import srojak.sql.pstmt.InsertStatementAndColumns;
 import srojak.sql.pstmt.UpdateStatementAndColumns;
+import srojak.sql.query.QueryBuildSession;
+import srojak.sql.query.QueryProcessor;
+import srojak.sql.query.QueryProcessorStandard;
 
 /**
  * @author Stephen Rojak
@@ -98,21 +102,12 @@ public class ObjectDatabaseSourceSingleTable
 	}
 
 	@Override
-	protected String generateQueryStatement() {
-		StringBuilder sbStatement = new StringBuilder("SELECT ");
-		generateSelectColumns(sbStatement);
-		sbStatement.append("\n\tFROM ");
-		sbStatement.append(_srcDecl.sourceObject().fullName());
-		String strAlias = _srcDecl.sourceAlias();
-		if (!strAlias.isBlank()) {
-			sbStatement.append(' ');
-			sbStatement.append(strAlias);
-		}
-		if (_srcDecl.hasRestriction()) {
-			sbStatement.append("\n\tWHERE ");
-			sbStatement.append(_srcDecl.restriction());
-		}
-		return sbStatement.toString();
+	protected String generateQueryText(ObjectMapping mapping) {
+		QueryProcessor procQuery = new QueryProcessorStandard();
+		QueryBuildSession session = _srcDecl.createQuerySession(mapping);
+		session.assemble(SQLCommon.getPreferredDialect());
+		String strQuery = procQuery.getQueryText(session);
+		return strQuery;
 	}
 
 	@Override

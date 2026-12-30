@@ -30,7 +30,7 @@ import srojak.numerics.nullable.text.NullableTextReaderCommon;
 import srojak.sql.ValueBindingException;
 import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
-import srojak.sql.mapobj.properties.AbstractMappedComparableProperty;
+import srojak.sql.mapobj.properties.AbstractMappedNumericProperty;
 import srojak.sql.valbind.JdbcValueBinding;
 import srojak.sql.valbind.NullableDoubleValueBinding;
 
@@ -38,8 +38,8 @@ import srojak.sql.valbind.NullableDoubleValueBinding;
  * @author Stephen
  *
  */
-public class MappedDoubleProperty 
-		extends AbstractMappedComparableProperty {
+public final class MappedDoubleProperty 
+		extends AbstractMappedNumericProperty {
 
 	/**
 	 * @param field

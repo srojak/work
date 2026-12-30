@@ -19,6 +19,7 @@ package srojak.sql.mapobj.properties;
 import java.lang.reflect.Field;
 import java.util.Objects;
 
+import srojak.core.events.ObjectPropertyChangeEvent;
 import srojak.core.keys.InterfaceKey;
 import srojak.numerics.nullable.text.NamedNullableTextReader;
 import srojak.sql.mapobj.InvalidMappedObjectException;
@@ -91,10 +92,13 @@ public abstract class AbstractMappedObjectProperty
 	}
 
 	@Override
-	public void setFieldValue(MappedObject instance, Object objValue) {
+	public void setFieldValue(MappedObject instance, Object objValue, boolean bRaisePropertyChange) {
 		Objects.requireNonNull(instance, "instance");
 		try {
 			_field.set(instance, objValue);
+			if (bRaisePropertyChange) {
+				instance.raiseObjectPropertyChange(publicName(), objValue);
+			}
 		} catch (IllegalArgumentException e) {
 			throw new InvalidMappedObjectException(instance.getClass(), "illegal argument to " + _field.getName(), e);
 		} catch (IllegalAccessException e) {

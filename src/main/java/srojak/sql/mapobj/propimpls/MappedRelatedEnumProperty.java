@@ -58,7 +58,7 @@ public class MappedRelatedEnumProperty<E extends Enum<E>>
 	@Override
 	public void setFieldToDefault(MappedObject instance) {
 		NullableEnumNotEncd<E> nble = new NullableEnumNotEncdValue<E>(_factoryEnum.classOfEnum());
-		setFieldValue(instance, nble);
+		setFieldValue(instance, nble, false);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -68,11 +68,11 @@ public class MappedRelatedEnumProperty<E extends Enum<E>>
 		if (obj.isPresent()) {
 			nble = (NullableEnumNotEncd<E>) obj.get();
 		}
-		setFieldValue(instance, nble);
+		setFieldValue(instance, nble, true);
 	}
 
 	@Override
 	public <V> void assign(MappedObject instance, V obj) {
-		setFieldValue(instance, obj);
+		setFieldValue(instance, obj, true);
 	}
 }

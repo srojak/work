@@ -41,7 +41,7 @@ import srojak.sql.valbind.NullableDecimalValueBinding;
  * @author Stephen Rojak
  *
  */
-public class MappedDecimalProperty
+public final class MappedDecimalProperty
 		extends AbstractMappedComparableProperty {
 	private final MathContext _ctxMath;
 

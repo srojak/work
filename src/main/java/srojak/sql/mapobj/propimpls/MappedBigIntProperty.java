@@ -40,7 +40,7 @@ import srojak.sql.valbind.NullableBigIntValueBinding;
  * @author Stephen Rojak
  *
  */
-public class MappedBigIntProperty 
+public final class MappedBigIntProperty 
 		extends AbstractMappedComparableProperty {
 
 	/**

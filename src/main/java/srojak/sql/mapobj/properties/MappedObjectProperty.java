@@ -29,12 +29,14 @@ public interface MappedObjectProperty {
 	InterfaceKey fieldType();
 	String fieldName();
 	boolean fieldNameEquals(String strName);
+	String publicName();
+	boolean publicNameEquals(String strName);
 	boolean isDataSource();
 	boolean isKeyComponent();
 	boolean canCreateTextReader();
 	NamedNullableTextReader createNamedTextReader();
 	// these remap reflection exceptions to InvalidMappedObjectException
 	Object getFieldValue(MappedObject instance);
-	void setFieldValue(MappedObject instance, Object objValue);
+	void setFieldValue(MappedObject instance, Object objValue, boolean bRaisePropertyChange);
 	void setFieldToDefault(MappedObject instance);
 }

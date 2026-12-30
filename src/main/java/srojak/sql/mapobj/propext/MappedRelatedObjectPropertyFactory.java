@@ -16,6 +16,7 @@
  */
 package srojak.sql.mapobj.propext;
 
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.keys.ClassKey;
 import srojak.core.logic.FlagsShortTest;
 import srojak.sql.mapobj.MappedObjectException;
@@ -37,6 +38,6 @@ public interface MappedRelatedObjectPropertyFactory
 			throws MappedObjectException;
 	void apply(ClassKey keyForObject, RelatedEnum annotRelated)
 			throws MappedObjectException;
-	MappedObjectRelatedProperty create(ClassKey keyForObject) 
+	MappedObjectRelatedProperty create(ClassKey keyForObject, DiagnosticBehavior diag) 
 			throws MappedObjectException;
 }

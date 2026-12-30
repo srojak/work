@@ -24,6 +24,7 @@ import java.util.Optional;
 
 import srojak.collate.Collation;
 import srojak.core.collections.OrderedList;
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.keys.ClassKey;
 import srojak.core.observe.ObservedActivity;
 import srojak.mantle.collections.NamedTokenMap;
@@ -51,6 +52,9 @@ public interface MappedObjectFactory<M extends MappedObject> {
 	 * 
 	 */
 	void initialize() 
+			throws MappedObjectException;
+	
+	void initialize(DiagnosticBehavior diag)
 			throws MappedObjectException;
 	
 	boolean isReady();

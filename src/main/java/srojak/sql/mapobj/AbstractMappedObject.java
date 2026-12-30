@@ -261,7 +261,7 @@ public abstract class AbstractMappedObject
 	public void revertTo(ObjectSnapshot snapshot) {
 		Objects.requireNonNull(snapshot, "snapshot");
 		snapshot.rollbackBase();
-		_mapping.replacePropertyValuesFrom(this, snapshot.propertyValues());
+		_mapping.replacePropertyValuesFrom(this, snapshot.propertyValues(), false);
 	}
 
 	@Override

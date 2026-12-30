@@ -26,7 +26,7 @@ public class MappedObjectQuerySourceEnvelope
 		extends AbstractMappedObjectDataSource
 		implements MappedObjectQueryDataSource {
 	private final MappedObjectQuerySource _query;
-
+	
 	/**
 	 * 
 	 */

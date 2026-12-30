@@ -51,7 +51,7 @@ public class MappedRelatedSingletonProperty
 	@Override
 	public void setFieldToDefault(MappedObject instance) {
 		Object objValue = Single.empty();
-		setFieldValue(instance, objValue);
+		setFieldValue(instance, objValue, false);
 	}
 
 	@Override
@@ -62,13 +62,13 @@ public class MappedRelatedSingletonProperty
 	@Override
 	public <V> void assignOptional(MappedObject instance, Optional<V> obj) {
 		Object objValue = Single.from(obj);
-		setFieldValue(instance, objValue);
+		setFieldValue(instance, objValue, true);
 	}
 
 	@Override
 	public <V> void assign(MappedObject instance, V obj) {
 		Object objValue = Single.of(obj);
-		setFieldValue(instance, objValue);
+		setFieldValue(instance, objValue, true);
 	}
 
 }

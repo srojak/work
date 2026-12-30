@@ -28,7 +28,8 @@ import srojak.sql.elements.SelectColumn;
  *
  */
 public abstract class AbstractMappedTemporalProperty
-		extends AbstractMappedComparableProperty {
+		extends AbstractMappedComparableProperty
+		implements MappedTemporalProperty {
 	private DateTimeFormatter _fmtr;
 
 	/**
@@ -44,10 +45,11 @@ public abstract class AbstractMappedTemporalProperty
 		_fmtr = null;
 	}
 
-	protected DateTimeFormatter formatter() {
+	public DateTimeFormatter formatter() {
 		return _fmtr;
 	}
 	
+	@Override
 	public void setFormatter(DateTimeFormatter formatter) {
 		Objects.requireNonNull(formatter, "formatter");
 		_fmtr = formatter;

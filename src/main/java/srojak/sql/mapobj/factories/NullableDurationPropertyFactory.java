@@ -16,6 +16,7 @@
  */
 package srojak.sql.mapobj.factories;
 
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.keys.ClassKey;
 import srojak.numerics.nullable.NullableDuration;
 import srojak.sql.elements.SelectColumn;
@@ -35,9 +36,12 @@ public class NullableDurationPropertyFactory
 	}
 
 	@Override
-	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
+	public MappedObjectDataSourceProperty create(ClassKey keyForObject, DiagnosticBehavior diag)
+			throws MappedObjectException {
 		SelectColumn columnSelect = formSelectColumn();
 		MappedDurationProperty property = new MappedDurationProperty(_field, _nameColumn, columnSelect, _flags);
+		applyFormatter(property, diag);
+		observeCreatedProperty(diag, property);
 		return property;
 	}
 

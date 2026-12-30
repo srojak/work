@@ -16,6 +16,7 @@
  */
 package srojak.sql.mapobj.factories;
 
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.keys.ClassKey;
 import srojak.sql.NullableCollatedString;
 import srojak.sql.elements.SelectColumn;
@@ -37,7 +38,8 @@ public final class NullableCollatedStringPropertyFactory
 	}
 
 	@Override
-	public MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException {
+	public MappedObjectDataSourceProperty create(ClassKey keyForObject, DiagnosticBehavior diag) 
+			throws MappedObjectException {
 		SelectColumn columnSelect = formSelectColumn();
 		int sqlType = deriveSqlTypeFromFlags();
 		AbstractMappedTextProperty property = null;
@@ -50,6 +52,7 @@ public final class NullableCollatedStringPropertyFactory
 			property.setMaxLength(_maxLength);
 		}
 		applyCommonDataSource(property);
+		observeCreatedProperty(diag, property);
 		return property;
 	}
 

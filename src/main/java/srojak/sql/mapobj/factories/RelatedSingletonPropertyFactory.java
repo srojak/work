@@ -16,6 +16,7 @@
  */
 package srojak.sql.mapobj.factories;
 
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.keys.ClassKey;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.properties.MappedObjectRelatedProperty;
@@ -36,8 +37,10 @@ public class RelatedSingletonPropertyFactory
 	}
 
 	@Override
-	public MappedObjectRelatedProperty create(ClassKey keyForObject) throws MappedObjectException {
+	public MappedObjectRelatedProperty create(ClassKey keyForObject, DiagnosticBehavior diag)
+			throws MappedObjectException {
 		MappedRelatedSingletonProperty property = new MappedRelatedSingletonProperty(_field, _nameSymbolic, _flags, _keyDataClass);
+		observeCreatedProperty(diag, property);
 		return property;
 	}
 }

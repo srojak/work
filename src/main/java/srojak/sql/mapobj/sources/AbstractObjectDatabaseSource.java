@@ -27,19 +27,24 @@ import java.util.StringJoiner;
 import java.util.stream.Stream;
 
 import srojak.core.keys.ClassKey;
+import srojak.core.observe.SourceLocation;
 import srojak.sql.ConnectionFacade;
 import srojak.sql.DataObjectException;
 import srojak.sql.DatabaseAction;
 import srojak.sql.InvalidSQLOperationException;
+import srojak.sql.SQLCommon;
+import srojak.sql.SQLLogger;
 import srojak.sql.ValueBindingException;
 import srojak.sql.collections.JdbcValueBindingList;
 import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.InvalidMappedObjectException;
 import srojak.sql.mapobj.MappedObject;
-import srojak.sql.mapobj.MappedObjectProofing;
 import srojak.sql.mapobj.ObjectMapping;
 import srojak.sql.mapobj.properties.MappedObjectDataSourceProperty;
 import srojak.sql.pstmt.StatementWithColumnNames;
+import srojak.sql.query.QueryBuildSession;
+import srojak.sql.query.QueryProcessor;
+import srojak.sql.query.QueryProcessorStandard;
 
 /**
  * @author Stephen Rojak
@@ -84,14 +89,14 @@ public abstract class AbstractObjectDatabaseSource
 	public SelectColumn[] columnNames() {
 		return _listSourceProperties.stream().map(p -> p.getSelectColumn()).toArray(n -> new SelectColumn[n]);
 	}
-
-	protected abstract String generateQueryStatement();
+	
+	protected abstract String generateQueryText(ObjectMapping mapping);
 
 	@Override
 	public ResultSet executeQuery(Statement stmt) throws SQLException {
 		Objects.requireNonNull(stmt, "stmt");
-		String strQuery = generateQueryStatement();
-		MappedObjectProofing.recordGeneratedSQL(DatabaseAction.QUERY, strQuery);
+		String strQuery = generateQueryText(_mapping);
+		SQLLogger.logSQL(SourceLocation.here(), DatabaseAction.QUERY, strQuery);
 		return stmt.executeQuery(strQuery);
 	}
 
@@ -101,7 +106,7 @@ public abstract class AbstractObjectDatabaseSource
 		Objects.requireNonNull(connection, "connection");
 		Objects.requireNonNull(genStmt, "genStmt");
 		String strText = genStmt.text();
-		MappedObjectProofing.recordGeneratedSQL(genStmt.DBAction(), strText);
+		SQLLogger.logSQL(SourceLocation.caller(), genStmt.DBAction(), strText);
 		if (genStmt.DBAction() == DatabaseAction.INSERT) {
 			return connection.prepareStatement(strText, Statement.RETURN_GENERATED_KEYS);
 		} else {

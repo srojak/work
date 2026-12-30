@@ -16,6 +16,8 @@
  */
 package srojak.sql.mapobj.sources;
 
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Objects;
 
 import srojak.core.keys.ClassKey;
@@ -30,7 +32,7 @@ public class ObjectSingleTableSourcePublicFactory
 		implements MappedObjectDataSourceFactory {
 	private final DatabaseObject _sourceObject;
 	private final String _alias;
-	private String _restrict;
+	private final List<String> _listRestrict;
 	private int _keyColumns;
 
 	public ObjectSingleTableSourcePublicFactory(DatabaseObject dbobj, String strAlias) {
@@ -38,7 +40,7 @@ public class ObjectSingleTableSourcePublicFactory
 		SQLCommon.validateIdentifier(strAlias);
 		_sourceObject = dbobj;
 		_alias = strAlias;
-		_restrict = "";
+		_listRestrict = new LinkedList<String>();
 		_keyColumns = 0;		
 	}
 	
@@ -46,13 +48,13 @@ public class ObjectSingleTableSourcePublicFactory
 		Objects.requireNonNull(dbobj, "dbobj");
 		_sourceObject = dbobj;
 		_alias = "";
-		_restrict = "";
+		_listRestrict = new LinkedList<String>();
 		_keyColumns = 0;		
 	}
 	
-	public void setRestriction(String strRestriction) {
+	public void addRestriction(String strRestriction) {
 		Objects.requireNonNull(strRestriction, "strRestriction");
-		_restrict = strRestriction;
+		_listRestrict.add(strRestriction);
 	}
 	
 	public void setKeyColumnCount(int nKeyColumns) {
@@ -70,6 +72,10 @@ public class ObjectSingleTableSourcePublicFactory
 	@Override
 	public <S extends MappedObjectDataSource> S create(Class<S> classFor) {
 		Objects.requireNonNull(classFor, "classFor");
-		return classFor.cast(new MappedObjectSingleTableSource(_sourceObject, _alias, _restrict, _keyColumns));
+		MappedObjectSingleTableSource source = new MappedObjectSingleTableSource(_sourceObject, _alias, _keyColumns);
+		for (String strExpr : _listRestrict) {
+			source.addRestriction(strExpr);
+		}
+		return classFor.cast(source);
 	}
 }

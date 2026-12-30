@@ -26,6 +26,7 @@ import java.util.Optional;
 
 import srojak.collate.Collation;
 import srojak.core.collections.OrderedList;
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.excepts.InitializationRuntimeException;
 import srojak.core.excepts.InvalidOperationException;
 import srojak.core.field.SetOnceValue;
@@ -76,24 +77,27 @@ public final class MappedObjectFactorySite<M extends MappedObjectTyped<M>>
 		return _keyClass;
 	}
 
-	/**
-	 * @throws MappedObjectException 
-	 * 
-	 */
 	@Override
-	public void initialize() throws MappedObjectException {
-		
+	public void initialize(DiagnosticBehavior diag) throws MappedObjectException {
+		Objects.requireNonNull(diag, "diag");
 		Optional<ObjectMapping> optMapping = MappedObjectStore.getObjectMappingFor(_keyClass);
 		ObjectMapping mapping = optMapping.orElse(null);
 		if (mapping == null) {
-			mapping = new ObjectMappingCarrier(_keyClass.getReferencedClass());
+			mapping = new ObjectMappingCarrier(_keyClass.getReferencedClass(), diag);
 			mapping.process();
 			MappedObjectStore.register(_keyClass, mapping);
+		} else {
+			diag.record(() -> "mapping for " + _keyClass.getSimpleName() + " found in catalog");
 		}
 		if (!mapping.isValid()) {
 			throw new MappedObjectException(_keyClass, "mapping is not valid");
 		}
 		_mapObj.set(mapping);
+	}
+	
+	@Override
+	public void initialize() throws MappedObjectException {
+		initialize(DiagnosticBehavior.NULL);
 	}
 	
 	public boolean isReady() {

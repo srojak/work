@@ -54,11 +54,6 @@ public abstract class AbstractMappedObjectDataSource
 	}
 
 	@Override
-	public boolean isSingleTable() {
-		return _flags.test(FLAGS_SINGLE);
-	}
-
-	@Override
 	public boolean canInsert() {
 		return _flags.test(FLAGS_CAN_INSERT);
 	}
@@ -79,7 +74,12 @@ public abstract class AbstractMappedObjectDataSource
 	}
 
 	@Override
-	public <S extends MappedObjectDataSource> S downcast(Class<S> classToReturn) {
+	public boolean isQueryBuilding() {
+		return false;
+	}
+
+	@Override
+	public <S extends MappedObjectDataSource> S downcastTo(Class<S> classToReturn) {
 		Objects.requireNonNull(classToReturn, "classToReturn");
 		if (classToReturn.isInstance(this)) {
 			return classToReturn.cast(this);
@@ -100,7 +100,7 @@ public abstract class AbstractMappedObjectDataSource
 		}
 	}
 
-	@Override
+	@Deprecated
 	public String queryColumns(ObjectMapping mapping) {
 		validateMapping(mapping);
 		StringJoiner joiner = new StringJoiner(", ");

@@ -60,6 +60,16 @@ public abstract class AbstractMappedRelatedObjectProperty
 	}
 
 	@Override
+	public String publicName() {
+		return _name;
+	}
+
+	@Override
+	public boolean publicNameEquals(String strName) {
+		return _name.equalsIgnoreCase(strName);
+	}
+
+	@Override
 	public boolean isCollection() {
 		return _flags.test(FLAGS_IS_COLLECTION);
 	}

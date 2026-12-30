@@ -20,6 +20,7 @@ import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.Optional;
 
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.keys.ClassKey;
 import srojak.numerics.nullable.DecimalRoundingModes;
 import srojak.numerics.nullable.NullableDecimal;
@@ -87,12 +88,13 @@ public class NullableDecimalPropertyFactory
 	}
 
 	@Override
-	public MappedObjectDataSourceProperty create(ClassKey keyForObject) 
+	public MappedObjectDataSourceProperty create(ClassKey keyForObject, DiagnosticBehavior diag) 
 			throws MappedObjectException {
 		SelectColumn columnSelect = formSelectColumn();
 		MappedDecimalProperty property 
 			= new MappedDecimalProperty(_field, _nameColumn, columnSelect, _flags, _ctxMath);
 		applyCommonDataSource(property);
+		observeCreatedProperty(diag, property);
 		return property;
 	}
 

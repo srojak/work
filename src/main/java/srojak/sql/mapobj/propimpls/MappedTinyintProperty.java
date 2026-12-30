@@ -30,7 +30,7 @@ import srojak.numerics.nullable.text.NullableTinyintTextReader;
 import srojak.sql.ValueBindingException;
 import srojak.sql.elements.SelectColumn;
 import srojak.sql.mapobj.MappedObject;
-import srojak.sql.mapobj.properties.AbstractMappedComparableProperty;
+import srojak.sql.mapobj.properties.AbstractMappedNumericProperty;
 import srojak.sql.mapobj.properties.PropertyReceivesIdentityValue;
 import srojak.sql.valbind.JdbcValueBinding;
 import srojak.sql.valbind.NullableTinyintValueBinding;
@@ -40,7 +40,7 @@ import srojak.sql.valbind.NullableTinyintValueBinding;
  *
  */
 public final class MappedTinyintProperty 
-		extends AbstractMappedComparableProperty
+		extends AbstractMappedNumericProperty
 		implements PropertyReceivesIdentityValue {
 
 	/**
@@ -80,7 +80,7 @@ public final class MappedTinyintProperty
 	public void setIdentityValueFrom(MappedObject instance, ResultSet rset) 
 			throws SQLException {
 		NullableTinyint nble = NullableTinyint.from(rset.getByte(1));
-		setFieldValue(instance, nble);
+		setFieldValue(instance, nble, true);
 	}
 
 	@Override

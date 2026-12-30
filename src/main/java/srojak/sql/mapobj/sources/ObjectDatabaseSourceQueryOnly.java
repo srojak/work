@@ -27,6 +27,9 @@ import srojak.sql.pstmt.UpdateStatementAndColumns;
 /**
  * @author Stephen Rojak
  *
+ * The select columns of the query must match, by name,
+ * the columns of the mapped object the query fills.
+ * This class does not parse SQL queries.
  */
 public class ObjectDatabaseSourceQueryOnly
 		extends AbstractObjectDatabaseSource {
@@ -63,7 +66,7 @@ public class ObjectDatabaseSourceQueryOnly
 	}
 
 	@Override
-	protected String generateQueryStatement() {
+	protected String generateQueryText(ObjectMapping mapping) {
 		return _srcDecl.getQuery();
 	}
 

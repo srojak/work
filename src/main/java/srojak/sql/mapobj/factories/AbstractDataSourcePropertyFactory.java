@@ -18,6 +18,7 @@ package srojak.sql.mapobj.factories;
 
 import java.util.Objects;
 
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.keys.ClassKey;
 import srojak.core.logic.FlagsInt;
 import srojak.core.logic.FlagsIntTest;
@@ -53,6 +54,7 @@ public abstract class AbstractDataSourcePropertyFactory
 	protected String _calc;
 	protected SQLNamePart _aliasColumn;
 	private int _keyOrdinal;
+	private String _formatParse;
 	
 	protected AbstractDataSourcePropertyFactory(Class<?> classToMatch) {
 		super();
@@ -65,6 +67,7 @@ public abstract class AbstractDataSourcePropertyFactory
 		_aliasSource = null;
 		_aliasColumn = null;
 		_calc = null;
+		_formatParse = null;
 	}
 
 	@Override
@@ -109,6 +112,7 @@ public abstract class AbstractDataSourcePropertyFactory
 		_flags.reset();
 		_calc = null;
 		_keyOrdinal = 0;
+		_formatParse = null;
 	}
 	
 	protected void applyCommonDataSource(AbstractMappedObjectDataSourceProperty property) {
@@ -141,12 +145,10 @@ public abstract class AbstractDataSourcePropertyFactory
 		sb.append(forClass().toShortString());
 		throw new MappedObjectException(keyForObject, sb.toString());
 	}
-	
+
 	@Override
 	public void apply(ClassKey keyForObject, ParseFormat annotFormat) throws MappedObjectException {
-		StringBuilder sb = new StringBuilder("@ParseFormat is not applicable to column of type ");
-		sb.append(forClass().toShortString());
-		throw new MappedObjectException(keyForObject, sb.toString());
+		_formatParse = annotFormat.value();
 	}
 
 	protected SelectColumn formSelectColumn()
@@ -172,7 +174,20 @@ public abstract class AbstractDataSourcePropertyFactory
 			return new SelectColumn(fqColumn, nmAlias);
 		}
 	}
+	
+	protected String getParseFormatString() {
+		return _formatParse;
+	}
+	
+	protected void observeCreatedProperty(DiagnosticBehavior diag, MappedObjectDataSourceProperty property) {
+		diag.observe(cb -> {
+			cb.appendContent("creating property for field ").appendContent(_field.getName());
+			cb.appendContent("\ncolumn ").appendContent(_nameColumn);
+			cb.appendContent("\nproperty ").appendContent(property.getClass().getSimpleName());
+		});
+	}
 
 	@Override
-	public abstract MappedObjectDataSourceProperty create(ClassKey keyForObject) throws MappedObjectException;
+	public abstract MappedObjectDataSourceProperty create(ClassKey keyForObject, DiagnosticBehavior diag)
+			throws MappedObjectException;
 }

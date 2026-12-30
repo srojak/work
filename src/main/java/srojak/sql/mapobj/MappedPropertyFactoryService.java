@@ -22,6 +22,8 @@ import srojak.sql.mapobj.propext.MappedRelatedObjectPropertyFactory;
 /**
  * @author Stephen
  *
+ * Service providers can introduce factories for data types not in
+ * the srojak.sql.mapobj module.
  */
 public interface MappedPropertyFactoryService {
 

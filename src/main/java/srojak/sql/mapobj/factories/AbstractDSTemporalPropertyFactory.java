@@ -16,10 +16,13 @@
  */
 package srojak.sql.mapobj.factories;
 
+import java.time.format.DateTimeFormatter;
+
+import srojak.core.diag.DiagnosticBehavior;
 import srojak.core.keys.ClassKey;
 import srojak.sql.mapobj.MappedObjectException;
 import srojak.sql.mapobj.annots.ColumnSource;
-import srojak.sql.mapobj.annots.ParseFormat;
+import srojak.sql.mapobj.properties.MappedTemporalProperty;
 import srojak.sql.names.SQLNamePart;
 
 /**
@@ -28,14 +31,12 @@ import srojak.sql.names.SQLNamePart;
  */
 public abstract class AbstractDSTemporalPropertyFactory 
 		extends AbstractDataSourcePropertyFactory {
-	private String _formatParse;
 
 	/**
 	 * @param classToMatch
 	 */
 	public AbstractDSTemporalPropertyFactory(Class<?> classToMatch) {
 		super(classToMatch);
-		_formatParse = null;
 	}
 
 	@Override
@@ -60,13 +61,16 @@ public abstract class AbstractDSTemporalPropertyFactory
 			_aliasColumn = SQLNamePart.interpret(annotColumn.alias());
 		}
 	}
-
-	@Override
-	public void apply(ClassKey keyForObject, ParseFormat annotFormat) throws MappedObjectException {
-		_formatParse = annotFormat.value();
-	}
 	
-	protected String parseFormat() {
-		return _formatParse;
+	protected void applyFormatter(MappedTemporalProperty property, DiagnosticBehavior diag) {
+		String strFormat = getParseFormatString();
+		if (strFormat != null) {
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern(strFormat);
+			property.setFormatter(formatter);
+			diag.observe(cb -> {
+				cb.appendContent("format pattern ").appendContent(strFormat);
+				cb.appendContent("\nformatter ").appendContent(formatter.getClass().getName());
+			});
+		}
 	}
 }

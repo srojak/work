@@ -50,7 +50,7 @@ public class MappedRelatedListProperty
 		List<?> list = (List<?>) getFieldValue(instance);
 		if (list == null) {
 			 list = new LinkedList<Object>();
-			 setFieldValue(instance, list);
+			 setFieldValue(instance, list, false);
 		} else {
 			list.clear();
 		}
@@ -59,7 +59,7 @@ public class MappedRelatedListProperty
 	@Override
 	public void setFieldToDefault(MappedObject instance) {
 		List<Object> list = new LinkedList<Object>();
-		setFieldValue(instance, list);
+		setFieldValue(instance, list, false);
 	}
 
 	@Override

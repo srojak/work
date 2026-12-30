@@ -22,6 +22,7 @@ import java.util.Objects;
 import srojak.collate.Collation;
 import srojak.core.keys.ClassKey;
 import srojak.sql.mapobj.MappedObjectException;
+import srojak.sql.mapobj.annots.ParseFormat;
 import srojak.sql.mapobj.annots.TextColumnSource;
 import srojak.sql.names.SQLNamePart;
 
@@ -85,6 +86,13 @@ public abstract class AbstractTextPropertyFactory
 		if (!annotColumn.alias().isBlank()) {
 			_aliasColumn = SQLNamePart.interpret(annotColumn.alias());
 		}
+	}
+	
+	@Override
+	public void apply(ClassKey keyForObject, ParseFormat annotFormat) throws MappedObjectException {
+		StringBuilder sb = new StringBuilder("@ParseFormat is not applicable to column of type ");
+		sb.append(forClass().toShortString());
+		throw new MappedObjectException(keyForObject, sb.toString());
 	}
 
 	@Override
