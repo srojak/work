@@ -26,6 +26,7 @@ import srojak.core.observe.impl.ObservationCollectorBox;
  * <h2>Responsibilities</h2>
  * <ol>
  * <li>Assign an {@code ObsLevel}.</li>
+ * <li>Keep formatting options.</li>
  * <li>Locate the caller in the source code.</li>
  * <li>Collect text content for the observation.</li>
  * </ol>

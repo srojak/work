@@ -113,18 +113,18 @@ public class ObservationCollectorBox
 	}
 
 	@Override
-	public void recordThrowable(ObsLevel level, ObservedActivity activity, Throwable t, boolean bShowStack) {
+	public void recordThrowable(ObsLevel level, ObservedActivity activity, Throwable t) {
 		ObsLevel.validateEventLevel(level);
 		Objects.requireNonNull(activity, "activity");
 		SourceLocation location = SourceLocation.caller();
 		List<ObservationWriter> listActive = getWriters(level);
 		if (!listActive.isEmpty()) {
-			recordThrowable(listActive, location, level, activity, STR_EMPTY, t, bShowStack);
+			recordThrowable(listActive, location, level, activity, STR_EMPTY, t);
 		}
 	}
 
 	@Override
-	public void recordResult(ObsLevel level, ObsLevel levelIfFaulted, XResult result, boolean bShowStack) {
+	public void recordResult(ObsLevel level, ObsLevel levelIfFaulted, XResult result) {
 		ObsLevel.validateEventLevel(level);
 		ObsLevel.validateEventLevel(levelIfFaulted, "levelIfFaulted");
 		Objects.requireNonNull(result, "result");
@@ -134,7 +134,7 @@ public class ObservationCollectorBox
 		}
 		List<ObservationWriter> listActive = getWriters(level);
 		if (!listActive.isEmpty()) {
-			recordResult(listActive, location, level, STR_EMPTY, result, bShowStack);
+			recordResult(listActive, location, level, STR_EMPTY, result);
 		}
 	}
 
@@ -207,6 +207,26 @@ public class ObservationCollectorBox
 		SourceLocation location = SourceLocation.caller();
 		List<ObservationWriter> listActive = getWriters(level);
 		return new SingleObservationCollectorObj(listActive, level, getObsLevel(), location, STR_EMPTY);
+	}
+
+	@Override
+	public void recordAt(ObsLevel level, SourceLocation location, String strText) {
+		ObsLevel.validateEventLevel(level);
+		Objects.requireNonNull(location, "location");
+		List<ObservationWriter> listActive = getWriters(level);
+		listActive.forEach(w -> w.write(level, location, strText));
+	}
+
+	@Override
+	public void recordAt(ObsLevel level, SourceLocation location, Supplier<String> message) {
+		ObsLevel.validateEventLevel(level);
+		Objects.requireNonNull(location, "location");
+		Objects.requireNonNull(message, "message");
+		List<ObservationWriter> listActive = getWriters(level);
+		if (!listActive.isEmpty()) {
+			String strMessage = message.get();
+			listActive.forEach(w -> w.write(level, location, strMessage));
+		}
 	}
 
 	@Override

@@ -16,32 +16,40 @@
  */
 package srojak.core.diag;
 
-import srojak.core.containers.AbstractNamedObject;
-import srojak.core.observe.ObsLevel;
+import java.util.function.Supplier;
+
+import srojak.core.observe.functional.CodeObservationBuilder;
+import srojak.core.observe.functional.CodeObservationBuilderWithInt;
 
 /**
  * @author Stephen Rojak
  *
  */
 public class NullDiagnosticBehavior
-		extends AbstractNamedObject 
 		implements DiagnosticBehavior {
 
-	/**
-	 * @param strName
-	 */
 	public NullDiagnosticBehavior() {
-		super("null");
+		
 	}
 
 	@Override
-	public boolean isActive() {
-		return false;
+	public void record(String strText) {
+		// has no effect		
 	}
 
 	@Override
-	public ObsLevel logAtLevel() {
-		return ObsLevel.NONE;
+	public void record(Supplier<String> message) {
+		// has no effect		
+	}
+
+	@Override
+	public void observe(CodeObservationBuilder builderMessage) {
+		// has no effect		
+	}
+
+	@Override
+	public void observe(int i, CodeObservationBuilderWithInt builderMessage) {
+		// has no effect
 	}
 
 }

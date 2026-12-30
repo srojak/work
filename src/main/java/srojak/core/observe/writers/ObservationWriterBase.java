@@ -29,6 +29,7 @@ import srojak.core.logic.FlagsInt;
 import srojak.core.logic.FlagsIntTest;
 import srojak.core.observe.ObsLevel;
 import srojak.core.observe.ObservationWriter;
+import srojak.core.observe.SourceDetail;
 
 /**
  * @author Stephen
@@ -39,12 +40,12 @@ public abstract class ObservationWriterBase
 	protected final CommonEventListenerStore _listeners;
 	protected IONodeIdentifier _nodeWrites;
 	private final FlagsInt _flags;
+	private SourceDetail _sdetail;
 
 	protected static final ObsLevel DEFAULT_FILTERED_LEVEL = ObsLevel.INFO;
 	protected static final ObsLevel UNFILTERED_LEVEL = ObsLevel.FINEST;
 	protected static final int FLAGS_AUTO_FLUSH = 0x1;
 	protected static final int FLAGS_CAN_WRITE = 0x2;
-	protected static final int FLAGS_SHOW_LOCATIONS = 0x4;
 	protected static final int FLAGS_CAN_SHOW_EXC_STACK = 0x8;
 	protected static final int FLAGS_NO_FILTER = 0x10;
 	protected static final int FLAGS_CLOSABLE = 0x20;
@@ -58,12 +59,14 @@ public abstract class ObservationWriterBase
 		_listeners = new CommonEventListenerList();
 		_nodeWrites = writesTo;
 		_flags = new FlagsInt();
+		_sdetail = SourceDetail.CLASS_METHOD;
 	}
 	
 	public ObservationWriterBase() {
 		_listeners = new CommonEventListenerList();
 		_nodeWrites = IONodeIdentifier.UNASSIGNED;
 		_flags = new FlagsInt();
+		_sdetail = SourceDetail.CLASS_METHOD;
 	}
 	
 	protected void assignWriter(IONodeIdentifier writesTo) {
@@ -93,16 +96,6 @@ public abstract class ObservationWriterBase
 	@Override
 	public void setAutoFlush(boolean bState) {
 		_flags.apply(bState, FLAGS_AUTO_FLUSH);
-	}
-
-	@Override
-	public boolean canShowLocations() {
-		return _flags.test(FLAGS_SHOW_LOCATIONS);
-	}
-
-	@Override
-	public void setShowLocations(boolean bState) {
-		_flags.apply(bState, FLAGS_SHOW_LOCATIONS);
 	}
 
 	@Override
@@ -154,6 +147,17 @@ public abstract class ObservationWriterBase
 		}
 	}
 		
+	@Override
+	public SourceDetail getSourceDetailLevel() {
+		return _sdetail;
+	}
+
+	@Override
+	public void setSourceDetailLevel(SourceDetail sdetail) {
+		Objects.requireNonNull(sdetail, "sdetail");
+		_sdetail = sdetail;
+	}
+
 	/**
 	 * Flush the writer, if the underlying mechanism supports it.
 	 */

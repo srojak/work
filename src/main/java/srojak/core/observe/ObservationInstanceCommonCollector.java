@@ -91,18 +91,16 @@ public interface ObservationInstanceCommonCollector
 	 * @param level The level at which to write the message.
 	 * @param activity Identifies the activity that produced the exception.
 	 * @param t The throwable whose contents are to be written.
-	 * @param bShowStack If {@code true}, the stack trace can be written.
 	 */
-	void recordThrowable(ObsLevel level, InstanceNumberCommon instance, ObservedActivity activity, Throwable t, boolean bShowStack);
+	void recordThrowable(ObsLevel level, InstanceNumberCommon instance, ObservedActivity activity, Throwable t);
 	
 	/**
 	 * Record a result, which may contain a throwable.
 	 * @param level The level at which to write the message.
 	 * @param levelIfFaulted The level at which to write the message if the result contains a throwable.
 	 * @param result The {@code result} to analyze
-	 * @param bShowStack If {@code true}, the stack trace can be written.
 	 */
-	void recordResult(ObsLevel level, ObsLevel levelIfFaulted, InstanceNumberCommon instance, XResult result, boolean bShowStack);
+	void recordResult(ObsLevel level, ObsLevel levelIfFaulted, InstanceNumberCommon instance, XResult result);
 	
 	/**
 	 * Build a message and write it at a given observation level.

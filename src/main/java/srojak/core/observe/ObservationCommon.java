@@ -19,6 +19,8 @@ package srojak.core.observe;
 import java.text.DecimalFormat;
 import java.time.format.DateTimeFormatter;
 
+import srojak.core.observe.activity.SingleActivity;
+
 /**
  * @author Stephen
  *
@@ -35,4 +37,6 @@ public interface ObservationCommon {
 		= ThreadLocal.withInitial(() -> new DecimalFormat("#,###"));
 	static final ThreadLocal<DecimalFormat> FORMAT_3_DEC
 		= ThreadLocal.withInitial(() -> new DecimalFormat("#.000"));
+	static final ObservedActivity ACTIVITY_TAKING_OBSERVATIONS
+		= new SingleActivity("taking observations");
 }

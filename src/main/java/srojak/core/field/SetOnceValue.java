@@ -18,7 +18,6 @@ package srojak.core.field;
 
 import java.util.Objects;
 
-import srojak.core.NameToken;
 import srojak.core.tools.BitMethods;
 
 /**

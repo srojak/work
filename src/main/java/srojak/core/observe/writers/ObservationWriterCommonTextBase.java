@@ -66,14 +66,6 @@ public abstract class ObservationWriterCommonTextBase
 			raiseClosedEvent();
 		}
 	}
-	
-	private boolean checkCanShowLocations(ObsLevel level) {
-		if (canShowLocations()) {
-			return true;
-		} else {
-			return level.compareTo(ObsLevel.TRACE) <= 0;
-		}
-	}
 
 	@Override
 	protected void innerWrite(ObsLevel level, String strText) {
@@ -100,9 +92,10 @@ public abstract class ObservationWriterCommonTextBase
 	@Override
 	protected void innerWrite(ObsLevel level, SourceLocation locOrigin, boolean bIsTrace, String strText) {
 		StringBuilder sb = new StringBuilder(level.getName());
-		if (bIsTrace || checkCanShowLocations(level)) {
+		SourceDetail esdtl = getEffectiveSourceDetail(bIsTrace);
+		if (esdtl.canWrite()) {
 			sb.append(' ');
-			sb.append(locOrigin.toString(SourceDetail.CLASS_METHOD));
+			sb.append(locOrigin.toString(esdtl));
 		}
 		sb.append(": ");
 		sb.append(strText);
@@ -113,9 +106,10 @@ public abstract class ObservationWriterCommonTextBase
 	protected void innerWriteException(ObsLevel level, SourceLocation locOrigin, ObservedActivity activity,
 			Exception exc, boolean bShowStack) {
 		StringBuilder sb = new StringBuilder(level.getName());
-		if (checkCanShowLocations(level)) {
+		SourceDetail esdtl = getEffectiveSourceDetail(level);
+		if (esdtl.canWrite()) {
 			sb.append(' ');
-			sb.append(locOrigin.toString(SourceDetail.CLASS_METHOD));
+			sb.append(locOrigin.toString(esdtl));
 		}
 		sb.append(": when ");
 		sb.append(activity.describe());
@@ -128,9 +122,10 @@ public abstract class ObservationWriterCommonTextBase
 			EnumSet<FaultFormat> formats, String strLead, StructuredFault fault) {
 		StringBuilder sb = new StringBuilder(level.getName());
 		sb.append(strLead);
-		if (checkCanShowLocations(level)) {
+		SourceDetail esdtl = getEffectiveSourceDetail(level);
+		if (esdtl.canWrite()) {
 			sb.append(' ');
-			sb.append(locOrigin.toString(SourceDetail.CLASS_METHOD));
+			sb.append(locOrigin.toString(esdtl));
 		}
 		sb.append(": when ");
 		sb.append(activity.describe());
@@ -147,9 +142,10 @@ public abstract class ObservationWriterCommonTextBase
 		// TODO Auto-generated method stub
 		StringBuilder sb = new StringBuilder(level.getName());
 		sb.append(strLead);
-		if (checkCanShowLocations(level)) {
+		SourceDetail esdtl = getEffectiveSourceDetail(level);
+		if (esdtl.canWrite()) {
 			sb.append(' ');
-			sb.append(locOrigin.toString(SourceDetail.CLASS_METHOD));
+			sb.append(locOrigin.toString(esdtl));
 		}
 		sb.append(" time: ");
 		sb.append(FORMAT_DATE_TIME_STAMP.get().format(dtObs));
@@ -167,9 +163,10 @@ public abstract class ObservationWriterCommonTextBase
 	@Override
 	protected void innerWriteDiagnostic(SourceLocation locOrigin, String strText) {
 		StringBuilder sb = new StringBuilder(ObsWriterTextMethods.LEADER_DIAG);
-		if (canShowLocations()) {
+		SourceDetail sdtl = getSourceDetailLevel();
+		if (sdtl.canWrite()) {
 			sb.append(' ');
-			sb.append(locOrigin.toString(SourceDetail.CLASS_METHOD));
+			sb.append(locOrigin.toString(sdtl));
 		}
 		sb.append(": ");
 		sb.append(strText);

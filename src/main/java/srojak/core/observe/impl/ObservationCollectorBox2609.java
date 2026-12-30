@@ -28,6 +28,8 @@ import srojak.core.faults.FaultFormat;
 import srojak.core.faults.FaultMethods;
 import srojak.core.faults.StructuredFault;
 import srojak.core.observe.ObsLevel;
+import srojak.core.observe.ObsOutputOption;
+import srojak.core.observe.ObsOutputOptionSet;
 import srojak.core.observe.ObservationCollector;
 import srojak.core.observe.ObservationCommon;
 import srojak.core.observe.ObservationWriter;
@@ -54,9 +56,26 @@ import srojak.core.result.XResult;
 public class ObservationCollectorBox2609 
 		extends ObservationCollectorWriterBase 
 		implements ObservationCollector, ObservationCommon {
+	protected final ObsOutputOptionSet _optsOutput;
 	
 	public ObservationCollectorBox2609() {
 		super();
+		_optsOutput = new ObsOutputOptionSet();
+	}
+
+	@Override
+	public EnumSet<ObsOutputOption> getOutputOptions() {
+		return _optsOutput.copy();
+	}
+
+	@Override
+	public void setOutputOption(ObsOutputOption option) {
+		_optsOutput.set(option);
+	}
+
+	@Override
+	public void clearOutputOption(ObsOutputOption option) {
+		_optsOutput.clear(option);
 	}
 
 	@Override
@@ -124,14 +143,14 @@ public class ObservationCollectorBox2609
 	}
 
 	@Override
-	public void recordThrowable(ObsLevel level, ObservedActivity activity, Throwable t, boolean bShowStack) {
+	public void recordThrowable(ObsLevel level, ObservedActivity activity, Throwable t) {
 		ObsLevel.validateEventLevel(level);
 		Objects.requireNonNull(activity, "activity");
 		SourceLocation location = SourceLocation.caller();
 		List<ObservationWriter> listActive = getWriters(level);
 		if (!listActive.isEmpty()) {
 			EnumSet<FaultFormat> formats = EnumSet.of(FaultFormat.ShowCauses);
-			if (bShowStack) {
+			if (_optsOutput.has(ObsOutputOption.ShowStackForThrowable)) {
 				formats.add(FaultFormat.ShowStack);
 			}
 			StructuredFault fault = FaultMethods.process(t);
@@ -140,7 +159,7 @@ public class ObservationCollectorBox2609
 	}
 
 	@Override
-	public void recordResult(ObsLevel level, ObsLevel levelIfFaulted, XResult result, boolean bShowStack) {
+	public void recordResult(ObsLevel level, ObsLevel levelIfFaulted, XResult result) {
 		ObsLevel.validateEventLevel(level);
 		ObsLevel.validateEventLevel(levelIfFaulted, "levelIfFaulted");
 		SourceLocation location = SourceLocation.caller();
@@ -155,7 +174,7 @@ public class ObservationCollectorBox2609
 				listActive.forEach(w -> w.write(level2, location, strMessage));
 			} else {
 				EnumSet<FaultFormat> formats = EnumSet.of(FaultFormat.ShowCauses);
-				if (bShowStack) {
+				if (_optsOutput.has(ObsOutputOption.ShowStackForThrowable)) {
 					formats.add(FaultFormat.ShowStack);
 				}
 				StructuredFault fault = FaultMethods.process(result.getThrowable());
@@ -172,8 +191,18 @@ public class ObservationCollectorBox2609
 		if (!listActive.isEmpty()) {
 			SourceLocation location = SourceLocation.caller();
 			CodeObsInstance instance = new CodeObsInstance(level, location);
-			builderMessage.build(instance);
-			listActive.forEach(w -> w.writeObserved(STR_EMPTY, instance));
+			try {
+				builderMessage.build(instance);
+				listActive.forEach(w -> w.writeObserved(STR_EMPTY, instance));
+			} catch (Exception exc) {
+				EnumSet<FaultFormat> formats = EnumSet.of(FaultFormat.ShowCauses);
+				if (_optsOutput.has(ObsOutputOption.ShowStackForThrowable)) {
+					formats.add(FaultFormat.ShowStack);
+				}
+				StructuredFault fault = FaultMethods.process(exc);
+				ObservedActivity activity = ACTIVITY_TAKING_OBSERVATIONS;
+				listActive.forEach(w -> w.writeFault(level, location, activity, formats, STR_EMPTY, fault));				
+			}
 		}
 	}
 
@@ -185,8 +214,18 @@ public class ObservationCollectorBox2609
 		if (!listActive.isEmpty()) {
 			SourceLocation location = SourceLocation.caller();
 			CodeObsInstance instance = new CodeObsInstance(level, location);
-			builderMessage.build(instance, i);
-			listActive.forEach(w -> w.writeObserved(STR_EMPTY, instance));
+			try {
+				builderMessage.build(instance, i);
+				listActive.forEach(w -> w.writeObserved(STR_EMPTY, instance));
+			} catch (Exception exc) {
+				EnumSet<FaultFormat> formats = EnumSet.of(FaultFormat.ShowCauses);
+				if (_optsOutput.has(ObsOutputOption.ShowStackForThrowable)) {
+					formats.add(FaultFormat.ShowStack);
+				}
+				StructuredFault fault = FaultMethods.process(exc);
+				ObservedActivity activity = ACTIVITY_TAKING_OBSERVATIONS;
+				listActive.forEach(w -> w.writeFault(level, location, activity, formats, STR_EMPTY, fault));				
+			}
 		}
 	}
 
@@ -200,8 +239,18 @@ public class ObservationCollectorBox2609
 		if (!listActive.isEmpty()) {
 			SourceLocation location = SourceLocation.caller();
 			CodeObsInstance instance = new CodeObsInstance(level, location);
-			builderMessage.build(instance, passThrough);
-			listActive.forEach(w -> w.writeObserved(STR_EMPTY, instance));
+			try {
+				builderMessage.build(instance, passThrough);
+				listActive.forEach(w -> w.writeObserved(STR_EMPTY, instance));
+			} catch (Exception exc) {
+				EnumSet<FaultFormat> formats = EnumSet.of(FaultFormat.ShowCauses);
+				if (_optsOutput.has(ObsOutputOption.ShowStackForThrowable)) {
+					formats.add(FaultFormat.ShowStack);
+				}
+				StructuredFault fault = FaultMethods.process(exc);
+				ObservedActivity activity = ACTIVITY_TAKING_OBSERVATIONS;
+				listActive.forEach(w -> w.writeFault(level, location, activity, formats, STR_EMPTY, fault));				
+			}
 		}
 	}
 
@@ -229,6 +278,26 @@ public class ObservationCollectorBox2609
 		SourceLocation location = SourceLocation.caller();
 		List<ObservationWriter> listActive = getWriters(level);
 		return new SingleObservationCollectorObj(listActive, level, getObsLevel(), location, STR_EMPTY);
+	}
+
+	@Override
+	public void recordAt(ObsLevel level, SourceLocation location, String strText) {
+		ObsLevel.validateEventLevel(level);
+		Objects.requireNonNull(location, "location");
+		List<ObservationWriter> listActive = getWriters(level);
+		listActive.forEach(w -> w.write(level, location, strText));
+	}
+
+	@Override
+	public void recordAt(ObsLevel level, SourceLocation location, Supplier<String> message) {
+		ObsLevel.validateEventLevel(level);
+		Objects.requireNonNull(location, "location");
+		Objects.requireNonNull(message, "message");
+		List<ObservationWriter> listActive = getWriters(level);
+		if (!listActive.isEmpty()) {
+			String strMessage = message.get();
+			listActive.forEach(w -> w.write(level, location, strMessage));
+		}
 	}
 
 	@Override

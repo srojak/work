@@ -115,6 +115,28 @@ public class ObservationCollectorOverlayBox
 	}
 
 	@Override
+	public void recordAt(ObsLevel level, SourceLocation location, String strText) {
+		ObsLevel.validateEventLevel(level);
+		Objects.requireNonNull(location, "location");
+		Objects.requireNonNull(strText, "strText");
+		ObservationWritersUniqueList listWriters = getWriters(level);
+		if (!listWriters.isEmpty()) {
+			record(listWriters, location, level, strText);
+		}
+	}
+
+	@Override
+	public void recordAt(ObsLevel level, SourceLocation location, Supplier<String> message) {
+		ObsLevel.validateEventLevel(level);
+		Objects.requireNonNull(location, "location");
+		Objects.requireNonNull(message, "message");
+		ObservationWritersUniqueList listWriters = getWriters(level);
+		if (!listWriters.isEmpty()) {
+			record(listWriters, location, level, message);
+		}
+	}
+
+	@Override
 	public void record(ObsLevel level, DataPassThrough passThrough, Function<DataPassThrough, String> message) {
 		ObsLevel.validateEventLevel(level);
 		Objects.requireNonNull(passThrough, "passThrough");
@@ -153,18 +175,18 @@ public class ObservationCollectorOverlayBox
 	}
 
 	@Override
-	public void recordThrowable(ObsLevel level, ObservedActivity activity, Throwable t, boolean bShowStack) {
+	public void recordThrowable(ObsLevel level, ObservedActivity activity, Throwable t) {
 		ObsLevel.validateEventLevel(level);
 		Objects.requireNonNull(activity, "activity");
 		SourceLocation location = SourceLocation.caller();
 		ObservationWritersUniqueList listWriters = getWriters(level);
 		if (!listWriters.isEmpty()) {
-			recordThrowable(listWriters, location, level, activity, STR_EMPTY, t, bShowStack);
+			recordThrowable(listWriters, location, level, activity, STR_EMPTY, t);
 		}
 	}
 
 	@Override
-	public void recordResult(ObsLevel level, ObsLevel levelIfFaulted, XResult result, boolean bShowStack) {
+	public void recordResult(ObsLevel level, ObsLevel levelIfFaulted, XResult result) {
 		ObsLevel.validateEventLevel(level);
 		ObsLevel.validateEventLevel(levelIfFaulted, "levelIfFaulted");
 		SourceLocation location = SourceLocation.caller();
@@ -173,7 +195,7 @@ public class ObservationCollectorOverlayBox
 		}
 		ObservationWritersUniqueList listWriters = getWriters(level);
 		if (!listWriters.isEmpty()) {
-			recordResult(listWriters, location, level, STR_EMPTY, result, bShowStack);
+			recordResult(listWriters, location, level, STR_EMPTY, result);
 		}
 	}
 

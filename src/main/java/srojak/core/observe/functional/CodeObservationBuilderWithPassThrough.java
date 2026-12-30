@@ -22,9 +22,11 @@ import srojak.core.observe.code.CodeObservationWriting;
 /**
  * @author Stephen
  *
+ * Exceptions will throw through the interface; the caller must catch them.
  */
 @FunctionalInterface
 public interface CodeObservationBuilderWithPassThrough {
 
-	void build(CodeObservationWriting writer, DataPassThrough passThrough);
+	void build(CodeObservationWriting writer, DataPassThrough passThrough)
+			 throws Exception;
 }

@@ -32,6 +32,7 @@ public interface ObservationCollectorCore
 	 * @param level The observation level.
 	 * @param strText The text of the message.
 	 */
+	@Deprecated(forRemoval = true)
 	void recordNoLocation(ObsLevel level, String strText);
 	
 	/**
@@ -39,6 +40,7 @@ public interface ObservationCollectorCore
 	 * @param level The level at which to write the message.
 	 * @param message The supplier of the message.
 	 */
+	@Deprecated(forRemoval = true)
 	void recordNoLocation(ObsLevel level, Supplier<String> message);
 	
 	/**

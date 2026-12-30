@@ -16,21 +16,28 @@
  */
 package srojak.core.diag;
 
-import srojak.core.Named;
+import java.util.function.Supplier;
+
 import srojak.core.observe.ObsLevel;
+import srojak.core.observe.ObservationCollectorCore;
+import srojak.core.observe.functional.CodeObservationBuilder;
+import srojak.core.observe.functional.CodeObservationBuilderWithInt;
 
 /**
  * @author Stephen Rojak
  *
  */
-public interface DiagnosticBehavior
-		extends Named {
+public interface DiagnosticBehavior {
 	
 	static final DiagnosticBehavior NULL
 			= new NullDiagnosticBehavior();
-	static final DiagnosticBehavior STD_DEBUG
-			= new DiagnosticBehaviorStdDebug();
 
-	boolean isActive();
-	ObsLevel logAtLevel();
+	void record(String strText);
+	void record(Supplier<String> message);
+	void observe(CodeObservationBuilder builderMessage);
+	void observe(int i, CodeObservationBuilderWithInt builderMessage);
+	
+	static DiagnosticBehavior create(ObservationCollectorCore collectObs, ObsLevel level) {
+		return new DiagnosticBehaviorCommon(collectObs, level);
+	}
 }

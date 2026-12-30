@@ -65,22 +65,22 @@ public class CoreLogCollectorSource
 					}
 					_log = source.getCollector();
 				} catch (InstantiationException e) {
-					OBS_ERR.recordThrowable(ObsLevel.ERROR, ACTIVITY_GET_COLLECTOR, e, false);
+					OBS_ERR.recordThrowable(ObsLevel.ERROR, ACTIVITY_GET_COLLECTOR, e);
 					_log = OBS_ERR;
 				} catch (IllegalAccessException e) {
-					OBS_ERR.recordThrowable(ObsLevel.ERROR, ACTIVITY_GET_COLLECTOR, e, false);
+					OBS_ERR.recordThrowable(ObsLevel.ERROR, ACTIVITY_GET_COLLECTOR, e);
 					_log = OBS_ERR;
 				} catch (IllegalArgumentException e) {
-					OBS_ERR.recordThrowable(ObsLevel.ERROR, ACTIVITY_GET_COLLECTOR, e, false);
+					OBS_ERR.recordThrowable(ObsLevel.ERROR, ACTIVITY_GET_COLLECTOR, e);
 					_log = OBS_ERR;
 				} catch (InvocationTargetException e) {
-					OBS_ERR.recordThrowable(ObsLevel.ERROR, ACTIVITY_GET_COLLECTOR, e, false);
+					OBS_ERR.recordThrowable(ObsLevel.ERROR, ACTIVITY_GET_COLLECTOR, e);
 					_log = OBS_ERR;
 				} catch (NoSuchMethodException e) {
-					OBS_ERR.recordThrowable(ObsLevel.ERROR, ACTIVITY_GET_COLLECTOR, e, false);
+					OBS_ERR.recordThrowable(ObsLevel.ERROR, ACTIVITY_GET_COLLECTOR, e);
 					_log = OBS_ERR;
 				} catch (SecurityException e) {
-					OBS_ERR.recordThrowable(ObsLevel.ERROR, ACTIVITY_GET_COLLECTOR, e, false);
+					OBS_ERR.recordThrowable(ObsLevel.ERROR, ACTIVITY_GET_COLLECTOR, e);
 					_log = OBS_ERR;
 				}
 			} catch (ClassNotFoundException e) {

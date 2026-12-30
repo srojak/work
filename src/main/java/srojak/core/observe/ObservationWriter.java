@@ -52,18 +52,18 @@ public interface ObservationWriter
 	 * @param bState The value to which the state should be set.
 	 */
 	void setAutoFlush(boolean bState);
+
+	SourceDetail getSourceDetailLevel();
+	
+	void setSourceDetailLevel(SourceDetail sdetail);
 	
 	/**
 	 * Can this writer show code locations?
 	 * @return {@code true} if the writer can show code locations.
 	 */
-	boolean canShowLocations();
-	
-	/**
-	 * Set whether to show code locations.
-	 * @param bState The value to which the state should be set.
-	 */
-	void setShowLocations(boolean bState);
+	default boolean canShowLocations() {
+		return getSourceDetailLevel().canWrite();
+	}
 	
 	boolean isShowExceptionStackEnabled();
 	

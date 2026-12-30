@@ -76,9 +76,10 @@ public class ObservationWriterTextRelay
 	@Override
 	protected void innerWrite(ObsLevel level, SourceLocation locOrigin, boolean bIsTrace, String strText) {
 		StringBuilder sb = new StringBuilder(level.getName());
-		if (bIsTrace || canShowLocations()) {
+		SourceDetail esdtl = getEffectiveSourceDetail(bIsTrace);
+		if (esdtl.canWrite()) {
 			sb.append(' ');
-			sb.append(locOrigin.toString(SourceDetail.CLASS_METHOD));
+			sb.append(locOrigin.toString(esdtl));
 		}
 		sb.append(": ");
 		sb.append(strText);
@@ -89,9 +90,10 @@ public class ObservationWriterTextRelay
 	protected void innerWriteException(ObsLevel level, SourceLocation locOrigin, ObservedActivity activity,
 			Exception exc, boolean bShowStack) {
 		StringBuilder sb = new StringBuilder(level.getName());
-		if (canShowLocations()) {
+		SourceDetail esdtl = getEffectiveSourceDetail(level);
+		if (esdtl.canWrite()) {
 			sb.append(' ');
-			sb.append(locOrigin.toString(SourceDetail.CLASS_METHOD));
+			sb.append(locOrigin.toString(esdtl));
 		}
 		sb.append(": when ");
 		sb.append(activity.describe());
@@ -104,9 +106,10 @@ public class ObservationWriterTextRelay
 			EnumSet<FaultFormat> formats, String strLead, StructuredFault fault) {
 		StringBuilder sb = new StringBuilder(level.getName());
 		sb.append(strLead);
-		if (canShowLocations()) {
+		SourceDetail esdtl = getEffectiveSourceDetail(level);
+		if (esdtl.canWrite()) {
 			sb.append(' ');
-			sb.append(locOrigin.toString(SourceDetail.CLASS_METHOD));
+			sb.append(locOrigin.toString(esdtl));
 		}
 		sb.append(": when ");
 		sb.append(activity.describe());
@@ -122,9 +125,10 @@ public class ObservationWriterTextRelay
 	protected void innerWriteTimeStamp(ObsLevel level, SourceLocation locOrigin, String strLead, LocalDateTime dtObs) {
 		StringBuilder sb = new StringBuilder(level.getName());
 		sb.append(strLead);
-		if (canShowLocations()) {
+		SourceDetail esdtl = getEffectiveSourceDetail(level);
+		if (esdtl.canWrite()) {
 			sb.append(' ');
-			sb.append(locOrigin.toString(SourceDetail.CLASS_METHOD));
+			sb.append(locOrigin.toString(esdtl));
 		}
 		sb.append(" time: ");
 		sb.append(FORMAT_DATE_TIME_STAMP.get().format(dtObs));
@@ -142,9 +146,10 @@ public class ObservationWriterTextRelay
 	@Override
 	protected void innerWriteDiagnostic(SourceLocation locOrigin, String strText) {
 		StringBuilder sb = new StringBuilder(ObsWriterTextMethods.LEADER_DIAG);
-		if (canShowLocations()) {
+		SourceDetail sdtl = getSourceDetailLevel();
+		if (sdtl.canWrite()) {
 			sb.append(' ');
-			sb.append(locOrigin.toString(SourceDetail.CLASS_METHOD));
+			sb.append(locOrigin.toString(sdtl));
 		}
 		sb.append(": ");
 		sb.append(strText);

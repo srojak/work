@@ -39,4 +39,8 @@ public enum SourceDetail
 	public boolean isFlagSet(int mask) {
 		return (_flags & mask) != 0;
 	}
+	
+	public boolean canWrite() {
+		return _flags != 0;
+	}
 }

@@ -30,7 +30,10 @@ import srojak.core.faults.StructuredFault;
 import srojak.core.logic.FlagsShort;
 import srojak.core.logic.FlagsShortTest;
 import srojak.core.main.CoreCollectors;
+import srojak.core.observe.ObsCollectorOptionControl;
 import srojak.core.observe.ObsLevel;
+import srojak.core.observe.ObsOutputOption;
+import srojak.core.observe.ObsOutputOptionSet;
 import srojak.core.observe.ObservationCollectorFlags;
 import srojak.core.observe.ObservationCommon;
 import srojak.core.observe.ObservationWriter;
@@ -53,12 +56,14 @@ import srojak.core.result.XResult;
  *
  */
 public abstract class AbstractObservationCollectorCommonCore
-		implements ObservationCollectorFlags, ObservationCommon {
+		implements ObsCollectorOptionControl, ObservationCollectorFlags, ObservationCommon {
 	private final CoreCollectors _collectors;
+	protected final ObsOutputOptionSet _optsOutput;
 	protected final FlagsShort _flags;
 		
 	protected AbstractObservationCollectorCommonCore() {
 		_collectors = new CoreCollectors();
+		_optsOutput = new ObsOutputOptionSet();
 		_flags = new FlagsShort();
 	}
 
@@ -112,6 +117,21 @@ public abstract class AbstractObservationCollectorCommonCore
 		_flags.apply(bState, FLAGS_SUPPRESS_SOURCE);
 	}
 
+	@Override
+	public EnumSet<ObsOutputOption> getOutputOptions() {
+		return _optsOutput.copy();
+	}
+
+	@Override
+	public void setOutputOption(ObsOutputOption option) {
+		_optsOutput.set(option);
+	}
+
+	@Override
+	public void clearOutputOption(ObsOutputOption option) {
+		_optsOutput.clear(option);
+	}
+
 	public boolean isPrimaryCollector() {
 		return false;
 	}
@@ -163,9 +183,9 @@ public abstract class AbstractObservationCollectorCommonCore
 	}
 
 	protected void recordThrowable(List<ObservationWriter> listWriters, SourceLocation location, ObsLevel level, 
-			ObservedActivity activity, String strLead, Throwable t, boolean bShowStack) {
+			ObservedActivity activity, String strLead, Throwable t) {
 		EnumSet<FaultFormat> formats = EnumSet.of(FaultFormat.ShowCauses);
-		if (bShowStack) {
+		if (_optsOutput.has(ObsOutputOption.ShowStackForThrowable)) {
 			formats.add(FaultFormat.ShowStack);
 		}
 		StructuredFault fault = FaultMethods.process(t);
@@ -174,14 +194,14 @@ public abstract class AbstractObservationCollectorCommonCore
 	}
 
 	protected void recordResult(List<ObservationWriter> listWriters, SourceLocation location, ObsLevel level, 
-			String strLead, XResult result, boolean bShowStack) {
+			String strLead, XResult result) {
 		if (result.isValid()) {
 			String strMessage = result.getActivity().describe() + " succeeded";
 			listWriters.forEach(w -> w.write(level, location, strMessage));
 			escalate(level, location);
 		} else {
 			EnumSet<FaultFormat> formats = EnumSet.of(FaultFormat.ShowCauses);
-			if (bShowStack) {
+			if (_optsOutput.has(ObsOutputOption.ShowStackForThrowable)) {
 				formats.add(FaultFormat.ShowStack);
 			}
 			StructuredFault fault = FaultMethods.process(result.getThrowable());
@@ -194,25 +214,58 @@ public abstract class AbstractObservationCollectorCommonCore
 	protected void observe(List<ObservationWriter> listWriters, SourceLocation location, ObsLevel level, 
 			String strLead, CodeObservationBuilder builderMessage) {
 		CodeObsInstance instance = new CodeObsInstance(level, location);
-		builderMessage.build(instance);
-		listWriters.forEach(w -> w.writeObserved(strLead, instance));
-		escalate(level, location);
+		try {
+			builderMessage.build(instance);
+			listWriters.forEach(w -> w.writeObserved(strLead, instance));
+			escalate(level, location);
+		} catch (Exception exc) {
+			StructuredFault fault = FaultMethods.process(exc);
+			ObservedActivity activity = ACTIVITY_TAKING_OBSERVATIONS;
+			EnumSet<FaultFormat> formats = EnumSet.of(FaultFormat.ShowCauses);
+			if (_optsOutput.has(ObsOutputOption.ShowStackForThrowable)) {
+				formats.add(FaultFormat.ShowStack);
+			}
+			listWriters.forEach(w -> w.writeFault(level, location, activity, formats, strLead, fault));
+			escalateFault(level, location, activity, fault);
+		}
 	}
 
 	protected void observe(List<ObservationWriter> listWriters, SourceLocation location, ObsLevel level, 
 			String strLead, int i, CodeObservationBuilderWithInt builderMessage) {
 		CodeObsInstance instance = new CodeObsInstance(level, location);
-		builderMessage.build(instance, i);
-		listWriters.forEach(w -> w.writeObserved(strLead, instance));
-		escalate(level, location);
+		try {
+			builderMessage.build(instance, i);
+			listWriters.forEach(w -> w.writeObserved(strLead, instance));
+			escalate(level, location);
+		} catch (Exception exc) {
+			StructuredFault fault = FaultMethods.process(exc);
+			ObservedActivity activity = ACTIVITY_TAKING_OBSERVATIONS;
+			EnumSet<FaultFormat> formats = EnumSet.of(FaultFormat.ShowCauses);
+			if (_optsOutput.has(ObsOutputOption.ShowStackForThrowable)) {
+				formats.add(FaultFormat.ShowStack);
+			}
+			listWriters.forEach(w -> w.writeFault(level, location, activity, formats, strLead, fault));
+			escalateFault(level, location, activity, fault);
+		}
 	}
 
 	protected void observe(List<ObservationWriter> listWriters, SourceLocation location, ObsLevel level, 
 			String strLead, DataPassThrough passThrough, CodeObservationBuilderWithPassThrough builderMessage) {
 		CodeObsInstance instance = new CodeObsInstance(level, location);
-		builderMessage.build(instance, passThrough);
-		listWriters.forEach(w -> w.writeObserved(strLead, instance));
-		escalate(level, location);
+		try {
+			builderMessage.build(instance, passThrough);
+			listWriters.forEach(w -> w.writeObserved(strLead, instance));
+			escalate(level, location);
+		} catch (Exception exc) {
+			StructuredFault fault = FaultMethods.process(exc);
+			ObservedActivity activity = ACTIVITY_TAKING_OBSERVATIONS;
+			EnumSet<FaultFormat> formats = EnumSet.of(FaultFormat.ShowCauses);
+			if (_optsOutput.has(ObsOutputOption.ShowStackForThrowable)) {
+				formats.add(FaultFormat.ShowStack);
+			}
+			listWriters.forEach(w -> w.writeFault(level, location, activity, formats, strLead, fault));
+			escalateFault(level, location, activity, fault);
+		}
 	}
 	
 	protected void observeWithValues(List<ObservationWriter> listWriters, SourceLocation location, ObsLevel level, 

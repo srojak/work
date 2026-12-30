@@ -71,7 +71,7 @@ public class ModuleInitProcessor
 		try {
 			service.initialize();
 		} catch (InitializationCheckedException exc) {
-			_collectObs.recordThrowable(ObsLevel.ERROR, ObservedActivity.INIT, exc, false);
+			_collectObs.recordThrowable(ObsLevel.ERROR, ObservedActivity.INIT, exc);
 			OBS_ERR.record(ObsLevel.ERROR, "initialization failed for module "+ service.forModule().getName());
 			return false;
 		}

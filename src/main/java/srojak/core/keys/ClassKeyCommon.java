@@ -56,6 +56,11 @@ public abstract class ClassKeyCommon {
 		return _classRef.getAnnotations();
 	}
 	
+	public <A extends Annotation> A[] getAnnotationsByType(Class<A> classAnnot) {
+		Objects.requireNonNull(classAnnot, "classAnnot");
+		return _classRef.getAnnotationsByType(classAnnot);
+	}
+	
 	public boolean isKeyFor(Class<?> classObj) {
 		Objects.requireNonNull(classObj, "classObj");
 		return _classRef.isAssignableFrom(classObj);

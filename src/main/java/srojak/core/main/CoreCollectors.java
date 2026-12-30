@@ -26,9 +26,11 @@ import srojak.core.impl.CoreCentralStore;
 import srojak.core.io.AnnouncerPrintStream;
 import srojak.core.io.IONodeIdentifier;
 import srojak.core.observe.ObsLevel;
+import srojak.core.observe.ObsOutputOption;
 import srojak.core.observe.ObservationCollector;
 import srojak.core.observe.ObservationCommon;
 import srojak.core.observe.ObservationWriter;
+import srojak.core.observe.SourceDetail;
 import srojak.core.observe.SourceLocation;
 import srojak.core.observe.impl.LogObservationCollector;
 import srojak.core.observe.impl.ObservationCollectorLockableBox;
@@ -61,12 +63,13 @@ public class CoreCollectors {
 		_collectOut = new ObservationCollectorLockableBox();
 		_collectErr = new ObservationCollectorLockableBox();
 		_collectLog = new LogObservationCollector();
+		_collectLog.setOutputOption(ObsOutputOption.ShowStackForThrowable);
 		
 		_writerOut = new ObservationWriterPrintStream(IONodeIdentifier.STDOUT, System.out);
+		_writerOut.setSourceDetailLevel(SourceDetail.CLASS_METHOD_LINE);
 		_writerErr = new ObservationWriterPrintStream(IONodeIdentifier.STDERR, System.err);
-		_writerOut.setShowLocations(true);
 		_writerLog = new PrimaryLogWriter(_writerErr);
-		_writerLog.setShowLocations(true);
+		_writerLog.setSourceDetailLevel(SourceDetail.CLASS_METHOD_LINE);
 		_collectOut.addWriter(_writerOut);
 		_collectErr.addWriter(_writerErr);
 		_collectLog.addWriterPrivileged(_writerLog);
@@ -141,7 +144,7 @@ public class CoreCollectors {
 	}
 	
 	public void setHighWriterShowLocations(boolean bState) {
-		_writerErr.setShowLocations(bState);
+		_writerErr.setSourceDetailLevel(SourceDetail.CLASS_METHOD);
 	}
 	
 	private static class LogWriterClosedListener

@@ -14,34 +14,21 @@
  * You should have received a copy of the GNU General Public License along with this portfolio.
  * If not, see <https://www.gnu.org/licenses/>.
  */
-package srojak.core.diag;
+package srojak.core.observe;
 
-import srojak.core.containers.AbstractNamedObject;
-import srojak.core.observe.ObsLevel;
+import srojak.core.collections.EnumSetStore;
 
 /**
  * @author Stephen Rojak
  *
  */
-public class DiagnosticBehaviorStdDebug 
-		extends AbstractNamedObject 
-		implements DiagnosticBehavior {
+public class ObsOutputOptionSet 
+		extends EnumSetStore<ObsOutputOption> {
 
 	/**
-	 * @param strName
+	 * @param classEnum
 	 */
-	public DiagnosticBehaviorStdDebug() {
-		super("stdDebug");
+	public ObsOutputOptionSet() {
+		super(ObsOutputOption.class);
 	}
-
-	@Override
-	public boolean isActive() {
-		return true;
-	}
-
-	@Override
-	public ObsLevel logAtLevel() {
-		return ObsLevel.DEBUG;
-	}
-
 }

@@ -30,6 +30,7 @@ import srojak.core.observe.ObsLevelFilterDecorator;
 import srojak.core.observe.ObservationCommon;
 import srojak.core.observe.ObservedActivity;
 import srojak.core.observe.SingleObservationCollector;
+import srojak.core.observe.SourceDetail;
 import srojak.core.observe.SourceLocation;
 import srojak.core.observe.code.CodeFaultObservation;
 import srojak.core.observe.code.CodeObservation;
@@ -97,6 +98,24 @@ public abstract class ObservationWriterStandardBase
 			return true;
 		} else {
 			return false;
+		}
+	}
+	
+	protected SourceDetail getEffectiveSourceDetail(ObsLevel level) {
+		SourceDetail sdtl = getSourceDetailLevel();
+		if (sdtl.equals(SourceDetail.NONE) && level.compareTo(ObsLevel.TRACE) <= 0) {
+			return SourceDetail.CLASS_METHOD_LINE;
+		} else {
+			return sdtl;
+		}
+	}
+	
+	protected SourceDetail getEffectiveSourceDetail(boolean bIsTrace) {
+		SourceDetail sdtl = getSourceDetailLevel();
+		if (sdtl.equals(SourceDetail.NONE) && bIsTrace) {
+			return SourceDetail.CLASS_METHOD_LINE;
+		} else {
+			return sdtl;
 		}
 	}
 	

@@ -21,9 +21,10 @@ import srojak.core.observe.code.CodeObservationWriting;
 /**
  * @author Stephen
  *
+ * Exceptions will throw through the interface; the caller must catch them.
  */
 @FunctionalInterface
 public interface CodeObservationBuilderWithInt {
 
-	void build(CodeObservationWriting writer, int i);
+	void build(CodeObservationWriting writer, int i) throws Exception;
 }

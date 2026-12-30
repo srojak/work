@@ -41,7 +41,7 @@ public class SingletonClosableContainer<T>
 				objClose.close();
 			} catch (Exception exc) {
 				ObservationCollectorCore obsErr = getObservationCollector();
-				obsErr.recordThrowable(ObsLevel.ERROR, ObservedActivity.CLOSE, exc, false);
+				obsErr.recordThrowable(ObsLevel.ERROR, ObservedActivity.CLOSE, exc);
 			}
 		}
 	}

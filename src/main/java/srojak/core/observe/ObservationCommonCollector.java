@@ -16,6 +16,7 @@
  */
 package srojak.core.observe;
 
+import java.util.EnumSet;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -31,7 +32,7 @@ import srojak.core.result.XResult;
  *
  */
 public interface ObservationCommonCollector 
-		extends TraceCollector {
+		extends ObsCollectorOptionControl, TraceCollector {
 	
 	boolean isPrimaryCollector();
 	
@@ -48,6 +49,22 @@ public interface ObservationCommonCollector
 	 * @param message The supplier of the message.
 	 */
 	void record(ObsLevel level, Supplier<String> message);
+	
+	/**
+	 * Write a message at a given observation level using assigned location information.
+	 * @param level The observation level.
+	 * @param location The location to report.
+	 * @param strText The text of the message.
+	 */
+	void recordAt(ObsLevel level, SourceLocation location, String strText);
+	
+	/**
+	 * Write a message at a given observation level using assigned location information.
+	 * @param level The observation level.
+	 * @param location The location to report.
+	 * @param message The supplier of the message.
+	 */
+	void recordAt(ObsLevel level, SourceLocation location, Supplier<String> message);
 	
 	/**
 	 * Write a message at an observation level.
@@ -90,9 +107,8 @@ public interface ObservationCommonCollector
 	 * @param level The level at which to write the message.
 	 * @param activity Identifies the activity that produced the exception.
 	 * @param t The throwable whose contents are to be written.
-	 * @param bShowStack If {@code true}, the stack trace can be written.
 	 */
-	void recordThrowable(ObsLevel level, ObservedActivity activity, Throwable t, boolean bShowStack);
+	void recordThrowable(ObsLevel level, ObservedActivity activity, Throwable t);
 	
 	/**
 	 * Record a result, which may contain a throwable.
@@ -101,7 +117,7 @@ public interface ObservationCommonCollector
 	 * @param result The {@code result} to analyze
 	 * @param bShowStack If {@code true}, the stack trace can be written.
 	 */
-	void recordResult(ObsLevel level, ObsLevel levelIfFaulted, XResult result, boolean bShowStack);
+	void recordResult(ObsLevel level, ObsLevel levelIfFaulted, XResult result);
 	
 	/**
 	 * Build a message and write it at a given observation level.

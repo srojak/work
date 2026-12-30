@@ -29,6 +29,7 @@ import srojak.core.observe.ObservationCollectorCore;
 import srojak.core.observe.ObservationWriter;
 import srojak.core.observe.ObservationWriterSource;
 import srojak.core.observe.ObservedActivity;
+import srojak.core.observe.SourceDetail;
 import srojak.core.observe.TraceLevel;
 import srojak.core.observe.activity.SingleActivity;
 import srojak.core.observe.code.CodeValueMethods;
@@ -96,7 +97,7 @@ public class CoreOperations
 		Objects.requireNonNull(locatorLog, "locatorLog");
 		XResult resultValid = locatorLog.validate();
 		if (!resultValid.isValid()) {
-			OBS_ERR.recordThrowable(ObsLevel.FATAL, resultValid.getActivity(), resultValid.getException(), false);
+			OBS_ERR.recordThrowable(ObsLevel.FATAL, resultValid.getActivity(), resultValid.getException());
 			return resultValid;
 		}
 		ClassReflector reflectApp = CoreCentralStore._instance.getAppClass();
@@ -104,13 +105,13 @@ public class CoreOperations
 		XResultOf<ObservationWriter> resultWriter = source.createFor(reflectApp.getReferencedClass());
 		if (resultWriter.isValid()) {
 			ObservationWriter writer = resultWriter.getResult();
-			writer.setShowLocations(true);
+			writer.setSourceDetailLevel(SourceDetail.CLASS_METHOD_LINE);
 			writer.setShowExceptionStackEnabled(true);
 			CoreCollectors outputs = new CoreCollectors();
 			//outputs.startLogFile(writer, LocalDateTime.now());
 			outputs.setLogWriter(writer);
 		} else {
-			OBS_ERR.recordThrowable(ObsLevel.FATAL, resultWriter.getActivity(), resultWriter.getException(), false);
+			OBS_ERR.recordThrowable(ObsLevel.FATAL, resultWriter.getActivity(), resultWriter.getException());
 		}
 		return resultWriter;
 	}
